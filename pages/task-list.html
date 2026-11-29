@@ -2769,6 +2769,22 @@ function buildContractorUploadHtml(id) {
     </div>`;
 }
 
+// ريكوست المقاول المفتوح بيظهر فيه كارت "مرفقات التاسك" زي أي تاسك مفتوح.
+// المفتاح = رقم الـ Submittal (نفس مفتاح التاسك اللي هيتعمل بعد الموافقة النهائية)،
+// فالمرفقات بتتربط بيه تلقائيًا.
+function contractorTaskAttachmentsHtml(r) {
+    if (!r || !r.submittal_no) return '';
+    const pseudo = {
+        taskKey: generateTaskKey({ no: r.submittal_no, title: r.title, discipline: r.discipline, activity: r.activity }),
+        no: r.submittal_no,
+        title: r.title || '',
+        employee: (typeof currentEmployee !== 'undefined' && currentEmployee) ? currentEmployee : '',
+        discipline: r.discipline || '',
+        activity: r.activity || ''
+    };
+    return buildAttachmentsSection(pseudo, 'OPEN');
+}
+
 function buildContractorCard(r, animDelay) {
     let currentLang = (typeof window.getCurrentLang === 'function') ? window.getCurrentLang() : 'ar';
     let submittedAtStr = r.requested_at ? new Date(r.requested_at).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US') : '-';
@@ -2814,6 +2830,7 @@ function buildContractorCard(r, animDelay) {
                 ${buildContractorAttachmentsBtn(r)}
             </div>
         </div>
+        ${contractorTaskAttachmentsHtml(r)}
         <div class="status-container">
             <b>${T('status')}:</b>
             <span class="status-badge open">${T('statusOpen')}</span>
