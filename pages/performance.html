@@ -2,9 +2,10 @@
 
 <html dir="ltr" lang="en">
 <head>
+    <script src="../shared/lang.js?v=2"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Project Performance Dashboard</title>
+<title data-i18n="performance.title">Project Performance Dashboard</title>
 <!-- منع أي كاش للصفحة نفسها (Browser cache) -->
 <meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control"/>
 <meta content="no-cache" http-equiv="Pragma"/>
@@ -348,29 +349,30 @@
   .nav-btn.logout-btn:hover{background:rgba(239,68,68,0.45);}
 </style>
 <link href="../shared/design-system.css?v=3" rel="stylesheet"/>
-<script defer="" src="../shared/nav-toggle.js?v=4"></script>
+<script defer="" src="../shared/nav-toggle.js?v=5"></script>
 <link href="../shared/apple-ui.css?v=6" rel="stylesheet"/>
 <link href="../shared/performance-dashboard.css?v=2" rel="stylesheet"/>
 <link rel="stylesheet" href="../shared/mdceo-ui.css?v=1">
 <link href="../shared/print-frame.css?v=1" rel="stylesheet"/>
+<script>window.registerDictionary({"ar":{"ui.ecodanProject":"مجمع مكاتب ECODAN — مشروع SPARK"},"en":{"ui.ecodanProject":"ECODAN Offices Complex — SPARK Project"}});</script>
 </head>
 <body class="performance-page">
 <div class="topbar">
 <div class="topbar-main">
 <!-- LEFT LOGO + COMPANY NAME: set the img src and the name text below -->
 <div class="topbar-logo-block">
-<div class="topbar-logo-slot" id="logoLeftSlot" title="Logo placeholder">
-<img alt="Company Logo" id="logoLeftImg" onerror="this.classList.remove('has-src'); this.parentElement.classList.remove('filled');" onload="this.classList.add('has-src'); this.parentElement.classList.add('filled');" src="../images/WhatsApp Image 2025-11-24 at 10.33.58 AM.jpeg"/>
+<div class="topbar-logo-slot" id="logoLeftSlot" data-i18n-title="performance.logoPlaceholder" title="Logo placeholder">
+<img data-i18n-alt="performance.logo" alt="Company Logo" id="logoLeftImg" onerror="this.classList.remove('has-src'); this.parentElement.classList.remove('filled');" onload="this.classList.add('has-src'); this.parentElement.classList.add('filled');" src="../images/WhatsApp Image 2025-11-24 at 10.33.58 AM.jpeg"/>
 </div>
 <div class="topbar-logo-name" id="logoLeftName">MDECO</div>
 </div>
 <div class="topbar-title-wrap">
-<h1>ECODAN OFFICES COMPLEX Project </h1>
+<h1 data-i18n="ui.ecodanProject">ECODAN OFFICES COMPLEX Project </h1>
 </div>
 <!-- RIGHT LOGO + COMPANY NAME: set the img src and the name text below -->
 <div class="topbar-logo-block">
-<div class="topbar-logo-slot" id="logoRightSlot" title="Logo placeholder">
-<img alt="Company Logo" id="logoRightImg" onerror="this.classList.remove('has-src'); this.parentElement.classList.remove('filled');" onload="this.classList.add('has-src'); this.parentElement.classList.add('filled');" src="../images/afford.jpg"/>
+<div class="topbar-logo-slot" id="logoRightSlot" data-i18n-title="performance.logoPlaceholder" title="Logo placeholder">
+<img data-i18n-alt="performance.logo" alt="Company Logo" id="logoRightImg" onerror="this.classList.remove('has-src'); this.parentElement.classList.remove('filled');" onload="this.classList.add('has-src'); this.parentElement.classList.add('filled');" src="../images/afford.jpg"/>
 </div>
 <div class="topbar-logo-name" id="logoRightName">Affordeble Houes</div>
 </div>
@@ -406,166 +408,245 @@
 <a class="nav-btn" href="weekly_report.html"><i class="fa-solid fa-file-lines"></i> <span data-i18n="navReport">التقرير الأسبوعي</span></a>
 <a class="nav-btn" href="weekly_report_view.html"><i class="fa-solid fa-eye"></i> <span data-i18n="navReportView">عرض التقرير</span></a>
 <button class="nav-btn translate-btn" onclick="toggleLanguage()">
-<i class="fa-solid fa-language"></i> <span id="lang-btn-text">English</span>
+<i class="fa-solid fa-language"></i> <span id="lang-btn-text" data-i18n="langBtnText">English</span>
 </button>
-<button class="nav-btn logout-btn" onclick="logoutUser()" title="Logout">
+<button class="nav-btn logout-btn" onclick="logoutUser()" data-i18n-title="navLogout" title="Logout">
 <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="navLogout">تسجيل الخروج</span>
 </button>
 </nav>
 <div class="topbar-sub">
 <span class="meta" id="updatedMeta">...</span>
-<button class="btn-print" onclick="printPerformanceDashboard()">🖨️ Print</button>
-<button class="btn-edit admin-only" id="editToggleBtn" onclick="toggleEditMode()">✏️ Edit Data</button>
+<button class="btn-print" onclick="printPerformanceDashboard()" data-i18n="performance.print">🖨️ Print</button>
+<button class="btn-edit admin-only" id="editToggleBtn" data-i18n="performance.edit" onclick="toggleEditMode()">✏️ Edit Data</button>
 </div>
 </div>
-<div class="loading" id="loadingMsg">Loading data...</div>
-<div aria-label="MDCEO project performance report" class="dashboard-print" id="dashboard" style="display:none;"><header class="report-header"><div class="report-brand"><img alt="Original MDCEO company logo" src="../images/WhatsApp Image 2025-11-24 at 10.33.58 AM.jpeg"/><strong>MDCEO</strong><span class="report-portal">PROJECT PORTAL</span></div><div class="report-identity"><h1>Project Performance Dashboard</h1><p><span id="reportProjectName"></span><span class="report-meta-separator">|</span><span id="reportDate"></span></p></div></header><section aria-labelledby="plannedActualTitle" class="panel report-card planned-actual-panel">
-<header class="pa-heading"><h2 id="plannedActualTitle"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span>Project Planned vs Actual</h2></header>
-<div class="pa-chart"><canvas aria-label="Weekly planned and actual completion percentages. Values are available in the tables below." id="plannedActualChart" role="img"></canvas></div>
+<div class="loading" id="loadingMsg" data-i18n="performance.loading">Loading data...</div>
+<div data-i18n-aria-label="performance.reportLabel" aria-label="MDCEO project performance report" class="dashboard-print" id="dashboard" style="display:none;"><header class="report-header"><div class="report-brand"><img data-i18n-alt="performance.originalLogo" alt="Original MDCEO company logo" src="../images/WhatsApp Image 2025-11-24 at 10.33.58 AM.jpeg"/><strong>MDCEO</strong><span class="report-portal" data-i18n="performance.portal">PROJECT PORTAL</span></div><div class="report-identity"><h1 data-i18n="performance.title">Project Performance Dashboard</h1><p><span id="reportProjectName"></span><span class="report-meta-separator">|</span><span id="reportDate"></span></p></div></header><section aria-labelledby="plannedActualTitle" class="panel report-card planned-actual-panel">
+<header class="pa-heading"><h2 id="plannedActualTitle"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span><span data-i18n="performance.plannedActual">Project Planned vs Actual</span></h2></header>
+<div class="pa-chart"><canvas data-i18n-aria-label="performance.chartDescription" aria-label="Weekly planned and actual completion percentages. Values are available in the tables below." id="plannedActualChart" role="img"></canvas></div>
 <div class="pa-tables">
-<div class="pa-table-wrap"><table class="pa-table" id="weeklyTable"><caption>First half of reporting periods</caption><thead><tr><th scope="col">Date / Period</th><th scope="col">Planned %</th><th scope="col">Actual %</th><th scope="col">Variance %</th></tr></thead><tbody></tbody></table></div>
-<div class="pa-table-wrap"><table class="pa-table" id="weeklyTableSecond"><caption>Remaining reporting periods</caption><thead><tr><th scope="col">Date / Period</th><th scope="col">Planned %</th><th scope="col">Actual %</th><th scope="col">Variance %</th></tr></thead><tbody></tbody></table></div>
+<div class="pa-table-wrap"><table class="pa-table" id="weeklyTable"><caption data-i18n="performance.firstHalf">First half of reporting periods</caption><thead><tr><th scope="col" data-i18n="performance.period">Date / Period</th><th scope="col" data-i18n="performance.plannedPercent">Planned %</th><th scope="col" data-i18n="performance.actualPercent">Actual %</th><th scope="col" data-i18n="performance.variancePercent">Variance %</th></tr></thead><tbody></tbody></table></div>
+<div class="pa-table-wrap"><table class="pa-table" id="weeklyTableSecond"><caption data-i18n="performance.remaining">Remaining reporting periods</caption><thead><tr><th scope="col" data-i18n="performance.period">Date / Period</th><th scope="col" data-i18n="performance.plannedPercent">Planned %</th><th scope="col" data-i18n="performance.actualPercent">Actual %</th><th scope="col" data-i18n="performance.variancePercent">Variance %</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section><div class="report-grid"><div class="report-column report-information"><div class="panel report-card contract-card">
 <div>
-<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span>Contract Information</h2>
-<div class="row-label">Project Value</div>
-<div class="row-label" style="font-weight:400;">Contract Value without VAT</div>
+<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span><span data-i18n="performance.contract">Contract Information</span></h2>
+<div class="row-label" data-i18n="performance.projectValue">Project Value</div>
+<div class="row-label" style="font-weight:400;" data-i18n="performance.noVat">Contract Value without VAT</div>
 <div class="bar-wrap">
 <div class="bar-track"><div class="bar-fill" id="barNoVat" style="width:70%;"></div></div>
 <div class="bar-value" id="valNoVat">-</div>
 </div>
-<div class="row-label" style="font-weight:400;">Contract Value with VAT</div>
+<div class="row-label" style="font-weight:400;" data-i18n="performance.withVat">Contract Value with VAT</div>
 <div class="bar-wrap">
 <div class="bar-track"><div class="bar-fill" id="barVat" style="width:82%;"></div></div>
 <div class="bar-value" id="valVat">-</div>
 </div>
-<div class="row-label" style="font-weight:400;">Change Order (with VAT)</div>
+<div class="row-label" style="font-weight:400;" data-i18n="performance.changeOrder">Change Order (with VAT)</div>
 <div id="valChangeOrder" style="font-size:12px;margin-bottom:10px;">-</div>
 </div>
 
 </div><div class="panel report-card dates-card">
-<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span>Project Dates</h2>
-<div class="row-label" style="font-weight:400;">Contract Finish Date For phase 01</div>
+<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span><span data-i18n="performance.dates">Project Dates</span></h2>
+<div class="row-label" style="font-weight:400;" data-i18n="performance.phaseOne">Contract Finish Date For phase 01</div>
 <div class="bar-wrap">
 <div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div>
 <div class="bar-value" id="valPhase1">-</div>
 </div>
-<div class="row-label" style="font-weight:400;">Finish Date After EOT</div>
+<div class="row-label" style="font-weight:400;" data-i18n="performance.eot">Finish Date After EOT</div>
 <div class="bar-wrap">
 <div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div>
 <div class="bar-value" id="valEot">-</div>
 </div>
-<div class="row-label" style="font-weight:400;">Expected Finish Date</div>
+<div class="row-label" style="font-weight:400;" data-i18n="performance.expected">Expected Finish Date</div>
 <div class="bar-wrap" style="margin-bottom:0;">
 <div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div>
 <div class="bar-value" id="valExpected">-</div>
 </div>
 </div><div class="panel report-card performance-card">
-<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span>Projects Performance %</h2>
+<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span><span data-i18n="performance.performance">Projects Performance %</span></h2>
 <div class="perf-row">
 <div style="text-align:center;">
 <div class="chart-box" style="height:110px;width:110px;"><canvas id="actualGauge"></canvas></div>
-<div class="gauge-label actual">Actual %</div>
+<div class="gauge-label actual" data-i18n="performance.actualPercent">Actual %</div>
 </div>
 <div style="text-align:center;">
 <div class="chart-box" style="height:110px;width:110px;"><canvas id="plannedGauge"></canvas></div>
-<div class="gauge-label planned">Planned %</div>
+<div class="gauge-label planned" data-i18n="performance.plannedPercent">Planned %</div>
 </div>
 </div>
-<h2 class="section-title" style="margin-top:14px;">Actual manpower this week (Direct &amp; Indirect)</h2>
+<h2 class="section-title" style="margin-top:14px;" data-i18n="performance.weeklyManpower">Actual manpower this week (Direct &amp; Indirect)</h2>
 <div class="manpower-box">
-<label>Direct Planned</label>
+<label data-i18n="performance.directPlanned">Direct Planned</label>
 <div class="manpower-input" id="manpowerPlanned">-</div>
-<div class="manpower-tag screen-detail" id="manpowerPlannedTag">- Person</div>
-<label style="margin-top:8px;display:block;">Direct Actual</label>
+<div class="manpower-tag screen-detail" id="manpowerPlannedTag">–</div>
+<label style="margin-top:8px;display:block;" data-i18n="performance.directActual">Direct Actual</label>
 <div class="manpower-input" id="manpowerActual">-</div>
-<div class="manpower-tag screen-detail" id="manpowerActualTag">- Person</div>
+<div class="manpower-tag screen-detail" id="manpowerActualTag">–</div>
 </div>
 
 
-</div><section class="panel report-card spi-card"><h2 class="report-card-title" style="margin-top:14px;"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span>Schedule Performance Index ( SPI )</h2><div style="display:flex;align-items:center;gap:10px;">
+</div><section class="panel report-card spi-card"><h2 class="report-card-title" style="margin-top:14px;"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span><span data-i18n="performance.spi">Schedule Performance Index ( SPI )</span></h2><div style="display:flex;align-items:center;gap:10px;">
 <div class="chart-box" style="height:90px;width:140px;"><canvas id="spiGauge"></canvas></div>
 <div class="spi-value" id="spiValue">SPI = -</div>
 </div></section></div><div class="report-column report-analytics"><div class="panel report-card analytics-card">
-<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span>Planned Value Cost (S-Curve)</h2>
+<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span><span data-i18n="performance.scurve">Planned Value Cost (S-Curve)</span></h2>
 <div class="chart-box chart-fill" style="min-height:260px;"><canvas id="scurveChart"></canvas></div>
 </div><div class="panel report-card analytics-card">
-<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span>Manpower Histogram · Phase 1</h2>
+<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span><span data-i18n="performance.histogram">Manpower Histogram · Phase 1</span></h2>
 <div class="chart-box chart-fill" style="min-height:260px;"><canvas id="manpowerChart"></canvas></div>
 </div><div class="panel report-card cash-card">
-<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span>Cash Flow</h2>
+<h2 class="report-card-title"><span aria-hidden="true" class="report-title-icon"><svg fill="none" viewbox="0 0 20 20"><path d="M5 17V5l5-3 5 3v12M2 17h16M8 7h1m2 0h1M8 10h1m2 0h1M8 13h1m2 0h1" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></span><span data-i18n="performance.cash">Cash Flow</span></h2>
 <div class="cash-grid" style="flex:1;align-content:center;">
 <div class="cash-col">
-<div class="cash-item"><span class="lbl">Cash Flow (EV)</span><div class="box" id="cfEv1">-</div></div>
-<div class="cash-item"><span class="lbl">Actual Invoice (AI)</span><div class="box" id="cfAi">-</div></div>
-<div class="cash-item"><span class="lbl" style="color:#ef4444;">Variance ( AI-EV )</span><div class="box negative" id="cfVarAiEv">-</div></div>
+<div class="cash-item"><span class="lbl" data-i18n="performance.ev">Cash Flow (EV)</span><div class="box" id="cfEv1">-</div></div>
+<div class="cash-item"><span class="lbl" data-i18n="performance.ai">Actual Invoice (AI)</span><div class="box" id="cfAi">-</div></div>
+<div class="cash-item"><span class="lbl" style="color:#ef4444;" data-i18n="performance.aiEv">Variance ( AI-EV )</span><div class="box negative" id="cfVarAiEv">-</div></div>
 </div>
 <div class="cash-col">
-<div class="cash-item"><span class="lbl">Cash Flow (EV)</span><div class="box" id="cfEv2">-</div></div>
-<div class="cash-item"><span class="lbl">Planned Value (PV)</span><div class="box" id="cfPv">-</div></div>
-<div class="cash-item"><span class="lbl">Variance ( EV-PV )</span><div class="box" id="cfVarEvPv">-</div></div>
+<div class="cash-item"><span class="lbl" data-i18n="performance.ev">Cash Flow (EV)</span><div class="box" id="cfEv2">-</div></div>
+<div class="cash-item"><span class="lbl" data-i18n="performance.pv">Planned Value (PV)</span><div class="box" id="cfPv">-</div></div>
+<div class="cash-item"><span class="lbl" data-i18n="performance.evPv">Variance ( EV-PV )</span><div class="box" id="cfVarEvPv">-</div></div>
 </div>
 </div>
 </div></div></div></div>
 <div id="editPanel">
 <div class="edit-panel-inner">
-<div class="edit-section-title">Contract Information</div>
+<div class="edit-section-title" data-i18n="performance.contract">Contract Information</div>
 <div class="field-grid">
-<div class="field"><label>Contract Value without VAT</label><input id="f_contract_value_no_vat" step="0.01" type="number"/></div>
-<div class="field"><label>Contract Value with VAT</label><input id="f_contract_value_vat" step="0.01" type="number"/></div>
-<div class="field"><label>Change Order (with VAT)</label><input id="f_approved_change_order" type="text"/></div>
+<div class="field"><label data-i18n="performance.noVat">Contract Value without VAT</label><input id="f_contract_value_no_vat" step="0.01" type="number"/></div>
+<div class="field"><label data-i18n="performance.withVat">Contract Value with VAT</label><input id="f_contract_value_vat" step="0.01" type="number"/></div>
+<div class="field"><label data-i18n="performance.changeOrder">Change Order (with VAT)</label><input id="f_approved_change_order" type="text"/></div>
 </div>
-<div class="edit-section-title">Project Dates</div>
+<div class="edit-section-title" data-i18n="performance.dates">Project Dates</div>
 <div class="field-grid">
-<div class="field"><label>Contract Finish Date (Phase 1)</label><input id="f_contract_finish_phase1" type="date"/></div>
-<div class="field"><label>Finish Date After EOT</label><input id="f_finish_date_after_eot" type="date"/></div>
-<div class="field"><label>Expected Finish Date</label><input id="f_expected_finish_date" type="date"/></div>
+<div class="field"><label data-i18n="performance.phaseOneEdit">Contract Finish Date (Phase 1)</label><input id="f_contract_finish_phase1" type="date"/></div>
+<div class="field"><label data-i18n="performance.eot">Finish Date After EOT</label><input id="f_finish_date_after_eot" type="date"/></div>
+<div class="field"><label data-i18n="performance.expected">Expected Finish Date</label><input id="f_expected_finish_date" type="date"/></div>
 </div>
-<div class="edit-section-title">Manpower &amp; SPI</div>
+<div class="edit-section-title" data-i18n="performance.manpowerSpi">Manpower &amp; SPI</div>
 <div class="field-grid">
-<div class="field"><label>Direct Planned (Person)</label><input id="f_manpower_planned" type="number"/></div>
-<div class="field"><label>Direct Actual (Person)</label><input id="f_manpower_actual" type="number"/></div>
+<div class="field"><label data-i18n="performance.directPlannedCount">Direct Planned (Person)</label><input id="f_manpower_planned" type="number"/></div>
+<div class="field"><label data-i18n="performance.directActualCount">Direct Actual (Person)</label><input id="f_manpower_actual" type="number"/></div>
 <div class="field"><label>SPI</label><input id="f_spi" step="0.01" type="number"/></div>
 </div>
-<div class="edit-section-title">Cash Flow (SAR)</div>
+<div class="edit-section-title" data-i18n="performance.cashSar">Cash Flow (SAR)</div>
 <div class="field-grid">
-<div class="field"><label>Cash Flow (EV)</label><input id="f_cash_flow_ev" step="0.01" type="number"/></div>
-<div class="field"><label>Actual Invoice (AI)</label><input id="f_cash_flow_ai" step="0.01" type="number"/></div>
-<div class="field"><label>Planned Value (PV)</label><input id="f_cash_flow_pv" step="0.01" type="number"/></div>
+<div class="field"><label data-i18n="performance.ev">Cash Flow (EV)</label><input id="f_cash_flow_ev" step="0.01" type="number"/></div>
+<div class="field"><label data-i18n="performance.ai">Actual Invoice (AI)</label><input id="f_cash_flow_ai" step="0.01" type="number"/></div>
+<div class="field"><label data-i18n="performance.pv">Planned Value (PV)</label><input id="f_cash_flow_pv" step="0.01" type="number"/></div>
 </div>
-<div class="edit-section-title">Weekly Table (Planned vs Actual) — Percentages</div>
+<div class="edit-section-title" data-i18n="performance.weeklyTable">Weekly Table (Planned vs Actual) — Percentages</div>
 <div class="rows-editor" id="weeklyRows"></div>
-<button class="row-add" onclick="addRow('weeklyRows', weeklyRowTemplate)" type="button">+ Add Week</button>
-<div class="edit-section-title">S-Curve — Weekly Cost</div>
+<button class="row-add" onclick="addRow('weeklyRows', weeklyRowTemplate)" type="button" data-i18n="performance.addWeek">+ Add Week</button>
+<div class="edit-section-title" data-i18n="performance.weeklyCost">S-Curve — Weekly Cost</div>
 <div class="rows-editor" id="scurveRows"></div>
-<button class="row-add" onclick="addRow('scurveRows', scurveRowTemplate)" type="button">+ Add Week</button>
-<div class="edit-section-title">Manpower Histogram — Weekly</div>
+<button class="row-add" onclick="addRow('scurveRows', scurveRowTemplate)" type="button" data-i18n="performance.addWeek">+ Add Week</button>
+<div class="edit-section-title" data-i18n="performance.weeklyHistogram">Manpower Histogram — Weekly</div>
 <div class="rows-editor" id="manpowerRows"></div>
-<button class="row-add" onclick="addRow('manpowerRows', manpowerRowTemplate)" type="button">+ Add Week</button>
+<button class="row-add" onclick="addRow('manpowerRows', manpowerRowTemplate)" type="button" data-i18n="performance.addWeek">+ Add Week</button>
 <div class="save-bar">
 <span class="save-status" id="saveStatus"></span>
-<button class="btn-cancel" onclick="toggleEditMode()">Cancel</button>
-<button class="btn-save" onclick="saveDashboard()">💾 Save Changes</button>
+<button class="btn-cancel" onclick="toggleEditMode()" data-i18n="performance.cancel">Cancel</button>
+<button class="btn-save" onclick="saveDashboard()" data-i18n="performance.save">💾 Save Changes</button>
 </div>
 </div>
 </div>
 <div id="accessdenied"></div>
 <script>
+window.registerDictionary({
+  "en": {
+    "performance.title": "Project Performance Dashboard",
+    "performance.portal": "PROJECT PORTAL",
+    "performance.print": "🖨️ Print",
+    "performance.edit": "✏️ Edit Data",
+    "performance.view": "📊 View Dashboard",
+    "performance.chartDescription": "Weekly planned and actual completion percentages. Values are available in the tables below.",
+    "performance.firstHalf": "First half of reporting periods",
+    "performance.remaining": "Remaining reporting periods",
+    "performance.period": "Date / Period",
+    "performance.variancePercent": "Variance %",
+    "performance.changeOrder": "Change Order (with VAT)",
+    "performance.phaseOneEdit": "Contract Finish Date (Phase 1)",
+    "performance.directPlannedCount": "Direct Planned (Person)",
+    "performance.directActualCount": "Direct Actual (Person)",
+    "performance.manpowerSpi": "Manpower & SPI",
+    "performance.cashSar": "Cash Flow (SAR)",
+    "performance.weeklyTable": "Weekly Table (Planned vs Actual) — Percentages",
+    "performance.addWeek": "+ Add Week",
+    "performance.weeklyCost": "S-Curve — Weekly Cost",
+    "performance.weeklyHistogram": "Manpower Histogram — Weekly",
+    "performance.cancel": "Cancel",
+    "performance.save": "💾 Save Changes",
+    "performance.planPercent": "Plan %",
+    "performance.weekNumeric": "Week (e.g. 07.07.2026)",
+    "performance.weekShort": "Week (e.g. 29-Jun-20)",
+    "performance.plannedCost": "Planned Cost",
+    "performance.actualCost": "Actual Cost",
+    "performance.saving": "Saving...",
+    "performance.saved": "✅ Saved successfully",
+    "performance.noSave": "❌ You do not have permission to save the data",
+    "performance.saveError": "❌ Could not save the data.",
+    "performance.updated": "Updated: {date}",
+    "performance.lastUpdated": "Last updated: {date}",
+    "performance.missing": "Not available",
+    "performance.logoPlaceholder": "Logo placeholder",
+    "performance.logo": "Company Logo",
+    "performance.originalLogo": "Original MDCEO company logo",
+    "performance.reportLabel": "MDCEO project performance report"
+  },
+  "ar": {
+    "performance.title": "لوحة أداء المشروع",
+    "performance.portal": "بوابة المشروع",
+    "performance.print": "🖨️ طباعة",
+    "performance.edit": "✏️ تعديل البيانات",
+    "performance.view": "📊 عرض لوحة التحكم",
+    "performance.chartDescription": "نسب الإنجاز الأسبوعية المخططة والفعلية. القيم متاحة في الجداول أدناه.",
+    "performance.firstHalf": "النصف الأول من فترات التقرير",
+    "performance.remaining": "فترات التقرير المتبقية",
+    "performance.period": "التاريخ / الفترة",
+    "performance.variancePercent": "الانحراف %",
+    "performance.changeOrder": "أمر التغيير (شامل ضريبة القيمة المضافة)",
+    "performance.phaseOneEdit": "تاريخ الانتهاء التعاقدي (المرحلة الأولى)",
+    "performance.directPlannedCount": "العمالة المباشرة المخططة (عدد الأفراد)",
+    "performance.directActualCount": "العمالة المباشرة الفعلية (عدد الأفراد)",
+    "performance.manpowerSpi": "العمالة ومؤشر أداء الجدول الزمني (SPI)",
+    "performance.cashSar": "التدفق النقدي (ريال سعودي)",
+    "performance.weeklyTable": "الجدول الأسبوعي (المخطط والفعلي) — النسب المئوية",
+    "performance.addWeek": "+ إضافة أسبوع",
+    "performance.weeklyCost": "المنحنى التراكمي — التكلفة الأسبوعية",
+    "performance.weeklyHistogram": "مخطط توزيع العمالة — أسبوعي",
+    "performance.cancel": "إلغاء",
+    "performance.save": "💾 حفظ التغييرات",
+    "performance.planPercent": "المخطط %",
+    "performance.weekNumeric": "الأسبوع (مثال: 07.07.2026)",
+    "performance.weekShort": "الأسبوع (مثال: 29-يونيو-20)",
+    "performance.plannedCost": "التكلفة المخططة",
+    "performance.actualCost": "التكلفة الفعلية",
+    "performance.saving": "جارٍ الحفظ...",
+    "performance.saved": "✅ تم الحفظ بنجاح",
+    "performance.noSave": "❌ ليست لديك صلاحية حفظ البيانات",
+    "performance.saveError": "❌ تعذر حفظ البيانات.",
+    "performance.updated": "تاريخ التحديث: {date}",
+    "performance.lastUpdated": "آخر تحديث: {date}",
+    "performance.missing": "غير متاح",
+    "performance.logoPlaceholder": "موضع الشعار",
+    "performance.logo": "شعار الشركة",
+    "performance.originalLogo": "شعار شركة MDCEO",
+    "performance.reportLabel": "تقرير أداء مشروع MDCEO"
+  }
+});
+
 const SUPABASE_URL = "https://uhhtvpxtpayovbtmnstz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QsS0UhLBORy6mOaBDgW62g_9OacC3oO";
 const client = window.__guardClient;
 
 function fmtNum(n, dec) {
   if (n === null || n === undefined) return '-';
-  return Number(n).toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+  return portalFormatNumber(n, { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
 }
 function fmtDate(d) {
-  if (!d) return '-';
-  const dt = new Date(d);
-  const dd = String(dt.getDate()).padStart(2, '0');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${dd}-${months[dt.getMonth()]}-${String(dt.getFullYear()).slice(2)}`;
+  return portalFormatDate(d, { day: '2-digit', month: '2-digit', year: 'numeric' }) || '-';
 }
 
 function drawDonutGauge(canvasId, percentValue, color) {
@@ -661,7 +742,7 @@ function renderWeeklyTable(rows) {
       tbody.appendChild(tr);
     });
     if (!rows.length && index === 0) {
-      const td = document.createElement('td'); td.colSpan = 4; td.textContent = 'No reporting periods available.';
+      const td = document.createElement('td'); td.colSpan = 4; td.textContent = T('performance.empty');
       const tr = document.createElement('tr'); tr.appendChild(td); tbody.appendChild(tr);
     }
   });
@@ -675,8 +756,8 @@ function renderPlannedActualChart(rows) {
     data: {
       labels: rows.map(r => r.week),
       datasets: [
-        { label: 'Planned % This Period', data: rows.map(r => r.plan), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
-        { label: 'Actual % This Period', data: rows.map(r => r.actual), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.plannedThisPeriod'), data: rows.map(r => r.plan), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.actualThisPeriod'), data: rows.map(r => r.actual), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
       ]
     },
     options: {
@@ -686,7 +767,7 @@ function renderPlannedActualChart(rows) {
       plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 12, font: { size: 10 } } }, tooltip: { callbacks: { label: item => item.dataset.label + ': ' + Number(item.raw).toFixed(2) + '%' } } },
       animation: false,
       layout: { padding: { top: 6, right: 8 } },
-      scales: { y: { beginAtZero: true, title: { display: true, text: 'Completion (%)' }, ticks: { callback: value => value + '%', font: { size: 9 }, maxTicksLimit: 6 }, grid: { color: '#edf0f5' }, border: { display: false } }, x: { grid: { display: false }, border: { color: '#dfe5ee' }, ticks: { autoSkip: true, maxTicksLimit: 10, minRotation: 0, maxRotation: 40, font: { size: 9 } } } }
+      scales: { y: { beginAtZero: true, title: { display: true, text: T('performance.completion') }, ticks: { callback: value => value + '%', font: { size: 9 }, maxTicksLimit: 6 }, grid: { color: '#edf0f5' }, border: { display: false } }, x: { grid: { display: false }, border: { color: '#dfe5ee' }, ticks: { autoSkip: true, maxTicksLimit: 10, minRotation: 0, maxRotation: 40, font: { size: 9 } } } }
     }
   });
 }
@@ -698,8 +779,8 @@ function renderScurve(rows) {
     data: {
       labels: rows.map(r => r.week),
       datasets: [
-        { label: 'Planned Value Cost', data: rows.map(r => r.planned_cost), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
-        { label: 'Actual Value Cost', data: rows.map(r => r.actual_cost), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.plannedValueCost'), data: rows.map(r => r.planned_cost), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.actualValueCost'), data: rows.map(r => r.actual_cost), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
       ]
     },
     options: {
@@ -723,8 +804,8 @@ function renderManpower(rows) {
     data: {
       labels: rows.map(r => r.week),
       datasets: [
-        { label: 'Planned', data: rows.map(r => r.planned), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
-        { label: 'Actual', data: rows.map(r => r.actual), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.planned'), data: rows.map(r => r.planned), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.actual'), data: rows.map(r => r.actual), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
       ]
     },
     options: {
@@ -741,63 +822,46 @@ function renderManpower(rows) {
   });
 }
 
-// Nav bar translation (the rest of this dashboard stays in English; only the nav labels switch)
-const navTranslations = {
-  navHome:       { ar: 'الرئيسية',                 en: 'Home' },
-  navSummary:    { ar: 'الملخص',                    en: 'Summary' },
-  navTasks:      { ar: 'المهام',                    en: 'Tasks' },
-  navGeneral:    { ar: 'عام',                       en: 'General' },
-  navApprovals:  { ar: 'طلبات الموافقة',            en: 'Approvals' },
-  navTeam:       { ar: 'نظرة عامة على الموظفين',    en: 'Team Overview' },
-  navDashboard:  { ar: 'لوحة التحكم',                en: 'Dashboard' },
-  navReport:     { ar: 'التقرير الأسبوعي',           en: 'Weekly Report' },
-  navReportView: { ar: 'عرض التقرير',                en: 'View Report' },
-  navLogout:     { ar: 'تسجيل الخروج',               en: 'Logout' },
-};
-let currentNavLang = 'ar';
-
-function toggleLanguage() {
-  currentNavLang = currentNavLang === 'ar' ? 'en' : 'ar';
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (navTranslations[key]) {
-      el.textContent = navTranslations[key][currentNavLang];
-    }
-  });
-  const btn = document.getElementById('lang-btn-text');
-  if (btn) btn.textContent = currentNavLang === 'ar' ? 'English' : 'العربية';
+function setPerformanceText(id, key) {
+  const el = document.getElementById(id);
+  el.setAttribute('data-i18n', 'performance.' + key);
+  window.applyTranslations(el);
 }
 
-// تسجيل الخروج: يُعالَج بالكامل عبر window.logoutUser() في auth-guard.js
-// (تُنهي الجلسة فعليًا عبر Supabase). لا تُعرَّف هنا نسخة محلية بديلة.
+function formatPeople(count) {
+  return count == null ? '-' : T(count === 1 ? 'performance.person' : 'performance.people', { count: fmtNum(count) });
+}
 
 let currentData = null;
+document.addEventListener('portal:languagechange', () => {
+  if (currentData && window.performanceDashboardReady) loadDashboard(currentData);
+});
 let dashboardLoadGeneration = 0;
 
 function weeklyRowTemplate(r) {
   r = r || { week: '', actual: '', plan: '' };
   return `
-    <input type="text" placeholder="Week (e.g. 07.07.2026)" class="w-week" value="${r.week}">
-    <input type="number" step="0.01" placeholder="Actual %" class="w-actual" value="${r.actual}">
-    <input type="number" step="0.01" placeholder="Plan %" class="w-plan" value="${r.plan}">
+    <input type="text" data-i18n-placeholder="performance.weekNumeric" placeholder="Week (e.g. 07.07.2026)" class="w-week" value="${r.week}">
+    <input type="number" step="0.01" data-i18n-placeholder="performance.actualPercent" placeholder="Actual %" class="w-actual" value="${r.actual}">
+    <input type="number" step="0.01" data-i18n-placeholder="performance.planPercent" placeholder="Plan %" class="w-plan" value="${r.plan}">
     <button type="button" class="row-remove" onclick="this.closest('.row-line').remove()">✕</button>
   `;
 }
 function scurveRowTemplate(r) {
   r = r || { week: '', planned_cost: '', actual_cost: '' };
   return `
-    <input type="text" placeholder="Week (e.g. 29-Jun-20)" class="s-week" value="${r.week}">
-    <input type="number" step="0.01" placeholder="Planned Cost" class="s-planned" value="${r.planned_cost}">
-    <input type="number" step="0.01" placeholder="Actual Cost" class="s-actual" value="${r.actual_cost}">
+    <input type="text" data-i18n-placeholder="performance.weekShort" placeholder="Week (e.g. 29-Jun-20)" class="s-week" value="${r.week}">
+    <input type="number" step="0.01" data-i18n-placeholder="performance.plannedCost" placeholder="Planned Cost" class="s-planned" value="${r.planned_cost}">
+    <input type="number" step="0.01" data-i18n-placeholder="performance.actualCost" placeholder="Actual Cost" class="s-actual" value="${r.actual_cost}">
     <button type="button" class="row-remove" onclick="this.closest('.row-line').remove()">✕</button>
   `;
 }
 function manpowerRowTemplate(r) {
   r = r || { week: '', planned: '', actual: '' };
   return `
-    <input type="text" placeholder="Week (e.g. 29-Jun-20)" class="m-week" value="${r.week}">
-    <input type="number" step="0.01" placeholder="Planned" class="m-planned" value="${r.planned}">
-    <input type="number" step="0.01" placeholder="Actual" class="m-actual" value="${r.actual}">
+    <input type="text" data-i18n-placeholder="performance.weekShort" placeholder="Week (e.g. 29-Jun-20)" class="m-week" value="${r.week}">
+    <input type="number" step="0.01" data-i18n-placeholder="performance.planned" placeholder="Planned" class="m-planned" value="${r.planned}">
+    <input type="number" step="0.01" data-i18n-placeholder="performance.actual" placeholder="Actual" class="m-actual" value="${r.actual}">
     <button type="button" class="row-remove" onclick="this.closest('.row-line').remove()">✕</button>
   `;
 }
@@ -845,11 +909,11 @@ function toggleEditMode() {
     if (currentData) populateEditForm(currentData);
     dash.style.display = 'none';
     panel.style.display = 'block';
-    document.getElementById('editToggleBtn').textContent = '📊 View Dashboard';
+    setPerformanceText('editToggleBtn', 'view');
   } else {
     dash.style.display = 'block';
     panel.style.display = 'none';
-    document.getElementById('editToggleBtn').textContent = '✏️ Edit Data';
+    setPerformanceText('editToggleBtn', 'edit');
   }
 }
 
@@ -864,7 +928,7 @@ async function saveDashboard() {
   // (the Edit Data button is already hidden for these roles by auth-guard.js)
   if (typeof window.canEditDashboard !== 'undefined' && window.canEditDashboard === false) {
     if (statusEl) {
-      statusEl.textContent = '❌ ماعندكش صلاحية تحفظ البيانات';
+      setPerformanceText('saveStatus', 'noSave');
       statusEl.style.color = '#ef4444';
       statusEl.style.fontWeight = '800';
     }
@@ -917,26 +981,26 @@ async function saveDashboard() {
 
   async function doSave() {
     try {
-      statusEl.textContent = 'Saving...';
+      setPerformanceText('saveStatus', 'saving');
       statusEl.style.color = '#334155';
       statusEl.style.fontWeight = '700';
 
       const { error } = await client.from('project_performance').upsert(payload);
 
       if (error) {
-        statusEl.textContent = '❌ Error while saving: ' + error.message;
+        setPerformanceText('saveStatus', 'saveError');
         statusEl.style.color = '#ef4444';
         statusEl.style.fontWeight = '800';
         console.error(error);
         return;
       }
 
-      statusEl.textContent = '✅ Saved successfully';
+      setPerformanceText('saveStatus', 'saved');
       statusEl.style.color = '#10b981';
       statusEl.style.fontWeight = '800';
       setTimeout(() => location.reload(), 1500);
     } catch (e) {
-      statusEl.textContent = '❌ Error while saving: ' + (e && e.message ? e.message : e);
+      setPerformanceText('saveStatus', 'saveError');
       statusEl.style.color = '#ef4444';
       statusEl.style.fontWeight = '800';
       console.error(e);
@@ -974,10 +1038,14 @@ async function loadDashboard(snapshot) {
 
     currentData = data;
     document.getElementById('reportProjectName').textContent = document.querySelector('.topbar-title-wrap h1').textContent.trim();
-    document.getElementById('reportDate').textContent = 'Updated: ' + (data.updated_at ? new Date(data.updated_at).toLocaleDateString('en-GB', {timeZone:'Asia/Riyadh',day:'2-digit',month:'short',year:'numeric'}) : 'Not available');
+    document.getElementById('reportDate').textContent = T('performance.updated', {
+      date: portalFormatDate(data.updated_at, { timeZone: 'Asia/Riyadh', day: '2-digit', month: 'short', year: 'numeric' }) || T('performance.missing')
+    });
     document.getElementById('loadingMsg').style.display = 'none';
     document.getElementById('dashboard').style.display = 'block';
-    document.getElementById('updatedMeta').textContent = 'Last updated: ' + (data.updated_at ? new Date(data.updated_at).toLocaleString('en-US') : '-');
+    document.getElementById('updatedMeta').textContent = T('performance.lastUpdated', {
+      date: portalFormatDate(data.updated_at, { dateStyle: 'medium', timeStyle: 'short' }) || '-'
+    });
 
     // Contract info
     document.getElementById('valNoVat').textContent = fmtNum(data.contract_value_no_vat, 2);
@@ -999,9 +1067,9 @@ async function loadDashboard(snapshot) {
 
     // Manpower this week
     document.getElementById('manpowerPlanned').textContent = data.manpower_planned ?? '-';
-    document.getElementById('manpowerPlannedTag').textContent = (data.manpower_planned ?? '-') + ' Person';
+    document.getElementById('manpowerPlannedTag').textContent = formatPeople(data.manpower_planned);
     document.getElementById('manpowerActual').textContent = data.manpower_actual ?? '-';
-    document.getElementById('manpowerActualTag').textContent = (data.manpower_actual ?? '-') + ' Person';
+    document.getElementById('manpowerActualTag').textContent = formatPeople(data.manpower_actual);
 
     // SPI
     drawSpiGauge(data.spi ?? 0);
@@ -1012,14 +1080,14 @@ async function loadDashboard(snapshot) {
 
     // Cash flow
     const ev = data.cash_flow_ev ?? 0, ai = data.cash_flow_ai ?? 0, pv = data.cash_flow_pv ?? 0;
-    document.getElementById('cfEv1').textContent = 'SAR ' + fmtNum(ev);
-    document.getElementById('cfEv2').textContent = 'SAR ' + fmtNum(ev);
-    document.getElementById('cfAi').textContent = 'SAR ' + fmtNum(ai);
-    document.getElementById('cfPv').textContent = 'SAR ' + fmtNum(pv);
+    document.getElementById('cfEv1').textContent = T('performance.currency', { amount: fmtNum(ev) });
+    document.getElementById('cfEv2').textContent = T('performance.currency', { amount: fmtNum(ev) });
+    document.getElementById('cfAi').textContent = T('performance.currency', { amount: fmtNum(ai) });
+    document.getElementById('cfPv').textContent = T('performance.currency', { amount: fmtNum(pv) });
     const varAiEv = ai - ev;
     const varEvPv = ev - pv;
-    document.getElementById('cfVarAiEv').textContent = (varAiEv < 0 ? '-' : '') + 'SAR ' + fmtNum(Math.abs(varAiEv));
-    document.getElementById('cfVarEvPv').textContent = (varEvPv < 0 ? '-' : '') + 'SAR ' + fmtNum(Math.abs(varEvPv));
+    document.getElementById('cfVarAiEv').textContent = T('performance.currency', { amount: fmtNum(varAiEv) });
+    document.getElementById('cfVarEvPv').textContent = T('performance.currency', { amount: fmtNum(varEvPv) });
     document.getElementById('cfVarAiEv').classList.toggle('negative', varAiEv < 0);
     document.getElementById('cfVarEvPv').classList.toggle('negative', varEvPv < 0);
     window.performanceDashboardReady = true;
@@ -1027,7 +1095,7 @@ async function loadDashboard(snapshot) {
 
   } catch (e) {
     if (loadGeneration !== dashboardLoadGeneration) return;
-    document.getElementById('loadingMsg').textContent = 'Could not load dashboard data. Make sure the project_performance table has at least one row (id = 1).';
+    setPerformanceText('loadingMsg', 'loadError');
     console.error(e);
     document.dispatchEvent(new CustomEvent('performance-dashboard-ready', {
       detail: { error: e && e.message ? e.message : String(e) }

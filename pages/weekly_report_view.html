@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <script src="../shared/lang.js?v=2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>التقرير الأسبوعي - عرض | Weekly Report View</title>
+<title data-i18n="pageTitle">عرض التقرير الأسبوعي</title>
+    <script>window.registerDictionary({"ar":{"pageTitle":"عرض التقرير الأسبوعي"},"en":{"pageTitle":"Weekly Report View"}});</script>
 <!-- منع أي كاش للصفحة نفسها (Browser cache) -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -21,7 +23,6 @@
   // من غير ما يتحبس في كاش المتصفح أو كاش سيرفر GitHub Pages.
   document.write('<script src="../shared/auth-guard.js?v=' + Date.now() + '"><' + '/script>');
   document.write('<script src="../shared/notify.js?v=' + Date.now() + '"><' + '/script>');
-  document.write('<script src="../shared/lang.js?v=' + Date.now() + '"><' + '/script>');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -214,7 +215,7 @@
   .nav-btn.logout-btn:hover{background:rgba(239,68,68,0.45);}
 </style>
     <link rel="stylesheet" href="../shared/design-system.css?v=3">
-    <script src="../shared/nav-toggle.js?v=4" defer></script>
+    <script src="../shared/nav-toggle.js?v=5" defer></script>
 <link rel="stylesheet" href="../shared/apple-ui.css?v=6">
 <link rel="stylesheet" href="../shared/mdceo-ui.css?v=1">
 </head>
@@ -257,9 +258,9 @@
     <a href="weekly_report.html" class="nav-btn"><i class="fa-solid fa-file-lines"></i> <span data-i18n="navReport">التقرير الأسبوعي</span></a>
     <a href="weekly_report_view.html" class="nav-btn active"><i class="fa-solid fa-eye"></i> <span data-i18n="navReportView">عرض التقرير</span></a>
     <button onclick="toggleLanguage()" class="nav-btn translate-btn">
-      <i class="fa-solid fa-language"></i> <span id="lang-btn-text">English</span>
+      <i class="fa-solid fa-language"></i> <span id="lang-btn-text" data-i18n="langBtnText">English</span>
     </button>
-    <button onclick="logoutUser()" class="nav-btn logout-btn" title="Logout">
+    <button onclick="logoutUser()" class="nav-btn logout-btn" data-i18n-title="navLogout" title="Logout">
       <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="navLogout">تسجيل الخروج</span>
     </button>
   </nav>
@@ -286,37 +287,37 @@
     <button id="freezePerfBtn" class="btn-print privileged-only" style="display:none;margin:-4px 0 14px;" onclick="freezePerformanceSnapshot()">
       <i class="fa-solid fa-lock"></i> <span data-i18n="freezePerfBtn">تجميد بيانات الأداء لهذا التقرير</span>
     </button>
-    <div id="perfLoadingMsg" style="padding:40px;text-align:center;font-weight:700;color:var(--text-main);">Loading performance data...</div>
+    <div id="perfLoadingMsg" style="padding:40px;text-align:center;font-weight:700;color:var(--text-main);" data-i18n="performance.loading">Loading performance data...</div>
     <div id="perfDashboard" style="display:none;">
       <div class="grid">
         <div class="panel">
-          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);">Contract Information</h2>
-          <div class="row-label">Project Value</div>
-          <div class="row-label" style="font-weight:400;">Contract Value without VAT</div>
+          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);" data-i18n="performance.contract">Contract Information</h2>
+          <div class="row-label" data-i18n="performance.projectValue">Project Value</div>
+          <div class="row-label" style="font-weight:400;" data-i18n="performance.noVat">Contract Value without VAT</div>
           <div class="bar-wrap">
             <div class="bar-track"><div class="bar-fill" style="width:70%;"></div></div>
             <div class="bar-value" id="perfValNoVat">-</div>
           </div>
-          <div class="row-label" style="font-weight:400;">Contract Value with VAT</div>
+          <div class="row-label" style="font-weight:400;" data-i18n="performance.withVat">Contract Value with VAT</div>
           <div class="bar-wrap">
             <div class="bar-track"><div class="bar-fill" style="width:82%;"></div></div>
             <div class="bar-value" id="perfValVat">-</div>
           </div>
-          <div class="row-label" style="font-weight:400;">Approved Change Order</div>
+          <div class="row-label" style="font-weight:400;" data-i18n="performance.approvedChange">Approved Change Order</div>
           <div style="font-size:12px;margin-bottom:10px;" id="perfValChangeOrder">-</div>
 
-          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);margin-top:14px;">Project Dates</h2>
-          <div class="row-label" style="font-weight:400;">Contract Finish Date For phase 01</div>
+          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);margin-top:14px;" data-i18n="performance.dates">Project Dates</h2>
+          <div class="row-label" style="font-weight:400;" data-i18n="performance.phaseOne">Contract Finish Date For phase 01</div>
           <div class="bar-wrap">
             <div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div>
             <div class="bar-value" id="perfValPhase1">-</div>
           </div>
-          <div class="row-label" style="font-weight:400;">Finish Date After EOT</div>
+          <div class="row-label" style="font-weight:400;" data-i18n="performance.eot">Finish Date After EOT</div>
           <div class="bar-wrap">
             <div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div>
             <div class="bar-value" id="perfValEot">-</div>
           </div>
-          <div class="row-label" style="font-weight:400;">Expected Finish Date</div>
+          <div class="row-label" style="font-weight:400;" data-i18n="performance.expected">Expected Finish Date</div>
           <div class="bar-wrap">
             <div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div>
             <div class="bar-value" id="perfValExpected">-</div>
@@ -324,11 +325,11 @@
         </div>
 
         <div class="panel">
-          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);">Project Planned Vs Actual</h2>
+          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);" data-i18n="performance.plannedActual">Project Planned Vs Actual</h2>
           <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:12px;">
             <div class="chart-box" style="height:200px;"><canvas id="perfPlannedActualChart"></canvas></div>
             <table class="simple" id="perfWeeklyTable">
-              <thead><tr><th>Week</th><th>Actual</th><th>Plan</th><th>Variance</th></tr></thead>
+              <thead><tr><th data-i18n="performance.week">Week</th><th data-i18n="performance.actual">Actual</th><th data-i18n="performance.planned">Plan</th><th data-i18n="performance.variance">Variance</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -341,29 +342,29 @@
 
       <div class="grid" style="margin-top:10px;align-items:start;">
         <div class="panel">
-          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);">Projects Performance %</h2>
+          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);" data-i18n="performance.performance">Projects Performance %</h2>
           <div class="perf-row">
             <div style="text-align:center;">
               <div class="chart-box" style="height:110px;width:110px;"><canvas id="perfActualGauge"></canvas></div>
-              <div class="gauge-label actual">Actual %</div>
+              <div class="gauge-label actual" data-i18n="performance.actualPercent">Actual %</div>
             </div>
             <div style="text-align:center;">
               <div class="chart-box" style="height:110px;width:110px;"><canvas id="perfPlannedGauge"></canvas></div>
-              <div class="gauge-label planned">Planned %</div>
+              <div class="gauge-label planned" data-i18n="performance.plannedPercent">Planned %</div>
             </div>
           </div>
 
-          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);margin-top:14px;">🧑‍🤝‍🧑 Actual Manpower This Week (Direct &amp; Indirect)</h2>
+          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);margin-top:14px;" data-i18n="performance.weeklyManpower">🧑‍🤝‍🧑 Actual Manpower This Week (Direct &amp; Indirect)</h2>
           <div class="manpower-box">
-            <label>Direct Planned</label>
+            <label data-i18n="performance.directPlanned">Direct Planned</label>
             <div class="manpower-input" id="perfManpowerPlanned">-</div>
-            <div class="manpower-tag" id="perfManpowerPlannedTag">- Person</div>
-            <label style="margin-top:8px;display:block;">Direct Actual</label>
+            <div class="manpower-tag" id="perfManpowerPlannedTag">–</div>
+            <label style="margin-top:8px;display:block;" data-i18n="performance.directActual">Direct Actual</label>
             <div class="manpower-input" id="perfManpowerActual">-</div>
-            <div class="manpower-tag" id="perfManpowerActualTag">- Person</div>
+            <div class="manpower-tag" id="perfManpowerActualTag">–</div>
           </div>
 
-          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);margin-top:14px;">Schedule Performance Index ( SPI )</h2>
+          <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);margin-top:14px;" data-i18n="performance.spi">Schedule Performance Index ( SPI )</h2>
           <div style="display:flex;align-items:center;gap:10px;">
             <div class="chart-box" style="height:90px;width:140px;"><canvas id="perfSpiGauge"></canvas></div>
             <div class="spi-value" id="perfSpiValue">SPI = -</div>
@@ -372,28 +373,28 @@
 
         <div style="display:flex;flex-direction:column;gap:14px;">
           <div class="panel">
-            <div class="chart-header"><div class="chart-title">Planned Value Cost(S-Curve)</div></div>
+            <div class="chart-header"><div class="chart-title" data-i18n="performance.scurve">Planned Value Cost(S-Curve)</div></div>
             <div class="chart-box" style="height:280px;"><canvas id="perfScurveChart"></canvas></div>
           </div>
           <div class="panel">
-            <div class="chart-header"><div class="chart-title">Manpower Histogram -week-(Phase 1)</div></div>
+            <div class="chart-header"><div class="chart-title" data-i18n="performance.histogram">Manpower Histogram -week-(Phase 1)</div></div>
             <div class="chart-box" style="height:280px;"><canvas id="perfManpowerChart"></canvas></div>
           </div>
         </div>
       </div>
 
       <div class="panel" style="margin-top:10px;">
-        <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);">Cash Flow</h2>
+        <h2 class="section-title" style="font-size:14px;border-bottom:2px solid var(--primary-light);" data-i18n="performance.cash">Cash Flow</h2>
         <div class="cash-grid">
           <div class="cash-col">
-            <div class="cash-item"><span class="lbl">Cash Flow (EV)</span><div class="box" id="perfCfEv1">-</div></div>
-            <div class="cash-item"><span class="lbl">Actual Invoice (AI)</span><div class="box" id="perfCfAi">-</div></div>
-            <div class="cash-item"><span class="lbl" style="color:#ef4444;">Variance ( AI-EV )</span><div class="box negative" id="perfCfVarAiEv">-</div></div>
+            <div class="cash-item"><span class="lbl" data-i18n="performance.ev">Cash Flow (EV)</span><div class="box" id="perfCfEv1">-</div></div>
+            <div class="cash-item"><span class="lbl" data-i18n="performance.ai">Actual Invoice (AI)</span><div class="box" id="perfCfAi">-</div></div>
+            <div class="cash-item"><span class="lbl" style="color:#ef4444;" data-i18n="performance.aiEv">Variance ( AI-EV )</span><div class="box negative" id="perfCfVarAiEv">-</div></div>
           </div>
           <div class="cash-col">
-            <div class="cash-item"><span class="lbl">Cash Flow (EV)</span><div class="box" id="perfCfEv2">-</div></div>
-            <div class="cash-item"><span class="lbl">Planned Value (PV)</span><div class="box" id="perfCfPv">-</div></div>
-            <div class="cash-item"><span class="lbl">Variance ( EV-PV )</span><div class="box" id="perfCfVarEvPv">-</div></div>
+            <div class="cash-item"><span class="lbl" data-i18n="performance.ev">Cash Flow (EV)</span><div class="box" id="perfCfEv2">-</div></div>
+            <div class="cash-item"><span class="lbl" data-i18n="performance.pv">Planned Value (PV)</span><div class="box" id="perfCfPv">-</div></div>
+            <div class="cash-item"><span class="lbl" data-i18n="performance.evPv">Variance ( EV-PV )</span><div class="box" id="perfCfVarEvPv">-</div></div>
           </div>
         </div>
       </div>
@@ -813,41 +814,10 @@ function buildPhotoPrintPagesHtml(photos) {
 // ---------- Performance dashboard (live data, same as performance.html) ----------
 function perfFmtNum(n, dec) {
   if (n === null || n === undefined) return '-';
-  return Number(n).toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+  return portalFormatNumber(n, { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
 }
-function perfFmtDate(d) { return fmtDate(d); }
-
-function perfDrawDonutGauge(canvasId, percentValue, color) {
-  const ctx = document.getElementById(canvasId).getContext('2d');
-  const pct = Math.max(0, Math.min(100, percentValue));
-  const numSegments = 20;
-  const filledCount = pct > 0 ? Math.max(1, Math.round((pct / 100) * numSegments)) : 0;
-  const segmentData = new Array(numSegments).fill(1);
-  const segmentColors = new Array(numSegments).fill(0).map((_, i) => i < filledCount ? color : '#e2e8f0');
-  new Chart(ctx, {
-    type: 'doughnut',
-    data: { datasets: [{ data: segmentData, backgroundColor: segmentColors, borderWidth: 3, borderColor: '#ffffff' }] },
-    options: {
-      responsive: true, maintainAspectRatio: false, cutout: '72%',
-      plugins: { legend: { display: false }, tooltip: { enabled: false } },
-      animation: false,
-    },
-    plugins: [{
-      id: 'centerText',
-      afterDraw(chart) {
-        const { ctx, chartArea } = chart;
-        ctx.save();
-        ctx.font = 'bold 15px Segoe UI';
-        ctx.fillStyle = '#0f172a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const cx = (chartArea.left + chartArea.right) / 2;
-        const cy = (chartArea.top + chartArea.bottom) / 2;
-        ctx.fillText(percentValue.toFixed(2) + '%', cx, cy);
-        ctx.restore();
-      }
-    }]
-  });
+function perfFmtDate(d) {
+  return portalFormatDate(d, { day: '2-digit', month: '2-digit', year: 'numeric' }) || '-';
 }
 
 function perfDrawSpiGauge(spi) {
@@ -884,8 +854,8 @@ function perfRenderPlannedActualChart(rows) {
     data: {
       labels: rows.map(r => r.week),
       datasets: [
-        { label: 'Planned % This Period', data: rows.map(r => r.plan), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
-        { label: 'Actual % This Period', data: rows.map(r => r.actual), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.plannedThisPeriod'), data: rows.map(r => r.plan), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.actualThisPeriod'), data: rows.map(r => r.actual), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
       ]
     },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, animation: false, scales: { y: { display: false }, x: { grid: { display: false } } } }
@@ -899,8 +869,8 @@ function perfRenderScurve(rows) {
     data: {
       labels: rows.map(r => r.week),
       datasets: [
-        { label: 'Planned Value Cost', data: rows.map(r => r.planned_cost), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
-        { label: 'Actual Value Cost', data: rows.map(r => r.actual_cost), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.plannedValueCost'), data: rows.map(r => r.planned_cost), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.actualValueCost'), data: rows.map(r => r.actual_cost), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
       ]
     },
     options: {
@@ -918,8 +888,8 @@ function perfRenderManpower(rows) {
     data: {
       labels: rows.map(r => r.week),
       datasets: [
-        { label: 'Planned', data: rows.map(r => r.planned), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
-        { label: 'Actual', data: rows.map(r => r.actual), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.planned'), data: rows.map(r => r.planned), backgroundColor: '#10b981', barPercentage: 0.6, categoryPercentage: 0.6 },
+        { label: T('performance.actual'), data: rows.map(r => r.actual), backgroundColor: '#1e40af', barPercentage: 0.6, categoryPercentage: 0.6 },
       ]
     },
     options: {
@@ -930,7 +900,15 @@ function perfRenderManpower(rows) {
   });
 }
 
+let displayedPerformanceData;
+function perfFormatPeople(count) {
+  return count == null ? '-' : T(count === 1 ? 'performance.person' : 'performance.people', { count: perfFmtNum(count) });
+}
+document.addEventListener('portal:languagechange', () => {
+  if (displayedPerformanceData) perfApplyData(displayedPerformanceData);
+});
 function perfApplyData(data) {
+  displayedPerformanceData = data;
   document.getElementById('perfLoadingMsg').style.display = 'none';
   document.getElementById('perfDashboard').style.display = 'block';
 
@@ -950,9 +928,9 @@ function perfApplyData(data) {
   perfDrawDonutGauge('perfPlannedGauge', latest.plan, '#10b981');
 
   document.getElementById('perfManpowerPlanned').textContent = data.manpower_planned ?? '-';
-  document.getElementById('perfManpowerPlannedTag').textContent = (data.manpower_planned ?? '-') + ' Person';
+  document.getElementById('perfManpowerPlannedTag').textContent = perfFormatPeople(data.manpower_planned);
   document.getElementById('perfManpowerActual').textContent = data.manpower_actual ?? '-';
-  document.getElementById('perfManpowerActualTag').textContent = (data.manpower_actual ?? '-') + ' Person';
+  document.getElementById('perfManpowerActualTag').textContent = perfFormatPeople(data.manpower_actual);
 
   perfDrawSpiGauge(data.spi ?? 0);
 
@@ -960,13 +938,13 @@ function perfApplyData(data) {
   perfRenderManpower(data.manpower_data || []);
 
   const ev = data.cash_flow_ev ?? 0, ai = data.cash_flow_ai ?? 0, pv = data.cash_flow_pv ?? 0;
-  document.getElementById('perfCfEv1').textContent = 'SAR ' + perfFmtNum(ev);
-  document.getElementById('perfCfEv2').textContent = 'SAR ' + perfFmtNum(ev);
-  document.getElementById('perfCfAi').textContent = 'SAR ' + perfFmtNum(ai);
-  document.getElementById('perfCfPv').textContent = 'SAR ' + perfFmtNum(pv);
+  document.getElementById('perfCfEv1').textContent = T('performance.currency', { amount: perfFmtNum(ev) });
+  document.getElementById('perfCfEv2').textContent = T('performance.currency', { amount: perfFmtNum(ev) });
+  document.getElementById('perfCfAi').textContent = T('performance.currency', { amount: perfFmtNum(ai) });
+  document.getElementById('perfCfPv').textContent = T('performance.currency', { amount: perfFmtNum(pv) });
   const varAiEv = ai - ev, varEvPv = ev - pv;
-  document.getElementById('perfCfVarAiEv').textContent = (varAiEv < 0 ? '-' : '') + 'SAR ' + perfFmtNum(Math.abs(varAiEv));
-  document.getElementById('perfCfVarEvPv').textContent = (varEvPv < 0 ? '-' : '') + 'SAR ' + perfFmtNum(Math.abs(varEvPv));
+  document.getElementById('perfCfVarAiEv').textContent = T('performance.currency', { amount: perfFmtNum(varAiEv) });
+  document.getElementById('perfCfVarEvPv').textContent = T('performance.currency', { amount: perfFmtNum(varEvPv) });
 }
 
 // بيغيّر نص الملاحظة تحت لوحة الأداء حسب المصدر: لقطة محفوظة مع التقرير،
@@ -991,7 +969,8 @@ async function loadPerformanceDashboard() {
     perfApplyData(data);
     perfSetNoteMode('live');
   } catch (e) {
-    document.getElementById('perfLoadingMsg').textContent = 'Could not load performance data.';
+
+    document.getElementById('perfLoadingMsg').setAttribute('data-i18n', 'performance.loadError');
     console.error('[perf-view] load failed', e);
   }
 }

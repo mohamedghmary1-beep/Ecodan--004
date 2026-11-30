@@ -14,7 +14,7 @@
         var brand = document.createElement('div');
         brand.className = 'nav-brand';
         brand.innerHTML = '<span class="nav-brand-icon"><i class="fa-solid fa-drafting-compass" aria-hidden="true"></i></span>' +
-            '<span class="nav-brand-copy"><strong>MDCEO</strong><small>PROJECT PORTAL</small></span>';
+            '<span class="nav-brand-copy"><strong>MDCEO</strong><small data-i18n="navProjectPortal"></small></span>';
         nav.appendChild(brand);
 
         var primary = createSection(nav, 'primary');
@@ -24,6 +24,7 @@
         utilities.className = 'nav-utilities';
         var utilityHeading = document.createElement('div');
         utilityHeading.className = 'nav-section-heading nav-utilities-heading';
+        utilityHeading.setAttribute('data-i18n', 'navPreferences');
         utilities.appendChild(utilityHeading);
 
         links.forEach(function (link) {
@@ -60,25 +61,11 @@
             section.setAttribute('data-nav-section', name);
             var heading = document.createElement('div');
             heading.className = 'nav-section-heading';
+            heading.setAttribute('data-i18n', { primary: 'navWorkspace', organization: 'navOrganisation', reports: 'navReports' }[name]);
             section.appendChild(heading);
             container.appendChild(section);
             return section;
         }
-    }
-
-    function updateSectionLabels() {
-        var isRtl = document.documentElement.getAttribute('dir') === 'rtl';
-        var labels = isRtl
-            ? { primary: 'مساحة العمل', organization: 'إدارة المشروع', reports: 'التقارير', utilities: 'الإعدادات' }
-            : { primary: 'WORKSPACE', organization: 'ORGANISATION', reports: 'REPORTS', utilities: 'PREFERENCES' };
-
-        document.querySelectorAll('.nav-section-heading').forEach(function (heading) {
-            var section = heading.parentElement.getAttribute('data-nav-section');
-            heading.textContent = labels[section] || '';
-        });
-
-        var utilityHeading = document.querySelector('.nav-utilities-heading');
-        if (utilityHeading) utilityHeading.textContent = labels.utilities;
     }
 
     function init() {
@@ -91,7 +78,7 @@
             var dashboardLink = document.createElement('a');
             dashboardLink.href = 'performance.html';
             dashboardLink.className = 'nav-btn';
-            dashboardLink.innerHTML = '<i class="fa-solid fa-chart-column" aria-hidden="true"></i><span data-i18n="navDashboard">لوحة التحكم</span>';
+            dashboardLink.innerHTML = '<i class="fa-solid fa-chart-column" aria-hidden="true"></i><span data-i18n="navDashboard"></span>';
             var registerLink = nav.querySelector('a[href="issue-risk-register.html"]');
             nav.insertBefore(dashboardLink, registerLink || null);
         }
@@ -99,7 +86,7 @@
             var registerLink = document.createElement('a');
             registerLink.href = 'issue-risk-register.html';
             registerLink.className = 'nav-btn';
-            registerLink.innerHTML = '<i class="fa-solid fa-list-check" aria-hidden="true"></i><span>Issues &amp; Risks</span>';
+            registerLink.innerHTML = '<i class="fa-solid fa-list-check" aria-hidden="true"></i><span data-i18n="navIssuesRisks"></span>';
             nav.appendChild(registerLink);
         }
         if (!document.querySelector('script[data-register-integration]')) {
@@ -113,14 +100,9 @@
             header.parentNode.insertBefore(nav, header.nextSibling);
         }
         buildNavigation(nav);
-        updateSectionLabels();
-        new MutationObserver(updateSectionLabels).observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['dir']
-        });
         if (!nav.id) nav.id = 'primaryNavigation';
         if (nav.tagName !== 'NAV') nav.setAttribute('role', 'navigation');
-        nav.setAttribute('aria-label', 'Main navigation');
+        nav.setAttribute('data-i18n-aria-label', 'navMain');
         nav.querySelectorAll('a.active').forEach(function (link) {
             link.setAttribute('aria-current', 'page');
         });
@@ -130,7 +112,7 @@
             btn = document.createElement('button');
             btn.id = 'navToggleBtn';
             btn.type = 'button';
-            btn.setAttribute('aria-label', 'Toggle menu');
+            btn.setAttribute('data-i18n-aria-label', 'navToggle');
             btn.setAttribute('aria-controls', nav.id);
             btn.innerHTML = '<i class="fa-solid fa-bars"></i>';
             document.body.appendChild(btn);

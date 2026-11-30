@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../shared/lang.js?v=2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MDCEO Submittals Dashboard</title>
+    <title data-i18n="browserTitle">مهام مستندات MDCEO</title>
+    <script>window.registerDictionary({"ar":{"browserTitle":"مهام مستندات MDCEO"},"en":{"browserTitle":"MDCEO Submittal Tasks"}});</script>
         <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -21,7 +23,6 @@
 <script>
   document.write('<script src="../shared/auth-guard.js?v=' + Date.now() + '"><' + '/script>');
   document.write('<script src="../shared/notify.js?v=' + Date.now() + '"><' + '/script>');
-  document.write('<script src="../shared/lang.js?v=' + Date.now() + '"><' + '/script>');
 </script>
     <style>
         :root {
@@ -921,10 +922,11 @@
         .annot-nopreview { padding:40px; text-align:center; color:var(--text-muted); }
     </style>
     <link rel="stylesheet" href="../shared/design-system.css?v=3">
-    <script src="../shared/nav-toggle.js?v=4" defer></script>
+    <script src="../shared/nav-toggle.js?v=5" defer></script>
 <link rel="stylesheet" href="../shared/apple-ui.css?v=6">
 <link rel="stylesheet" href="../shared/task-cards.css?v=3">
 <link rel="stylesheet" href="../shared/mdceo-ui.css?v=1">
+<script>window.registerDictionary({"ar":{"ui.review":"مراجعة"},"en":{"ui.review":"Review"}});</script>
 </head>
 <body>
 
@@ -945,7 +947,7 @@
 <div class="review-overlay" id="reviewOverlay">
     <div class="review-modal">
         <div class="review-modal-header">
-            <span class="review-modal-title" id="reviewModalTitle">Review</span>
+            <span class="review-modal-title" id="reviewModalTitle" data-i18n="ui.review">Review</span>
             <button class="review-modal-close" onclick="closeReviewModal()">✕</button>
         </div>
         <div class="review-modal-body" id="reviewModalBody"></div>
@@ -999,9 +1001,9 @@
     <a href="weekly_report.html" class="nav-btn"><i class="fa-solid fa-file-lines"></i> <span data-i18n="navReport">التقرير الأسبوعي</span></a>
     <a href="weekly_report_view.html" class="nav-btn"><i class="fa-solid fa-eye"></i> <span data-i18n="navReportView">عرض التقرير</span></a>
     <button onclick="toggleLanguage()" class="nav-btn translate-btn">
-        <i class="fa-solid fa-language"></i> <span id="lang-btn-text">English</span>
+        <i class="fa-solid fa-language"></i> <span id="lang-btn-text" data-i18n="langBtnText">English</span>
     </button>
-    <button onclick="logoutUser()" class="nav-btn logout-btn" title="Logout">
+    <button onclick="logoutUser()" class="nav-btn logout-btn" data-i18n-title="navLogout" title="Logout">
         <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="navLogout">تسجيل الخروج</span>
     </button>
 </div>
@@ -1088,7 +1090,7 @@ const PENDING_POLL_INTERVAL = 60000;
 const dictionary = {
     ar: {
         navReportView: "عرض التقرير",
-        pageTitle: "MDCEO SUBMITTALS DASHBOARD",
+        pageTitle: "لوحة مستندات MDCEO",
         welcomeTitle: "أهلًا بك في MDCEO",
         welcomeSubtitle: "نظام إدارة ومتابعة المستندات والاستشارات الهندسية",
         loadingEmployees: "جاري تحميل الموظفين...",
@@ -2623,7 +2625,7 @@ async function openContractorDownload(id) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.url) {
-        notify.error(result.error || T('contractorDownloadExpired'));
+        notify.error(() => T(result.code ? window.portalErrorKey(result) : 'contractorDownloadExpired'));
         return;
     }
     let a = document.createElement('a');

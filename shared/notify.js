@@ -3,11 +3,15 @@
 
     const FONT = "'Tajawal','Cairo','Segoe UI',system-ui,-apple-system,sans-serif";
 
-    function isRtl() {
-        if (typeof window.getCurrentLang === 'function') {
-            return window.getCurrentLang() !== 'en';
-        }
-        return (document.documentElement.getAttribute('dir') || 'rtl') !== 'ltr';
+    function bindMessage(element, message) {
+        const render = () => {
+            const value = typeof message === 'function' ? message() : message;
+            element.textContent = String(value ?? '');
+        };
+        render();
+        if (typeof message !== 'function') return () => {};
+        document.addEventListener('portal:languagechange', render);
+        return () => document.removeEventListener('portal:languagechange', render);
     }
 
     function ensureToastHost() {
@@ -53,9 +57,9 @@
             'color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">' +
             cfg.glyph + '</span>' +
             '<span style="flex:1;word-break:break-word;"></span>' +
-            '<button aria-label="close" style="flex-shrink:0;background:none;border:none;cursor:pointer;' +
+            '<button data-i18n-aria-label="action.close" style="flex-shrink:0;background:none;border:none;cursor:pointer;' +
             'color:var(--text-muted,#6B7A99);font-size:16px;line-height:1;padding:0;">&#10005;</button>';
-        card.querySelector('span:nth-child(2)').textContent = String(message == null ? '' : message);
+        const unbind = bindMessage(card.querySelector('span:nth-child(2)'), message);
 
         host.appendChild(card);
         requestAnimationFrame(function () {
@@ -67,6 +71,7 @@
         function dismiss() {
             if (dismissed) return;
             dismissed = true;
+            unbind();
             card.style.opacity = '0';
             card.style.transform = 'translateY(-10px)';
             setTimeout(function () { card.remove(); }, 200);
@@ -78,9 +83,6 @@
 
     function confirmModal(message, opts) {
         opts = opts || {};
-        const rtl = isRtl();
-        const confirmLabel = opts.confirmLabel || (rtl ? 'تأكيد' : 'Confirm');
-        const cancelLabel = opts.cancelLabel || (rtl ? 'إلغاء' : 'Cancel');
 
         return new Promise(function (resolve) {
             const overlay = document.createElement('div');
@@ -99,13 +101,16 @@
                 'border:none;background:var(--primary,#2563eb);color:#fff;cursor:pointer;font-weight:700;' +
                 'font-family:' + FONT + ';"></button>' +
                 '</div></div>';
-            overlay.querySelector('[data-role="message"]').textContent = String(message == null ? '' : message);
+            const unbindMessage = bindMessage(overlay.querySelector('[data-role="message"]'), message);
             const cancelBtn = overlay.querySelector('[data-act="cancel"]');
             const confirmBtn = overlay.querySelector('[data-act="confirm"]');
-            cancelBtn.textContent = cancelLabel;
-            confirmBtn.textContent = confirmLabel;
+            const unbindCancel = bindMessage(cancelBtn, opts.cancelLabel || (() => T('action.cancel')));
+            const unbindConfirm = bindMessage(confirmBtn, opts.confirmLabel || (() => T('action.confirm')));
 
             function close(result) {
+                unbindMessage();
+                unbindCancel();
+                unbindConfirm();
                 overlay.remove();
                 document.removeEventListener('keydown', onKey);
                 resolve(result);
@@ -126,9 +131,6 @@
 
     function promptModal(message, opts) {
         opts = opts || {};
-        const rtl = isRtl();
-        const confirmLabel = opts.confirmLabel || (rtl ? 'تأكيد' : 'Confirm');
-        const cancelLabel = opts.cancelLabel || (rtl ? 'إلغاء' : 'Cancel');
 
         return new Promise(function (resolve) {
             const overlay = document.createElement('div');
@@ -150,15 +152,18 @@
                 'border:none;background:var(--primary,#2563eb);color:#fff;cursor:pointer;font-weight:700;' +
                 'font-family:' + FONT + ';"></button>' +
                 '</div></div>';
-            overlay.querySelector('[data-role="message"]').textContent = String(message == null ? '' : message);
+            const unbindMessage = bindMessage(overlay.querySelector('[data-role="message"]'), message);
             const textarea = overlay.querySelector('textarea');
             if (opts.defaultValue) textarea.value = opts.defaultValue;
             const cancelBtn = overlay.querySelector('[data-act="cancel"]');
             const confirmBtn = overlay.querySelector('[data-act="confirm"]');
-            cancelBtn.textContent = cancelLabel;
-            confirmBtn.textContent = confirmLabel;
+            const unbindCancel = bindMessage(cancelBtn, opts.cancelLabel || (() => T('action.cancel')));
+            const unbindConfirm = bindMessage(confirmBtn, opts.confirmLabel || (() => T('action.confirm')));
 
             function close(result) {
+                unbindMessage();
+                unbindCancel();
+                unbindConfirm();
                 overlay.remove();
                 document.removeEventListener('keydown', onKey);
                 resolve(result);

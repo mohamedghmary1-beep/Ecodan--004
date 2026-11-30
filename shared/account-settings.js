@@ -36,8 +36,13 @@
   }
   function renderProjects() { $('profileProjects').textContent = assignedProjectNames && assignedProjectNames.length ? assignedProjectNames.join(', ') : say('noProjectInfo'); }
   function resetForm() { $('passwordForm').reset(); $('passwordError').textContent=''; $('passwordSuccess').textContent=''; document.querySelectorAll('[data-toggle]').forEach(b => { const input=$(b.dataset.toggle); input.type='password'; b.textContent=say('show'); }); }
-  window.onLanguageChanged = function () { const select=$('languageSelect'); if(select) select.value=lang(); document.querySelectorAll('[data-toggle]').forEach(b=>{b.textContent=$(b.dataset.toggle).type==='password'?say('show'):say('hide');}); applyProfile(); if($('profileProjects')) renderProjects(); };
+  document.addEventListener('portal:languagechange', function () { const select=$('languageSelect'); if(select) select.value=lang(); document.querySelectorAll('[data-toggle]').forEach(b=>{b.textContent=$(b.dataset.toggle).type==='password'?say('show'):say('hide');}); applyProfile(); if($('profileProjects')) renderProjects(); });
   document.addEventListener('authguard:ready', applyProfile);
+  document.addEventListener('authguard:ready', function (e) {
+    // Two-step verification card (logic + texts live in shared/mfa.js, loaded by auth-guard.js)
+    const host = document.getElementById('mfaSection');
+    if (host && window.MDCEO_MFA) window.MDCEO_MFA.renderSettings(host, { client: window.__guardClient, profile: e.detail.profile, role: e.detail.role });
+  });
   document.addEventListener('authguard:ready', loadProjects);
   document.addEventListener('DOMContentLoaded', function () {
     const form=$('passwordForm');
@@ -58,8 +63,9 @@
         const client=window.__guardClient;
         const {data:{session}}=await client.auth.getSession();
         if(!session){$('passwordError').textContent=say('errExpired');return;}
-        const {error:verifyError}=await client.auth.signInWithPassword({email:window.currentUserEmail,password:current});
-        if(verifyError){$('passwordError').textContent=say('errReauth');return;}
+        // Verify on a throw-away client so the user's verified (two-step) session is not replaced.
+        const verified=await window.reauthPassword(current);
+        if(!verified){$('passwordError').textContent=say('errReauth');return;}
         const {error}=await client.auth.updateUser({password:next});
         if(error){$('passwordError').textContent=/session|token|auth/i.test(error.message||'')?say('errExpired'):say('errUpdate');return;}
         resetForm();$('passwordSuccess').textContent=say('okPassword');

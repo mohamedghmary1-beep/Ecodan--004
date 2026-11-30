@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar">
 <head>
+    <script src="../shared/lang.js?v=2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إدارة الصلاحيات - MDCEO</title>
+    <title data-i18n="pageTitle">إدارة الصلاحيات - MDCEO</title>
+    <script>window.registerDictionary({"ar":{"pageTitle":"إدارة الصلاحيات - MDCEO"},"en":{"pageTitle":"Permissions - MDCEO"}});</script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -17,7 +19,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
       document.write('<script src="../shared/auth-guard.js?v=' + Date.now() + '"><' + '/script>');
-      document.write('<script src="../shared/lang.js?v=' + Date.now() + '"><' + '/script>');
     </script>
     <style>
         :root {
@@ -109,7 +110,7 @@
         .mdceo-mark i { color: #93c5fd; font-size: 0.95em; }
     </style>
     <link rel="stylesheet" href="../shared/design-system.css?v=3">
-    <script src="../shared/nav-toggle.js?v=4" defer></script>
+    <script src="../shared/nav-toggle.js?v=5" defer></script>
 <link rel="stylesheet" href="../shared/apple-ui.css?v=6">
 <link rel="stylesheet" href="../shared/mdceo-ui.css?v=1">
 </head>
@@ -126,7 +127,7 @@
     <a href="approvals.html" class="nav-btn"><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="navApprovals">طلبات الموافقة</span></a>
     <a href="permissions.html" class="nav-btn active"><i class="fa-solid fa-user-shield"></i> <span data-i18n="navPermissions">إدارة الصلاحيات</span></a>
     <button onclick="toggleLanguage()" class="nav-btn translate-btn">
-        <i class="fa-solid fa-language"></i> <span id="lang-btn-text">English</span>
+        <i class="fa-solid fa-language"></i> <span id="lang-btn-text" data-i18n="langBtnText">English</span>
     </button>
     <button onclick="logoutUser()" class="nav-btn logout-btn">
         <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="navLogout">تسجيل الخروج</span>

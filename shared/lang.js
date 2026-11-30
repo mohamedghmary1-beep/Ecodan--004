@@ -24,8 +24,194 @@
   2. If the page has its own extra strings beyond the common nav labels,
      call once near the top of your page's <script>:
          window.registerDictionary({
-             ar: { myKey: "..." },
-             en: { myKey: "..." }
+             ar: {
+            "performance.plannedActual": "الإنجاز المخطط والفعلي للمشروع",
+            "performance.loading": "جارٍ تحميل البيانات...",
+            "performance.loadError": "تعذر تحميل بيانات لوحة التحكم.",
+            "performance.contract": "معلومات العقد",
+            "performance.projectValue": "قيمة المشروع",
+            "performance.noVat": "قيمة العقد دون ضريبة القيمة المضافة",
+            "performance.withVat": "قيمة العقد شاملة ضريبة القيمة المضافة",
+            "performance.dates": "تواريخ المشروع",
+            "performance.phaseOne": "تاريخ الانتهاء التعاقدي للمرحلة الأولى",
+            "performance.eot": "تاريخ الانتهاء بعد تمديد المدة",
+            "performance.expected": "تاريخ الانتهاء المتوقع",
+            "performance.performance": "نسبة أداء المشروع",
+            "performance.actualPercent": "الفعلي %",
+            "performance.plannedPercent": "المخطط %",
+            "performance.weeklyManpower": "العمالة الفعلية لهذا الأسبوع (المباشرة وغير المباشرة)",
+            "performance.directPlanned": "العمالة المباشرة المخططة",
+            "performance.directActual": "العمالة المباشرة الفعلية",
+            "performance.spi": "مؤشر أداء الجدول الزمني (SPI)",
+            "performance.scurve": "تكلفة القيمة المخططة (المنحنى التراكمي)",
+            "performance.histogram": "مخطط توزيع العمالة · المرحلة الأولى",
+            "performance.cash": "التدفق النقدي",
+            "performance.ev": "التدفق النقدي (EV)",
+            "performance.ai": "الفاتورة الفعلية (AI)",
+            "performance.pv": "القيمة المخططة (PV)",
+            "performance.aiEv": "الانحراف (AI-EV)",
+            "performance.evPv": "الانحراف (EV-PV)",
+            "performance.plannedThisPeriod": "النسبة المخططة لهذه الفترة",
+            "performance.actualThisPeriod": "النسبة الفعلية لهذه الفترة",
+            "performance.plannedValueCost": "تكلفة القيمة المخططة",
+            "performance.actualValueCost": "تكلفة القيمة الفعلية",
+            "performance.planned": "المخطط",
+            "performance.actual": "الفعلي",
+            "performance.person": "{count} فرد",
+            "performance.people": "عدد الأفراد: {count}",
+            "performance.currency": "{amount} ريال سعودي",
+            "performance.empty": "لا توجد فترات تقرير.",
+            "performance.approvedChange": "أمر التغيير المعتمد",
+            "performance.week": "الأسبوع",
+            "performance.variance": "الانحراف",
+            "performance.completion": "الإنجاز (%)",
+            "auth.defaultUser": "مستخدم MDCEO",
+            "auth.welcome": "أهلاً وسهلاً، {name}",
+            "auth.welcomeNote": "مرحبًا بك في حسابك على MDCEO",
+            "auth.accessDenied": "ليست لديك صلاحية للدخول إلى هذه الصفحة",
+            "auth.goingBack": "سيتم إعادتك تلقائيًا...",
+            "auth.goBack": "الرجوع للصفحة السابقة",
+            "file.expired": "انتهت صلاحية الرابط أو استُخدم بالفعل. أنشئ رابط تنزيل جديدًا.",
+            "file.unavailable": "الملف لم يعد متاحًا.",
+            "file.signfailed": "تعذر تجهيز رابط الملف.",
+            "file.invalid": "طلب التنزيل غير صالح.",
+            "file.linkfailed": "تعذر إنشاء رابط التنزيل.",
+            "file.authrequired": "يجب تسجيل الدخول للتنزيل.",
+            "navProjectPortal": "بوابة المشروع",
+            "navIssuesRisks": "المشكلات والمخاطر",
+            "navWorkspace": "مساحة العمل",
+            "navOrganisation": "إدارة المشروع",
+            "navReports": "التقارير",
+            "navPreferences": "الإعدادات",
+            "navMain": "التنقل الرئيسي",
+            "navToggle": "إظهار القائمة أو إخفاؤها",
+            "navReportView": "عرض التقرير",
+            "action.close": "إغلاق",
+            "action.cancel": "إلغاء",
+            "action.confirm": "تأكيد",
+            "auth.logoutTitle": "تأكيد تسجيل الخروج",
+            "auth.logoutQuestion": "هل تريد تسجيل الخروج من حسابك؟",
+            "auth.logoutError": "تعذر تسجيل الخروج. تحقق من الاتصال وحاول مرة أخرى.",
+            "auth.reauthTitle": "تأكيد الهوية",
+            "auth.reauthMessage": "يرجى إدخال كلمة المرور مرة أخرى قبل المتابعة.",
+            "auth.password": "كلمة المرور",
+            "auth.passwordRequired": "يرجى إدخال كلمة المرور.",
+            "auth.passwordWrong": "كلمة المرور غير صحيحة.",
+            "auth.editDenied": "ليست لديك صلاحية لحفظ أو تعديل هذه البيانات.",
+            "error.credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+            "error.permission": "ليست لديك صلاحية لإجراء هذه العملية.",
+            "error.network": "تعذر الاتصال. تحقق من اتصالك وحاول مرة أخرى.",
+            "error.rateLimit": "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
+            "error.constraint": "بعض القيم غير صالحة. راجع البيانات وحاول مرة أخرى.",
+            "error.generic": "تعذر إكمال العملية. حاول مرة أخرى.",
+            "notification.title": "الإشعارات",
+            "notification.readAll": "تحديد الكل كمقروء",
+            "notification.empty": "لا توجد إشعارات",
+            "notification.loading": "جارٍ تحميل الإشعارات...",
+            "notification.submitted": "طلب جديد بانتظار مراجعة الأدمن",
+            "notification.pending_admin": "طلب جديد بانتظار مراجعة الأدمن",
+            "notification.pending_engineer": "تم تحويل الطلب للمهندس للمراجعة",
+            "notification.pending_final_admin": "انتهت مراجعة المهندس - بانتظار الاعتماد النهائي",
+            "notification.completed": "تم اعتماد الطلب",
+            "notification.rejected_admin": "تم رفض الطلب من الأدمن",
+            "notification.rejected_engineer": "تم رفض الطلب من المهندس",
+            "notification.withdrawn": "تم سحب الطلب",
+            "notification.returned": "تم إرجاع الطلب",
+            "notification.returned_to_contractor": "تم إرجاع الطلب", myKey: "..." },
+             en: {
+            "performance.plannedActual": "Project Planned vs Actual",
+            "performance.loading": "Loading data...",
+            "performance.loadError": "Could not load dashboard data.",
+            "performance.contract": "Contract Information",
+            "performance.projectValue": "Project Value",
+            "performance.noVat": "Contract Value without VAT",
+            "performance.withVat": "Contract Value with VAT",
+            "performance.dates": "Project Dates",
+            "performance.phaseOne": "Contract Finish Date For phase 01",
+            "performance.eot": "Finish Date After EOT",
+            "performance.expected": "Expected Finish Date",
+            "performance.performance": "Projects Performance %",
+            "performance.actualPercent": "Actual %",
+            "performance.plannedPercent": "Planned %",
+            "performance.weeklyManpower": "Actual manpower this week (Direct & Indirect)",
+            "performance.directPlanned": "Direct Planned",
+            "performance.directActual": "Direct Actual",
+            "performance.spi": "Schedule Performance Index ( SPI )",
+            "performance.scurve": "Planned Value Cost (S-Curve)",
+            "performance.histogram": "Manpower Histogram · Phase 1",
+            "performance.cash": "Cash Flow",
+            "performance.ev": "Cash Flow (EV)",
+            "performance.ai": "Actual Invoice (AI)",
+            "performance.pv": "Planned Value (PV)",
+            "performance.aiEv": "Variance ( AI-EV )",
+            "performance.evPv": "Variance ( EV-PV )",
+            "performance.plannedThisPeriod": "Planned % This Period",
+            "performance.actualThisPeriod": "Actual % This Period",
+            "performance.plannedValueCost": "Planned Value Cost",
+            "performance.actualValueCost": "Actual Value Cost",
+            "performance.planned": "Planned",
+            "performance.actual": "Actual",
+            "performance.person": "{count} person",
+            "performance.people": "{count} people",
+            "performance.currency": "SAR {amount}",
+            "performance.empty": "No reporting periods available.",
+            "performance.approvedChange": "Approved Change Order",
+            "performance.week": "Week",
+            "performance.variance": "Variance",
+            "performance.completion": "Completion (%)",
+            "auth.defaultUser": "MDCEO user",
+            "auth.welcome": "Welcome, {name}",
+            "auth.welcomeNote": "Welcome to your MDCEO account",
+            "auth.accessDenied": "You do not have permission to view this page.",
+            "auth.goingBack": "Returning to the previous page...",
+            "auth.goBack": "Back to the previous page",
+            "file.expired": "This link expired or has already been used. Create a new download link.",
+            "file.unavailable": "The file is unavailable.",
+            "file.signfailed": "Could not prepare the file for download.",
+            "file.invalid": "Invalid download request.",
+            "file.linkfailed": "Could not create the download link.",
+            "file.authrequired": "Sign in to download the file.",
+            "navProjectPortal": "PROJECT PORTAL",
+            "navIssuesRisks": "Issues & Risks",
+            "navWorkspace": "WORKSPACE",
+            "navOrganisation": "ORGANISATION",
+            "navReports": "REPORTS",
+            "navPreferences": "PREFERENCES",
+            "navMain": "Main navigation",
+            "navToggle": "Toggle menu",
+            "navReportView": "View Report",
+            "action.close": "Close",
+            "action.cancel": "Cancel",
+            "action.confirm": "Confirm",
+            "auth.logoutTitle": "Confirm log out",
+            "auth.logoutQuestion": "Are you sure you want to log out of your account?",
+            "auth.logoutError": "Could not sign out. Check your connection and try again.",
+            "auth.reauthTitle": "Verify your identity",
+            "auth.reauthMessage": "Enter your password again to continue.",
+            "auth.password": "Password",
+            "auth.passwordRequired": "Enter your password.",
+            "auth.passwordWrong": "Incorrect password.",
+            "auth.editDenied": "You do not have permission to save or edit these data.",
+            "error.credentials": "Incorrect email address or password.",
+            "error.permission": "You do not have permission to perform this action.",
+            "error.network": "Unable to connect. Check your connection and try again.",
+            "error.rateLimit": "Too many attempts. Wait a moment and try again.",
+            "error.constraint": "Some values are invalid. Review the data and try again.",
+            "error.generic": "Could not complete the action. Please try again.",
+            "notification.title": "Notifications",
+            "notification.readAll": "Mark all as read",
+            "notification.empty": "No notifications yet",
+            "notification.loading": "Loading notifications...",
+            "notification.submitted": "New request awaiting admin review",
+            "notification.pending_admin": "New request awaiting admin review",
+            "notification.pending_engineer": "Request sent to the engineer for review",
+            "notification.pending_final_admin": "Engineer review done - awaiting final approval",
+            "notification.completed": "Request approved",
+            "notification.rejected_admin": "Request rejected by admin",
+            "notification.rejected_engineer": "Request rejected by engineer",
+            "notification.withdrawn": "Request withdrawn",
+            "notification.returned": "Request returned",
+            "notification.returned_to_contractor": "Request returned", myKey: "..." }
          });
      Page keys always win over common ones if there's a name clash.
   3. Add a toggle button anywhere:
@@ -57,6 +243,7 @@
     // Individual pages can override/extend this via window.registerDictionary().
     const COMMON_DICTIONARY = {
         ar: {
+            navCompany: "الشركة",
             navHome: "الرئيسية",
             navSettings: "الإعدادات",
             accountMenuLabel: "الحساب",
@@ -75,6 +262,7 @@
             langBtnText: "English"
         },
         en: {
+            navCompany: "Company",
             navHome: "Home",
             navSettings: "Settings",
             accountMenuLabel: "Account",
@@ -94,88 +282,154 @@
         }
     };
 
-    let pageDictionary = null;
+    const extensions = { ar: Object.create(null), en: Object.create(null) };
+    const missing = new Set();
+    const attributes = {
+        'data-i18n': 'textContent',
+        'data-i18n-placeholder': 'placeholder',
+        'data-i18n-title': 'title',
+        'data-i18n-aria-label': 'aria-label',
+        'data-i18n-alt': 'alt',
+        'data-i18n-value': 'value'
+    };
+    const selector = Object.keys(attributes).map(name => '[' + name + ']').join(',');
 
     function getStoredLang() {
-        return localStorage.getItem(LANG_KEY) || DEFAULT_LANG;
-    }
-    window.getCurrentLang = getStoredLang;
-
-    function getMergedDictionary() {
-        if (!pageDictionary) return COMMON_DICTIONARY;
-        return {
-            ar: Object.assign({}, COMMON_DICTIONARY.ar, pageDictionary.ar || {}),
-            en: Object.assign({}, COMMON_DICTIONARY.en, pageDictionary.en || {})
-        };
-    }
-    window.getDictionary = getMergedDictionary;
-
-    // Page-specific extra dictionary entries (merged on top of COMMON_DICTIONARY)
-    window.registerDictionary = function (dict) {
-        pageDictionary = dict;
-    };
-
-    // Quick lookup helper for use inside render()/build() functions
-    window.T = function (key) {
-        const dict = getMergedDictionary();
-        const lang = getStoredLang();
-        return (dict[lang] && dict[lang][key] !== undefined) ? dict[lang][key] : key;
-    };
-
-    function applyLanguageGeneric(lang) {
-        const dict = getMergedDictionary();
-        const t = dict[lang] || dict[DEFAULT_LANG];
-
-        document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-        document.documentElement.setAttribute('lang', lang);
-
-        document.querySelectorAll('[data-i18n]').forEach(function (el) {
-            const key = el.getAttribute('data-i18n');
-            if (t[key] !== undefined) el.textContent = t[key];
-        });
-
-        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
-            const key = el.getAttribute('data-i18n-placeholder');
-            if (t[key] !== undefined) el.placeholder = t[key];
-        });
-
-        const langBtnText = document.getElementById('lang-btn-text');
-        if (langBtnText) langBtnText.textContent = t.langBtnText || (lang === 'ar' ? 'English' : 'العربية');
-
-        if (typeof window.onLanguageChanged === 'function') {
-            window.onLanguageChanged(lang);
+        try {
+            return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : DEFAULT_LANG;
+        } catch {
+            return DEFAULT_LANG;
         }
     }
+
+    let currentLang = getStoredLang();
+    window.getCurrentLang = () => currentLang;
+    window.getDictionary = () => ({
+        ar: { ...COMMON_DICTIONARY.ar, ...extensions.ar },
+        en: { ...COMMON_DICTIONARY.en, ...extensions.en }
+    });
+    window.registerDictionary = function (dict) {
+        for (const lang of ['ar', 'en']) Object.assign(extensions[lang], dict[lang]);
+    };
+
+    function lookup(lang, key) {
+        return extensions[lang][key] ?? (Object.hasOwn(COMMON_DICTIONARY[lang], key)
+            ? COMMON_DICTIONARY[lang][key] : undefined);
+    }
+
+    window.T = function (key, params = {}) {
+        let value = lookup(currentLang, key);
+        if (value === undefined) {
+            if (!missing.has(key)) {
+                missing.add(key);
+                console.warn('Missing portal translation:', key);
+            }
+            value = lookup(currentLang === 'ar' ? 'en' : 'ar', key) ?? key;
+        }
+        return value.replace(/\{([\w]+)\}/g, (token, name) =>
+            Object.hasOwn(params, name) ? String(params[name]) : token);
+    };
+
+    window.portalErrorKey = function (error) {
+        const code = String(error?.code ?? '').toLowerCase();
+        const status = Number(error?.status);
+        const message = String(error?.message ?? '');
+        if (code.startsWith('file.') && lookup(currentLang, code)) return code;
+        if (code === 'invalid_credentials' || /invalid login credentials/i.test(message)) return 'error.credentials';
+        if (status === 429 || code.startsWith('over_') || /rate limit/i.test(message)) return 'error.rateLimit';
+        if (status === 403 || code === '42501' || /permission denied|row.level security/i.test(message)) return 'error.permission';
+        if (code === '23514' || /check constraint/i.test(message)) return 'error.constraint';
+        if (code === 'network_error' || /failed to fetch|network|load failed|fetch failed/i.test(message)) return 'error.network';
+        return 'error.generic';
+    };
+
+    window.portalDownloadErrorKey = async function (error, data) {
+        const response = error?.context;
+        const body = response?.clone ? await response.clone().json().catch(() => null) : data;
+        if (body?.code) return window.portalErrorKey(body);
+        const key = window.portalErrorKey({ status: response?.status, message: error?.message });
+        return key === 'error.generic' ? 'file.linkfailed' : key;
+    };
+
+    function translateElement(el) {
+        for (const [attr, target] of Object.entries(attributes)) {
+            const key = el.getAttribute(attr);
+            if (!key) continue;
+            const value = window.T(key);
+            if (target === 'textContent') {
+                if (el.textContent !== value) el.textContent = value;
+            } else if (target === 'value') {
+                if (el.value !== value) el.value = value;
+            } else if (el.getAttribute(target) !== value) {
+                el.setAttribute(target, value);
+            }
+        }
+    }
+
+    window.applyTranslations = function (root = document) {
+        if (root.matches?.(selector)) translateElement(root);
+        root.querySelectorAll?.(selector).forEach(translateElement);
+    };
+
+    function applyDirection() {
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    }
+    applyDirection();
 
     function applyLanguage(lang) {
-        // Backward compatibility: pages with their own full custom applyLanguage()
-        // (e.g. index.html) keep using it untouched.
+        currentLang = lang === 'en' ? 'en' : DEFAULT_LANG;
+        applyDirection();
         if (typeof window.applyLanguage === 'function') {
-            window.applyLanguage(lang);
+            window.applyLanguage(currentLang);
         } else {
-            applyLanguageGeneric(lang);
+            window.applyTranslations();
+            const button = document.getElementById('lang-btn-text');
+            if (button) button.textContent = window.T('langBtnText');
         }
+        document.dispatchEvent(new CustomEvent('portal:languagechange', { detail: { lang: currentLang } }));
+        if (typeof window.onLanguageChanged === 'function') window.onLanguageChanged(currentLang);
     }
 
     window.setLanguage = function (lang) {
-        localStorage.setItem(LANG_KEY, lang);
-        applyLanguage(lang);
+        const next = lang === 'en' ? 'en' : DEFAULT_LANG;
+        try { localStorage.setItem(LANG_KEY, next); } catch { /* Storage is unavailable. */ }
+        applyLanguage(next);
+    };
+    window.toggleLanguage = () => window.setLanguage(currentLang === 'en' ? 'ar' : 'en');
+
+    window.portalLocale = () => currentLang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+    window.portalFormatNumber = (value, options) => new Intl.NumberFormat(window.portalLocale(), options).format(value);
+    window.portalFormatDate = (value, options) => {
+        if (value == null || value === '') return '';
+        const dateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+        const date = new Date(value);
+        if (!Number.isFinite(date.getTime())) return '';
+        return new Intl.DateTimeFormat(window.portalLocale(), {
+            ...options, ...(dateOnly ? { timeZone: 'UTC' } : {})
+        }).format(date);
     };
 
-    window.toggleLanguage = function () {
-        const next = (getStoredLang() === 'en') ? 'ar' : 'en';
-        window.setLanguage(next);
-    };
+    window.addEventListener('storage', event => {
+        if (event.key === LANG_KEY || event.key === null) applyLanguage(getStoredLang());
+    });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) applyLanguage(getStoredLang());
+    });
 
     function applyOnLoad() {
-        applyLanguage(getStoredLang());
+        applyLanguage(currentLang);
+        new MutationObserver(records => {
+            for (const record of records) {
+                if (record.type === 'attributes') translateElement(record.target);
+                for (const node of record.addedNodes) window.applyTranslations(node);
+            }
+        }).observe(document.documentElement, {
+            subtree: true, childList: true, attributes: true, attributeFilter: Object.keys(attributes)
+        });
     }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', applyOnLoad);
-    } else {
-        applyOnLoad();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyOnLoad);
+    else applyOnLoad();
 
     // NOTE: logout is handled exclusively by window.logoutUser() in
     // auth-guard.js (it calls the real Supabase auth.signOut(), which

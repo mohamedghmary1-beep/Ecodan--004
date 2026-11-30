@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../shared/lang.js?v=2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظرة عامة على الموظفين - MDCEO</title>
+    <title data-i18n="pageTitle">نظرة عامة على الموظفين - MDCEO</title>
+    <script>window.registerDictionary({"ar":{"pageTitle":"نظرة عامة على الموظفين - MDCEO"},"en":{"pageTitle":"Team Overview - MDCEO"}});</script>
     <!-- منع أي كاش للصفحة نفسها (Browser cache) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -25,7 +27,6 @@
       // من غير ما يتحبس في كاش المتصفح أو كاش سيرفر GitHub Pages.
       document.write('<script src="../shared/auth-guard.js?v=' + Date.now() + '"><' + '/script>');
       document.write('<script src="../shared/notify.js?v=' + Date.now() + '"><' + '/script>');
-      document.write('<script src="../shared/lang.js?v=' + Date.now() + '"><' + '/script>');
     </script>
     <style>
         :root {
@@ -301,7 +302,7 @@
     
     </style>
     <link rel="stylesheet" href="../shared/design-system.css?v=3">
-    <script src="../shared/nav-toggle.js?v=4" defer></script>
+    <script src="../shared/nav-toggle.js?v=5" defer></script>
 <link rel="stylesheet" href="../shared/apple-ui.css?v=6">
 <link rel="stylesheet" href="../shared/mdceo-ui.css?v=1">
 </head>
@@ -344,9 +345,9 @@
     <a href="weekly_report.html" class="nav-btn"><i class="fa-solid fa-file-lines"></i> <span data-i18n="navReport">التقرير الأسبوعي</span></a>
     <a href="weekly_report_view.html" class="nav-btn"><i class="fa-solid fa-eye"></i> <span data-i18n="navReportView">عرض التقرير</span></a>
     <button onclick="toggleLanguage()" class="nav-btn translate-btn">
-        <i class="fa-solid fa-language"></i> <span id="lang-btn-text">English</span>
+        <i class="fa-solid fa-language"></i> <span id="lang-btn-text" data-i18n="langBtnText">English</span>
     </button>
-    <button onclick="logoutUser()" class="nav-btn logout-btn" title="Logout">
+    <button onclick="logoutUser()" class="nav-btn logout-btn" data-i18n-title="navLogout" title="Logout">
         <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="navLogout">تسجيل الخروج</span>
     </button>
 </div>

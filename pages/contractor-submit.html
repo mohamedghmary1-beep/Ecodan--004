@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" id="html-tag">
 <head>
+    <script src="../shared/lang.js?v=2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>رفع ريكوست جديد - MDCEO</title>
+    <title data-i18n="pageTitle">رفع طلب مقاول - MDCEO</title>
+    <script>window.registerDictionary({"ar":{"pageTitle":"رفع طلب مقاول - MDCEO"},"en":{"pageTitle":"Contractor Submit - MDCEO"}});</script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -18,7 +20,6 @@
     <script>
       document.write('<script src="../shared/auth-guard.js?v=' + Date.now() + '"><' + '/script>');
       document.write('<script src="../shared/notify.js?v=' + Date.now() + '"><' + '/script>');
-      document.write('<script src="../shared/lang.js?v=' + Date.now() + '"><' + '/script>');
     </script>
     <style>
         :root {
@@ -346,9 +347,10 @@
     
     </style>
     <link rel="stylesheet" href="../shared/design-system.css?v=3">
-    <script src="../shared/nav-toggle.js?v=4" defer></script>
+    <script src="../shared/nav-toggle.js?v=5" defer></script>
 <link rel="stylesheet" href="../shared/apple-ui.css?v=6">
 <link rel="stylesheet" href="../shared/mdceo-ui.css?v=1">
+<script>window.registerDictionary({"ar":{"ui.revision1":"المراجعة 1","ui.revision2":"المراجعة 2","ui.revision3":"المراجعة 3"},"en":{"ui.revision1":"Revision 1","ui.revision2":"Revision 2","ui.revision3":"Revision 3"}});</script>
 </head>
 <body>
 
@@ -360,7 +362,7 @@
 
 <div class="top-actions">
     <button onclick="toggleLanguage()" class="top-btn">
-        <i class="fa-solid fa-language"></i> <span id="lang-btn-text">English</span>
+        <i class="fa-solid fa-language"></i> <span id="lang-btn-text" data-i18n="langBtnText">English</span>
     </button>
     <button onclick="openChangePasswordModal()" class="top-btn">
         <i class="fa-solid fa-key"></i> <span data-i18n="navChangePassword">تغيير كلمة المرور</span>
@@ -425,9 +427,9 @@
                     <label data-i18n="lblRevision">الريفيجن (Revision) <span class="req">*</span></label>
                     <select id="f-revision" required>
                         <option value="0" data-i18n="revOriginal">Original (أول تقديم)</option>
-                        <option value="1">Revision 1</option>
-                        <option value="2">Revision 2</option>
-                        <option value="3">Revision 3</option>
+                        <option value="1" data-i18n="ui.revision1">Revision 1</option>
+                        <option value="2" data-i18n="ui.revision2">Revision 2</option>
+                        <option value="3" data-i18n="ui.revision3">Revision 3</option>
                     </select>
                     <div id="rev-hint" class="field-hint"></div>
                 </div>
@@ -1537,9 +1539,8 @@ async function openMyRequestDownload(id) {
         body: { request_id: id }
     });
     if (error || !data?.url) {
-        notify.error(data?.error || (currentLang === 'ar'
-            ? 'تعذر إنشاء رابط التحميل المؤقت.'
-            : 'Could not create a temporary download link.'));
+        const key = await window.portalDownloadErrorKey(error, data);
+        notify.error(() => T(key));
         return;
     }
     window.open(data.url, '_blank', 'noopener');

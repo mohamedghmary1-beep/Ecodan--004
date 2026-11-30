@@ -105,10 +105,6 @@
         return null;
     };
 
-    function isArabic() {
-        try { return !!(window.getCurrentLang && window.getCurrentLang() === 'ar'); } catch (e) { return false; }
-    }
-
     window.setSelectedCompany = function (id, options) {
         var reload = !options || options.reload !== false;
         if (selectedId() === Number(id)) return;
@@ -145,11 +141,11 @@
 
         var label = document.createElement('label');
         label.htmlFor = 'mdceoCompanySelect';
-        label.textContent = isArabic() ? 'الشركة' : 'Company';
+        label.setAttribute('data-i18n', 'navCompany');
 
         selectEl = document.createElement('select');
         selectEl.id = 'mdceoCompanySelect';
-        selectEl.setAttribute('aria-label', label.textContent);
+        selectEl.setAttribute('data-i18n-aria-label', 'navCompany');
         companies.forEach(function (c) {
             var option = document.createElement('option');
             option.value = String(c.id);

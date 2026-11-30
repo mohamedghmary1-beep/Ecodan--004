@@ -50,9 +50,25 @@
     try {
         const here = document.currentScript && document.currentScript.src;
         if (here && document.readyState === 'loading') {
-            document.write('<script src="' + here.replace(/auth-guard\.js.*$/, 'company-switcher.js?v=1') + '"><' + '/script>');
+            document.write('<script src="' + here.replace(/auth-guard\.js.*$/, 'company-switcher.js?v=2') + '"><' + '/script>');
         }
     } catch (e) { console.warn('AuthGuard: company switcher not loaded', e); }
+
+    // Two-step verification (TOTP) - shared logic lives in mfa.js. Loaded on
+    // demand (init() awaits it) so it works no matter how the page includes
+    // this file (plain <script> or the cache-busting document.write).
+    const GUARD_SRC = (document.currentScript && document.currentScript.src) || '';
+    function loadMfaScript() {
+        if (window.MDCEO_MFA) return Promise.resolve();
+        return new Promise(function (resolve) {
+            if (!GUARD_SRC) { resolve(); return; }
+            const s = document.createElement('script');
+            s.src = GUARD_SRC.replace(/auth-guard\.js.*$/, 'mfa.js?v=2');
+            s.onload = function () { resolve(); };
+            s.onerror = function () { console.error('AuthGuard: mfa.js could not be loaded - two-step verification NOT enforced'); resolve(); };
+            document.head.appendChild(s);
+        });
+    }
 
     // Pages that ONLY the "administrator" (super-admin) role can open.
     const ADMIN_ONLY_PAGES = ['team_overview.html', 'final-approval.html', 'permissions.html'];
@@ -156,23 +172,28 @@
             sessionStorage.setItem(storageKey, '1');
         } catch (e) { /* private browsing can deny storage; still show once */ }
 
-        const arabic = document.documentElement.dir === 'rtl' || document.documentElement.lang === 'ar';
-        const label = (username || (arabic ? 'مستخدم MDCEO' : 'MDCEO user')).trim();
         const toast = document.createElement('div');
         toast.className = 'mdceo-welcome-toast';
         toast.setAttribute('role', 'status');
         toast.innerHTML = '<i class="fa-solid fa-hand-sparkles" aria-hidden="true"></i>';
         const content = document.createElement('div');
         const title = document.createElement('strong');
-        title.textContent = arabic ? `أهلاً وسهلاً، ${label}` : `Welcome, ${label}`;
+        const renderTitle = () => {
+            title.textContent = T('auth.welcome', { name: username?.trim() || T('auth.defaultUser') });
+        };
+        renderTitle();
+        document.addEventListener('portal:languagechange', renderTitle);
         const note = document.createElement('span');
-        note.textContent = arabic ? 'مرحبًا بك في حسابك على MDCEO' : 'Welcome to your MDCEO account';
+        note.setAttribute('data-i18n', 'auth.welcomeNote');
         content.append(title, note);
         toast.appendChild(content);
         document.body.appendChild(toast);
         window.setTimeout(function () {
             toast.classList.add('is-hiding');
-            window.setTimeout(function () { toast.remove(); }, 300);
+            window.setTimeout(function () {
+                document.removeEventListener('portal:languagechange', renderTitle);
+                toast.remove();
+            }, 300);
         }, 3600);
     }
 
@@ -225,13 +246,13 @@
                         font-family:'Segoe UI',system-ui,-apple-system,sans-serif;flex-direction:column;
                         gap:14px;background:#f8fafc;text-align:center;padding:24px;">
                 <div style="font-size:52px;">&#128683;</div>
-                <div style="font-size:20px;font-weight:800;color:#0f172a;">ليست لديك صلاحية للدخول إلى هذه الصفحة</div>
-                <div style="font-size:14px;color:#64748b;">You don't have permission to view this page.</div>
-                <div style="font-size:13px;color:#94a3b8;">سيتم إعادتك تلقائيًا...</div>
+                <div style="font-size:20px;font-weight:800;color:#0f172a;" data-i18n="auth.accessDenied"></div>
+                <div style="font-size:13px;color:#94a3b8;" data-i18n="auth.goingBack"></div>
                 <a id="authguard-back-link" href="${escapeHtml(backUrl)}" style="margin-top:8px;color:#2563eb;font-weight:700;text-decoration:none;
-                   background:#eff6ff;padding:10px 20px;border-radius:8px;">الرجوع للصفحة السابقة</a>
+                   background:#eff6ff;padding:10px 20px;border-radius:8px;" data-i18n="auth.goBack"></a>
             </div>
         `;
+        window.applyTranslations(document.body);
         reveal();
         // Auto-return after a couple of seconds so the user isn't stuck -
         // give them just enough time to read the message first.
@@ -324,7 +345,7 @@
         if (page === 'settings.html') link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
         const label = link.querySelector('[data-i18n="navSettings"]') || link;
-        label.textContent = (window.getCurrentLang && window.getCurrentLang() === 'ar') ? 'الإعدادات' : 'Settings';
+        label.setAttribute('data-i18n', 'navSettings');
     }
 
     // ------------------------------------------------------------------
@@ -335,7 +356,6 @@
     // ------------------------------------------------------------------
     function injectNotificationBell(userId, role, profile) {
         if (document.getElementById('mdceoBell')) return;
-        const isAr = function () { return !(window.getCurrentLang && window.getCurrentLang() === 'en'); };
 
         if (!document.getElementById('mdceoBellStyle')) {
             const style = document.createElement('style');
@@ -368,7 +388,7 @@
         wrap.id = 'mdceoBell';
         wrap.className = 'mdceo-bell';
         wrap.innerHTML =
-            '<button type="button" class="mdceo-bell-btn" aria-haspopup="true" aria-label="Notifications">' +
+            '<button type="button" class="mdceo-bell-btn" aria-haspopup="true" data-i18n-aria-label="notification.title">' +
             '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v3.6c0 .5-.2 1-.5 1.4L4 15.3c-.7.9-.1 2.2 1.1 2.2h13.8c1.2 0 1.8-1.3 1.1-2.2L18.5 13c-.3-.4-.5-.9-.5-1.4V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22z"/></svg><span class="mdceo-bell-badge" hidden>0</span></button>' +
             '<div class="mdceo-bell-panel" role="dialog">' +
             '<div class="mdceo-bell-head"><span data-role="title"></span><button type="button" data-role="readall"></button></div>' +
@@ -382,22 +402,11 @@
         const titleEl = wrap.querySelector('[data-role="title"]');
         const readAllBtn = wrap.querySelector('[data-role="readall"]');
         let items = [];
+        let loading = true;
 
         function kindText(kind, fallback) {
-            const ar = isAr();
-            const map = {
-                submitted:           ['طلب جديد بانتظار مراجعة الأدمن', 'New request awaiting admin review'],
-                pending_admin:       ['طلب جديد بانتظار مراجعة الأدمن', 'New request awaiting admin review'],
-                pending_engineer:    ['تم تحويل الطلب للمهندس للمراجعة', 'Request sent to the engineer for review'],
-                pending_final_admin: ['انتهت مراجعة المهندس - بانتظار الاعتماد النهائي', 'Engineer review done - awaiting final approval'],
-                completed:           ['تم اعتماد الطلب', 'Request approved'],
-                rejected_admin:      ['تم رفض الطلب من الأدمن', 'Request rejected by admin'],
-                rejected_engineer:   ['تم رفض الطلب من المهندس', 'Request rejected by engineer'],
-                withdrawn:           ['تم سحب الطلب', 'Request withdrawn'],
-                returned:            ['تم إرجاع الطلب', 'Request returned']
-            };
-            const entry = map[kind];
-            return entry ? entry[ar ? 0 : 1] : (fallback || kind || '');
+            const key = 'notification.' + kind;
+            return Object.hasOwn(window.getDictionary().en, key) ? T(key) : (fallback || kind || '');
         }
 
         function targetFor(n) {
@@ -407,9 +416,8 @@
         }
 
         function render() {
-            const ar = isAr();
-            titleEl.textContent = ar ? 'الإشعارات' : 'Notifications';
-            readAllBtn.textContent = ar ? 'تحديد الكل كمقروء' : 'Mark all as read';
+            titleEl.textContent = T('notification.title');
+            readAllBtn.textContent = T('notification.readAll');
             const unread = items.filter(function (n) { return !n.is_read; }).length;
             badge.hidden = unread === 0;
             btn.classList.toggle('has-unread', unread > 0);
@@ -419,7 +427,7 @@
             if (!items.length) {
                 const empty = document.createElement('div');
                 empty.className = 'mdceo-bell-empty';
-                empty.textContent = ar ? 'لا توجد إشعارات' : 'No notifications yet';
+                empty.textContent = T(loading ? 'notification.loading' : 'notification.empty');
                 listEl.appendChild(empty);
                 return;
             }
@@ -430,7 +438,7 @@
                 const t = document.createElement('div'); t.className = 't'; t.textContent = kindText(n.kind, n.title);
                 const m = document.createElement('div'); m.className = 'm'; m.textContent = n.message || '';
                 const d = document.createElement('div'); d.className = 'd';
-                d.textContent = new Date(n.created_at).toLocaleString(ar ? 'ar-EG' : 'en-US');
+                d.textContent = portalFormatDate(n.created_at, { dateStyle: 'medium', timeStyle: 'short' });
                 el.appendChild(t); el.appendChild(m); el.appendChild(d);
                 el.addEventListener('click', async function () {
                     if (!n.is_read) {
@@ -450,7 +458,12 @@
                 .select('id, request_id, kind, title, message, is_read, created_at')
                 .order('created_at', { ascending: false })
                 .limit(40);
-            if (res.error) { console.warn('Notifications unavailable:', res.error.message); return; }
+            loading = false;
+            if (res.error) {
+                console.warn('Notifications unavailable:', res.error.message);
+                render();
+                return;
+            }
             items = res.data || [];
             render();
         }
@@ -467,6 +480,7 @@
                 .eq('recipient', userId).eq('is_read', false);
         });
 
+        document.addEventListener('portal:languagechange', render);
         render();
         load();
 
@@ -479,7 +493,7 @@
                     function (payload) {
                         const n = payload && payload.new;
                         if (n && window.notify && window.notify.info) {
-                            window.notify.info(kindText(n.kind, n.title) + (n.message ? ' - ' + n.message : ''));
+                            window.notify.info(() => kindText(n.kind, n.title) + (n.message ? ' - ' + n.message : ''));
                         }
                         load();
                     })
@@ -543,6 +557,20 @@
         else if (rawPerm === 'contractor') role = 'contractor';
         else role = 'blocked';
 
+        // Two-step verification: a user whose account has an authenticator but
+        // whose session is still "aal1" (password only), or whose role requires
+        // MFA but has none yet, is sent back to the login page to finish it.
+        if (page !== 'index.html' && role !== 'blocked') {
+            await loadMfaScript();
+            if (window.MDCEO_MFA) {
+                const mfaStep = await window.MDCEO_MFA.gate(guardClient, profile, role);
+                if (mfaStep !== 'ok') {
+                    window.location.replace('../index.html?mfa=' + mfaStep);
+                    return;
+                }
+            }
+        }
+
         window.currentUserRole = role;
         window.__currentProfile = profile;
         window.currentUsername = profile.username;
@@ -605,11 +633,10 @@
     }
 
     window.logoutUser = async function () {
-        const arabic = (window.getCurrentLang && window.getCurrentLang() === 'ar');
         const confirmed = await new Promise(function (resolve) {
             const dialog = document.createElement('dialog');
             dialog.className = 'mdceo-confirm-dialog';
-            dialog.innerHTML = `<form method="dialog" style="padding:24px;min-width:min(360px,calc(100vw - 48px));font:inherit;color:#14213d"><h2 style="margin:0 0 8px">${arabic ? 'تأكيد تسجيل الخروج' : 'Confirm log out'}</h2><p style="margin:0 0 20px;color:#657491">${arabic ? 'هل تريد تسجيل الخروج من حسابك؟' : 'Are you sure you want to log out of your account?'}</p><div style="display:flex;gap:10px;justify-content:flex-end"><button value="cancel">${arabic ? 'إلغاء' : 'Cancel'}</button><button value="confirm" style="background:#002bff;color:white;border:0">${arabic ? 'تسجيل الخروج' : 'Log out'}</button></div></form>`;
+            dialog.innerHTML = `<form method="dialog" style="padding:24px;min-width:min(360px,calc(100vw - 48px));font:inherit;color:#14213d"><h2 style="margin:0 0 8px"><span data-i18n="auth.logoutTitle"></span></h2><p style="margin:0 0 20px;color:#657491"><span data-i18n="auth.logoutQuestion"></span></p><div style="display:flex;gap:10px;justify-content:flex-end"><button value="cancel"><span data-i18n="action.cancel"></span></button><button value="confirm" style="background:#002bff;color:white;border:0"><span data-i18n="navLogout"></span></button></div></form>`;
             document.body.appendChild(dialog);
             dialog.addEventListener('close', function () { const ok = dialog.returnValue === 'confirm'; dialog.remove(); resolve(ok); }, { once: true });
             dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close('cancel'); });
@@ -625,17 +652,26 @@
             window.location.href = window.location.pathname.includes('/pages/') ? '../index.html' : 'index.html';
         } catch (error) {
             console.error('Sign out failed', error);
-            if (window.notify && window.notify.error) window.notify.error(arabic ? 'تعذر تسجيل الخروج. تحقق من الاتصال وحاول مرة أخرى.' : 'Could not sign out. Check your connection and try again.');
-            else window.alert(arabic ? 'تعذر تسجيل الخروج. تحقق من الاتصال وحاول مرة أخرى.' : 'Could not sign out. Check your connection and try again.');
+            if (window.notify && window.notify.error) window.notify.error(T('auth.logoutError'));
+            else window.alert(T('auth.logoutError'));
         }
     };
 
     // Re-verify identity by asking Supabase Auth to check the password again
     // (never reads the stored password/hash out to the client).
+    //
+    // IMPORTANT (two-step verification): this must NOT call signInWithPassword
+    // on the real client - that would replace the user's verified (aal2)
+    // session with a fresh password-only (aal1) one and bounce them back to the
+    // code screen. A throw-away, non-persistent client checks the password
+    // without touching the real session.
     window.reauthPassword = async function (typedPassword) {
         const email = window.currentUserEmail;
         if (!email) return false;
-        const { error } = await guardClient.auth.signInWithPassword({ email: email, password: typedPassword });
+        const probe = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'mdceo-reauth-probe' }
+        });
+        const { error } = await probe.auth.signInWithPassword({ email: email, password: typedPassword });
         return !error;
     };
 
@@ -643,7 +679,7 @@
     // re-entry modal and only runs onConfirmed() if the password matches.
     window.guardUpload = function (onConfirmed) {
         if (window.canEditDashboard === false) {
-            notify.error('ليست لديك صلاحية لحفظ أو تعديل هذه البيانات.');
+            notify.error(T('auth.editDenied'));
             return;
         }
 
@@ -653,16 +689,16 @@
         modal.innerHTML = `
             <div style="background:#fff;padding:28px;border-radius:14px;max-width:360px;width:90%;
                         box-shadow:0 20px 40px rgba(0,0,0,0.2);font-family:'Segoe UI',system-ui,sans-serif;">
-                <div style="font-weight:800;font-size:17px;margin-bottom:6px;color:#0f172a;">تأكيد الهوية</div>
-                <div style="color:#64748b;font-size:13px;margin-bottom:16px;">من فضلك أدخل كلمة المرور مرة أخرى قبل المتابعة</div>
+                <div style="font-weight:800;font-size:17px;margin-bottom:6px;color:#0f172a;" data-i18n="auth.reauthTitle"></div>
+                <div style="color:#64748b;font-size:13px;margin-bottom:16px;" data-i18n="auth.reauthMessage"></div>
                 <input type="password" id="guard-pass-input" style="width:100%;box-sizing:border-box;padding:10px 12px;
-                       border:1px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:8px;" placeholder="كلمة المرور">
+                       border:1px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:8px;" data-i18n-placeholder="auth.password">
                 <div id="guard-pass-error" style="color:#ef4444;font-size:12px;min-height:16px;margin-bottom:10px;"></div>
                 <div style="display:flex;gap:8px;">
                     <button id="guard-pass-cancel" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e2e8f0;
-                            background:#f8fafc;cursor:pointer;font-weight:700;">إلغاء</button>
+                            background:#f8fafc;cursor:pointer;font-weight:700;" data-i18n="action.cancel"></button>
                     <button id="guard-pass-confirm" style="flex:1;padding:10px;border-radius:8px;border:none;
-                            background:#2563eb;color:#fff;cursor:pointer;font-weight:700;">تأكيد</button>
+                            background:#2563eb;color:#fff;cursor:pointer;font-weight:700;" data-i18n="action.confirm"></button>
                 </div>
             </div>
         `;
@@ -670,24 +706,31 @@
 
         const input = modal.querySelector('#guard-pass-input');
         const errBox = modal.querySelector('#guard-pass-error');
+        window.applyTranslations(modal);
         input.focus();
+
+        function showError(key) {
+            errBox.setAttribute('data-i18n', key);
+            window.applyTranslations(errBox);
+        }
 
         modal.querySelector('#guard-pass-cancel').onclick = function () { modal.remove(); };
 
         modal.querySelector('#guard-pass-confirm').onclick = async function () {
             const typed = input.value.trim();
+            errBox.removeAttribute('data-i18n');
             errBox.innerText = '';
-            if (!typed) { errBox.innerText = 'يرجى إدخال كلمة المرور'; return; }
+            if (!typed) { showError('auth.passwordRequired'); return; }
             try {
                 const ok = await window.reauthPassword(typed);
                 if (ok) {
                     modal.remove();
                     onConfirmed();
                 } else {
-                    errBox.innerText = 'كلمة المرور غير صحيحة';
+                    showError('auth.passwordWrong');
                 }
             } catch (e) {
-                errBox.innerText = 'حدث خطأ في الاتصال، يرجى المحاولة مرة أخرى';
+                showError(window.portalErrorKey(e));
             }
         };
 

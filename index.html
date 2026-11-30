@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" id="html-tag">
 <head>
+    <script src="./shared/lang.js?v=2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MDCEO Portal - Login</title>
+    <title data-i18n="loginPageTitle">MDCEO Portal - Login</title>
     <!-- منع أي كاش للصفحة نفسها (Browser cache) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -20,9 +21,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Tajawal:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-      // تحميل lang.js برقم إصدار مختلف في كل مرة عشان أي تحديث فيه يوصل فورًا
-      document.write('<script src="./shared/lang.js?v=' + Date.now() + '"><' + '/script>');
+
     </script>
+    <script src="./shared/mfa.js?v=2"></script>
     <style>
         :root {
             --primary: #1e40af;
@@ -378,40 +379,41 @@
     <link rel="stylesheet" href="./shared/apple-ui.css?v=6">
     <link rel="stylesheet" href="./shared/login.css?v=1">
 <link rel="stylesheet" href="./shared/mdceo-ui.css?v=1">
+<script>window.registerDictionary({"ar":{"ui.ecodanLogo":"مشروع مكاتب ECODAN في SPARK","ui.ecodanProject":"مجمع مكاتب ECODAN — مشروع SPARK","ui.developerCredit":"تطوير Mohamed Reda | WhatsApp: 0591413789 | المراجعة 1"},"en":{"ui.ecodanLogo":"ECODAN Offices - Spark Project","ui.ecodanProject":"ECODAN Offices Complex — SPARK Project","ui.developerCredit":"Developed by Mohamed Reda  |  WhatsApp: 0591413789  |  Revision 1"}});</script>
 </head>
 <body>
 
 <div class="lang-container">
     <div class="lang-btn" onclick="toggleLanguage()">
-        <i class="fa-solid fa-globe"></i> <span id="lang-text">العربية</span>
+        <i class="fa-solid fa-globe"></i> <span id="lang-text" data-i18n="langText">العربية</span>
     </div>
 </div>
 
 <div class="split-screen">
 
     <div class="brand-panel">
-        <img class="brand-bg" src="./images/spark-building .jpeg" alt="ECODAN Offices - Spark Project">
+        <img class="brand-bg" src="./images/spark-building .jpeg" data-i18n-alt="ui.ecodanLogo" alt="ECODAN Offices - Spark Project">
         <div class="brand-overlay"></div>
         <div class="brand-content">
             <div class="brand-logo">
                 <img class="brand-logo-image" src="./images/WhatsApp Image 2025-11-24 at 10.33.58 AM.jpeg" alt="MDCEO">
             </div>
-            <p id="sub-header" class="brand-subtitle">Management &amp; Document Control System</p>
-            <div class="brand-tagline">ECODAN Offices Complex — SPARK Project</div>
+            <p id="sub-header" data-i18n="subHeader" class="brand-subtitle">Management &amp; Document Control System</p>
+            <div class="brand-tagline" data-i18n="ui.ecodanProject">ECODAN Offices Complex — SPARK Project</div>
         </div>
     </div>
 
     <div class="form-panel">
         <div class="form-panel-inner">
-            <h2 id="login-title">Account Login</h2>
-            <div class="subtitle" id="login-subtitle">Enter your credentials to access the portal</div>
+            <h2 id="login-title" data-i18n="loginTitle">Account Login</h2>
+            <div class="subtitle" id="login-subtitle" data-i18n="loginSubtitle">Enter your credentials to access the portal</div>
 
             <div class="login-tabs">
                 <button type="button" class="login-tab active" id="tab-btn-employee" onclick="switchLoginTab('employee')">
-                    <i class="fa-solid fa-user-tie"></i> <span id="tab-label-employee">Employee Login</span>
+                    <i class="fa-solid fa-user-tie"></i> <span id="tab-label-employee" data-i18n="tabEmployee">Employee Login</span>
                 </button>
                 <button type="button" class="login-tab" id="tab-btn-company" onclick="switchLoginTab('company')">
-                    <i class="fa-solid fa-building"></i> <span id="tab-label-company">Company Login</span>
+                    <i class="fa-solid fa-building"></i> <span id="tab-label-company" data-i18n="tabCompany">Company Login</span>
                 </button>
             </div>
 
@@ -421,15 +423,15 @@
             <div class="login-panel active" id="panel-employee">
                 <form id="login-form" onsubmit="handleLogin(event)">
                     <div class="form-group">
-                        <label id="lbl-username">Email</label>
+                        <label id="lbl-username" data-i18n="lblUsername">Email</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-user"></i>
-                            <input type="email" id="username" required autocomplete="email">
+                            <input type="email" dir="ltr" id="username" required autocomplete="email">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label id="lbl-password">Password</label>
+                        <label id="lbl-password" data-i18n="lblPassword">Password</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-lock"></i>
                             <input type="password" id="password" required autocomplete="current-password">
@@ -437,7 +439,7 @@
                     </div>
 
                     <button type="submit" class="btn-submit" id="btn-submit">
-                        <span id="btn-inner">Login</span>
+                        <span id="btn-inner" data-i18n="btnInner">Login</span>
                     </button>
                 </form>
             </div>
@@ -446,7 +448,7 @@
             <div class="login-panel" id="panel-company">
                 <form id="company-login-form" onsubmit="handleCompanyLogin(event)">
                     <div class="form-group">
-                        <label id="lbl-company-name">Company Name</label>
+                        <label id="lbl-company-name" data-i18n="lblCompanyName">Company Name</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-building"></i>
                             <input type="text" id="company-name" required autocomplete="organization">
@@ -454,15 +456,15 @@
                     </div>
 
                     <div class="form-group">
-                        <label id="lbl-company-username">Email</label>
+                        <label id="lbl-company-username" data-i18n="lblCompanyUsername">Email</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-user"></i>
-                            <input type="email" id="company-username" required autocomplete="email">
+                            <input type="email" dir="ltr" id="company-username" required autocomplete="email">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label id="lbl-company-password">Password</label>
+                        <label id="lbl-company-password" data-i18n="lblCompanyPassword">Password</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-lock"></i>
                             <input type="password" id="company-password" required autocomplete="current-password">
@@ -470,14 +472,17 @@
                     </div>
 
                     <button type="submit" class="btn-submit" id="company-btn-submit">
-                        <span id="company-btn-inner">Login</span>
+                        <span id="company-btn-inner" data-i18n="btnInner">Login</span>
                     </button>
                 </form>
             </div>
 
+            <!-- Two-step verification step (filled by shared/mfa.js after the password is accepted) -->
+            <div id="mfa-panel" style="display:none"></div>
+
             <div class="form-footer-note">
-                <div id="footer-proj">Administrative Offices Project in Aspark</div>
-                <div class="credit-line">
+                <div id="footer-proj" data-i18n="footerProj">Administrative Offices Project in Aspark</div>
+                <div class="credit-line" data-i18n="ui.developerCredit">
                     Developed by Mohamed Reda &nbsp;|&nbsp; WhatsApp: 0591413789 &nbsp;|&nbsp; Revision 1
                 </div>
             </div>
@@ -562,7 +567,7 @@
 
     const translations = {
         en: {
-            dir: "ltr",
+            loginPageTitle: "MDCEO Portal - Login",
             subHeader: "Management & Document Control System",
             langText: "العربية",
             loginTitle: "Account Login",
@@ -584,7 +589,7 @@
             footerProj: "Administrative Offices Project in Aspark"
         },
         ar: {
-            dir: "rtl",
+            loginPageTitle: "بوابة MDCEO - تسجيل الدخول",
             subHeader: "نظام إدارة ومتابعة المستندات والـ Submittals",
             langText: "English",
             loginTitle: "تسجيل الدخول",
@@ -621,30 +626,8 @@
     // اللغة الحالية تُحفظ وتُشارَك بين كل صفحات البوابة عن طريق lang.js
     // toggleLanguage() أصبحت معرَّفة داخل lang.js (window.toggleLanguage)، فلا حاجة لتعريفها هنا مرة أخرى
 
-    function applyLanguage(lang) {
-        const t = translations[lang];
-        document.getElementById('html-tag').setAttribute('dir', t.dir);
-        document.getElementById('html-tag').setAttribute('lang', lang);
+    window.registerDictionary(translations);
 
-        document.getElementById('sub-header').innerText = t.subHeader;
-        document.getElementById('lang-text').innerText = t.langText;
-        document.getElementById('login-title').innerText = t.loginTitle;
-        document.getElementById('login-subtitle').innerText = t.loginSubtitle;
-        document.getElementById('tab-label-employee').innerText = t.tabEmployee;
-        document.getElementById('tab-label-company').innerText = t.tabCompany;
-        document.getElementById('lbl-username').innerText = t.lblUsername;
-        document.getElementById('lbl-password').innerText = t.lblPassword;
-        document.getElementById('lbl-company-name').innerText = t.lblCompanyName;
-        document.getElementById('lbl-company-username').innerText = t.lblCompanyUsername;
-        document.getElementById('lbl-company-password').innerText = t.lblCompanyPassword;
-        document.getElementById('btn-inner').innerText = t.btnInner;
-        document.getElementById('company-btn-inner').innerText = t.btnInner;
-        document.getElementById('footer-proj').innerText = t.footerProj;
-        
-        document.getElementById('message-id').className = "message-box";
-    }
-
-    // lang.js بيستدعي applyLanguage() تلقائيًا بمجرد ما الصفحة تحمّل، باستخدام آخر لغة محفوظة
 
     // منطق تسجيل الدخول المشترك بين تبويب "موظف" وتبويب "شركة" - كلاهما
     // يستخدم Supabase Auth الحقيقي بالإيميل وكلمة المرور (وليس مقارنة نصّية
@@ -652,9 +635,91 @@
     // الشركة المُدخل مطابق لعمود company_name المحفوظ في البروفايل (إذا كان
     // الأدمن قد أدخله) - وهذا مجرد تأكيد إضافي على أن هذا الحساب المشترك
     // يخص هذه الشركة فعلًا، وليس بديلًا عن الإيميل وكلمة المرور.
-    async function performLogin({ email, password, companyNameTyped, msgBox, btnSubmit, btnInner, t }) {
+    // ملف الصلاحيات (profiles) بيتحمي بـ RLS: كل مستخدم يقدر يقرا صفّه بس.
+    async function fetchProfile(userId) {
+        const { data: profile, error: profileError } = await supabaseClient
+            .from('profiles')
+            .select('username, permissions, company_name, is_blocked, is_engineer, page_performance, page_summary, page_task, page_home, page_weekly_report, page_general_by_activity, page_contractor_submit')
+            .eq('id', userId)
+            .single();
+        if (profileError || !profile) return { profile: null, profileError };
+        // Optional register permission keeps older schemas compatible during deployment.
+        const registerProfile = await supabaseClient.from('profiles').select('page_register').eq('id', userId).maybeSingle();
+        if (!registerProfile.error) profile.page_register = registerProfile.data?.page_register;
+        return { profile, profileError: null };
+    }
+
+    // نهاية تسجيل الدخول (بعد الباسورد، وبعد كود التحقق لو مطلوب): رسالة نجاح ثم توجيه.
+    function showLoginText(element, key) {
+        element.setAttribute('data-i18n', key);
+        window.applyTranslations(element);
+    }
+
+    function finishLogin(profile, role, msgBox) {
+        showLoginText(msgBox, 'succOk');
+        msgBox.className = "message-box success";
+        // ملحوظة أمنية: لا يتم تخزين أي شيء يدويًا في localStorage بعد الآن -
+        // يحتفظ Supabase Auth بجلسة موقّعة (JWT) بنفسه، وتُعيد باقي الصفحات
+        // التحقق من الصلاحيات من السيرفر في كل مرة (auth-guard.js).
+        // أصبح التوجيه فعليًا حسب صلاحيات المستخدم الحقيقية (نفس منطق
+        // auth-guard.js) بدلًا من التوجيه إلى home.html ثابتة حتى لو لم يكن
+        // لديه صلاحية عليها - وهو ما كان يؤدي مباشرة إلى رسالة "ليست لديك
+        // صلاحية" فور تسجيل الدخول، إذا لم يكن دوره يشمل صلاحية الصفحة الرئيسية.
+        const landingPage = firstAccessiblePage(profile, role) || 'index.html';
+        setTimeout(() => {
+            document.body.classList.add('mdceo-page-leaving');
+            setTimeout(() => {
+                window.location.href = landingPage === 'index.html' ? landingPage : 'pages/' + landingPage;
+            }, 165);
+        }, 1000);
+    }
+
+    // شاشة كود التحقق بخطوتين (mode = 'verify' أو 'enroll') بدل فورم الباسورد.
+    function showMfaStep(mode, profile, role) {
+        const M = window.MDCEO_MFA;
+        document.querySelector('.login-tabs').style.display = 'none';
+        document.getElementById('panel-employee').classList.remove('active');
+        document.getElementById('panel-company').classList.remove('active');
+        document.getElementById('message-id').className = 'message-box';
+        showLoginText(document.getElementById('login-title'), mode === 'enroll' ? 'mfa.enrollTitle' : 'mfa.challengeTitle');
+        const subtitle = document.getElementById('login-subtitle');
+        subtitle.removeAttribute('data-i18n');
+        subtitle.textContent = '';
+        const panel = document.getElementById('mfa-panel');
+        panel.style.display = 'block';
+        const done = () => {
+            panel.style.display = 'none';
+            document.getElementById('message-id').innerText = '';
+            finishLogin(profile, role, document.getElementById('message-id'));
+        };
+        const cancel = async () => { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; };
+        if (mode === 'enroll') {
+            M.renderEnroll(panel, { client: supabaseClient, required: true, onSuccess: done, onCancel: cancel, cancelKey: 'signOut' });
+        } else {
+            M.renderChallenge(panel, { client: supabaseClient, onSuccess: done, onCancel: cancel, cancelKey: 'signOut' });
+        }
+    }
+
+    // لما auth-guard.js يرجّع المستخدم هنا (index.html?mfa=verify|enroll) وعنده جلسة
+    // لسه ما كمّلتش التحقق بخطوتين - نكمّل من نفس الخطوة بدل ما يدخل الباسورد تاني.
+    document.addEventListener('DOMContentLoaded', async function () {
+        if (!/[?&]mfa=/.test(window.location.search) || !window.MDCEO_MFA) return;
+        try {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) return;
+            const { profile } = await fetchProfile(session.user.id);
+            if (!profile) return;
+            const role = computeUserRole(profile);
+            if (role === 'blocked') { await supabaseClient.auth.signOut(); return; }
+            const step = await window.MDCEO_MFA.gate(supabaseClient, profile, role);
+            if (step === 'ok') finishLogin(profile, role, document.getElementById('message-id'));
+            else showMfaStep(step, profile, role);
+        } catch (e) { console.error('MFA resume failed', e); }
+    });
+
+    async function performLogin({ email, password, companyNameTyped, msgBox, btnSubmit, btnInner }) {
         msgBox.className = "message-box";
-        btnInner.innerText = t.btnLoading;
+        showLoginText(btnInner, 'btnLoading');
         btnSubmit.disabled = true;
 
         try {
@@ -664,33 +729,25 @@
             });
 
             if (authError || !authData || !authData.user) {
-                msgBox.innerText = t.errFail;
+                const key = authError ? window.portalErrorKey(authError) : 'errFail';
+                showLoginText(msgBox, key === 'error.generic' ? 'errFail' : key);
                 msgBox.className = "message-box error";
-                btnInner.innerText = t.btnInner;
+                showLoginText(btnInner, 'btnInner');
                 btnSubmit.disabled = false;
                 return;
             }
 
-            // ملف الصلاحيات (profiles) بيتحمي بـ RLS: كل مستخدم يقدر يقرا صفّه بس.
-            const { data: profile, error: profileError } = await supabaseClient
-                .from('profiles')
-                .select('username, permissions, company_name, is_blocked, is_engineer, page_performance, page_summary, page_task, page_home, page_weekly_report, page_general_by_activity, page_contractor_submit')
-                .eq('id', authData.user.id)
-                .single();
+            const { profile, profileError } = await fetchProfile(authData.user.id);
 
             if (profileError || !profile) {
                 console.error("Profile lookup failed:", profileError);
-                msgBox.innerText = t.errConn;
+                showLoginText(msgBox, 'errConn');
                 msgBox.className = "message-box error";
-                btnInner.innerText = t.btnInner;
+                showLoginText(btnInner, 'btnInner');
                 btnSubmit.disabled = false;
                 await supabaseClient.auth.signOut();
                 return;
             }
-
-            // Optional register permission keeps older schemas compatible during deployment.
-            const registerProfile = await supabaseClient.from('profiles').select('page_register').eq('id', authData.user.id).maybeSingle();
-            if (!registerProfile.error) profile.page_register = registerProfile.data?.page_register;
 
             // تحقق اسم الشركة (تاب الشركة فقط) - لو company_name متسجل على
             // الحساب ومختلف عن اللي اتكتب، نرفض الدخول ونعمل logout فورًا.
@@ -698,9 +755,9 @@
                 const savedCompany = (profile.company_name || '').trim().toLowerCase();
                 const typedCompany = (companyNameTyped || '').trim().toLowerCase();
                 if (savedCompany && savedCompany !== typedCompany) {
-                    msgBox.innerText = t.errCompanyMismatch;
+                    showLoginText(msgBox, 'errCompanyMismatch');
                     msgBox.className = "message-box error";
-                    btnInner.innerText = t.btnInner;
+                    showLoginText(btnInner, 'btnInner');
                     btnSubmit.disabled = false;
                     await supabaseClient.auth.signOut();
                     return;
@@ -711,64 +768,53 @@
             // توجيه أصلاً وهو مالوش صلاحية حتى يوصل لصفحة "ماعندكش صلاحية").
             const role = computeUserRole(profile);
             if (role === 'blocked') {
-                msgBox.innerText = t.errBlocked;
+                showLoginText(msgBox, 'errBlocked');
                 msgBox.className = "message-box error";
-                btnInner.innerText = t.btnInner;
+                showLoginText(btnInner, 'btnInner');
                 btnSubmit.disabled = false;
                 await supabaseClient.auth.signOut();
                 return;
             }
 
-            msgBox.innerText = t.succOk;
-            msgBox.className = "message-box success";
-            // ملحوظة أمنية: لا يتم تخزين أي شيء يدويًا في localStorage بعد الآن -
-            // يحتفظ Supabase Auth بجلسة موقّعة (JWT) بنفسه، وتُعيد باقي الصفحات
-            // التحقق من الصلاحيات من السيرفر في كل مرة (auth-guard.js).
-            // أصبح التوجيه فعليًا حسب صلاحيات المستخدم الحقيقية (نفس منطق
-            // auth-guard.js) بدلًا من التوجيه إلى home.html ثابتة حتى لو لم يكن
-            // لديه صلاحية عليها - وهو ما كان يؤدي مباشرة إلى رسالة "ليست لديك
-            // صلاحية" فور تسجيل الدخول، إذا لم يكن دوره يشمل صلاحية الصفحة الرئيسية.
-            const landingPage = firstAccessiblePage(profile, role) || 'index.html';
-            setTimeout(() => {
-                document.body.classList.add('mdceo-page-leaving');
-                setTimeout(() => {
-                    window.location.href = landingPage === 'index.html' ? landingPage : 'pages/' + landingPage;
-                }, 165);
-            }, 1000);
+            // التحقق بخطوتين (TOTP): لو الحساب مسجّل عليه تطبيق مصادقة، أو
+            // صلاحيته تفرض التسجيل (أدمن / مهندس)، نوقف التوجيه هنا ونطلب الكود.
+            const mfaStep = (window.MDCEO_MFA) ? await window.MDCEO_MFA.gate(supabaseClient, profile, role) : 'ok';
+            if (mfaStep !== 'ok') {
+                showMfaStep(mfaStep, profile, role);
+                return;
+            }
+
+            finishLogin(profile, role, msgBox);
         } catch (err) {
             console.error("Login Error:", err);
-            msgBox.innerText = t.errConn;
+            showLoginText(msgBox, 'errConn');
             msgBox.className = "message-box error";
-            btnInner.innerText = t.btnInner;
+            showLoginText(btnInner, 'btnInner');
             btnSubmit.disabled = false;
         }
     }
 
     async function handleLogin(event) {
         event.preventDefault();
-        const t = translations[window.getCurrentLang()];
         await performLogin({
             email: document.getElementById('username').value,
             password: document.getElementById('password').value.trim(),
             companyNameTyped: undefined, // مفيش تحقق اسم شركة في تاب الموظف
             msgBox: document.getElementById('message-id'),
             btnSubmit: document.getElementById('btn-submit'),
-            btnInner: document.getElementById('btn-inner'),
-            t: t
+            btnInner: document.getElementById('btn-inner')
         });
     }
 
     async function handleCompanyLogin(event) {
         event.preventDefault();
-        const t = translations[window.getCurrentLang()];
         await performLogin({
             email: document.getElementById('company-username').value,
             password: document.getElementById('company-password').value.trim(),
             companyNameTyped: document.getElementById('company-name').value,
             msgBox: document.getElementById('message-id'),
             btnSubmit: document.getElementById('company-btn-submit'),
-            btnInner: document.getElementById('company-btn-inner'),
-            t: t
+            btnInner: document.getElementById('company-btn-inner')
         });
     }
 
