@@ -24,7 +24,56 @@
   2. If the page has its own extra strings beyond the common nav labels,
      call once near the top of your page's <script>:
          window.registerDictionary({
-             ar: {
+             ar: { myKey: "..." },
+             en: { myKey: "..." }
+         });
+     Page keys always win over common ones if there's a name clash.
+  3. Add a toggle button anywhere:
+         <button onclick="toggleLanguage()" class="nav-btn translate-btn">
+             <i class="fa-solid fa-language"></i> <span id="lang-btn-text">English</span>
+         </button>
+  4. If the page renders dynamic content (tables/cards built in JS) that also
+     needs to re-translate when the language flips, define:
+         window.onLanguageChanged = function (lang) {
+             // e.g. re-run your render()/build() function here
+         };
+     This script calls it automatically after applying the static
+     translations, both on page load and every time the language is toggled.
+  5. Use `T('someKey')` anywhere in your JS (including inside render functions)
+     to look up the current-language text for any dictionary key.
+
+  BACKWARD COMPATIBILITY (used by index.html)
+  ---------------------------------------------
+  If a page defines its OWN full `window.applyLanguage(lang)` function (the
+  older, fully custom approach), this script calls that instead of the
+  generic engine above - so existing pages built that way keep working
+  unchanged.
+*/
+(function () {
+    const LANG_KEY = 'portalLang';
+    const DEFAULT_LANG = 'ar';
+
+    // Shared nav-bar dictionary used by every page's navigation menu.
+    // Individual pages can override/extend this via window.registerDictionary().
+    const COMMON_DICTIONARY = {
+        ar: {
+            navCompany: "الشركة",
+            navHome: "الرئيسية",
+            navSettings: "الإعدادات",
+            accountMenuLabel: "الحساب",
+            navSummary: "الملخص",
+            navTasks: "المهام",
+            navGeneral: "عام",
+            navApprovals: "طلبات الموافقة",
+            navTeam: "نظرة عامة على الموظفين",
+            navDashboard: "لوحة التحكم",
+            navReport: "التقرير الأسبوعي",
+            navEngineerReview: "مراجعة المهندس",
+            navContractorSubmit: "رفع طلب مقاول",
+            navFinalApproval: "الموافقة النهائية",
+            navLogout: "تسجيل الخروج",
+            navChangePassword: "تغيير كلمة المرور",
+            langBtnText: "English",
             "performance.plannedActual": "الإنجاز المخطط والفعلي للمشروع",
             "performance.loading": "جارٍ تحميل البيانات...",
             "performance.loadError": "تعذر تحميل بيانات لوحة التحكم.",
@@ -117,8 +166,26 @@
             "notification.rejected_engineer": "تم رفض الطلب من المهندس",
             "notification.withdrawn": "تم سحب الطلب",
             "notification.returned": "تم إرجاع الطلب",
-            "notification.returned_to_contractor": "تم إرجاع الطلب", myKey: "..." },
-             en: {
+            "notification.returned_to_contractor": "تم إرجاع الطلب"
+        },
+        en: {
+            navCompany: "Company",
+            navHome: "Home",
+            navSettings: "Settings",
+            accountMenuLabel: "Account",
+            navSummary: "Summary",
+            navTasks: "Tasks",
+            navGeneral: "General",
+            navApprovals: "Approvals",
+            navTeam: "Team Overview",
+            navDashboard: "Dashboard",
+            navReport: "Weekly Report",
+            navEngineerReview: "Engineer Review",
+            navContractorSubmit: "Contractor Submit",
+            navFinalApproval: "Final Approval",
+            navLogout: "Logout",
+            navChangePassword: "Change Password",
+            langBtnText: "العربية",
             "performance.plannedActual": "Project Planned vs Actual",
             "performance.loading": "Loading data...",
             "performance.loadError": "Could not load dashboard data.",
@@ -211,74 +278,7 @@
             "notification.rejected_engineer": "Request rejected by engineer",
             "notification.withdrawn": "Request withdrawn",
             "notification.returned": "Request returned",
-            "notification.returned_to_contractor": "Request returned", myKey: "..." }
-         });
-     Page keys always win over common ones if there's a name clash.
-  3. Add a toggle button anywhere:
-         <button onclick="toggleLanguage()" class="nav-btn translate-btn">
-             <i class="fa-solid fa-language"></i> <span id="lang-btn-text">English</span>
-         </button>
-  4. If the page renders dynamic content (tables/cards built in JS) that also
-     needs to re-translate when the language flips, define:
-         window.onLanguageChanged = function (lang) {
-             // e.g. re-run your render()/build() function here
-         };
-     This script calls it automatically after applying the static
-     translations, both on page load and every time the language is toggled.
-  5. Use `T('someKey')` anywhere in your JS (including inside render functions)
-     to look up the current-language text for any dictionary key.
-
-  BACKWARD COMPATIBILITY (used by index.html)
-  ---------------------------------------------
-  If a page defines its OWN full `window.applyLanguage(lang)` function (the
-  older, fully custom approach), this script calls that instead of the
-  generic engine above - so existing pages built that way keep working
-  unchanged.
-*/
-(function () {
-    const LANG_KEY = 'portalLang';
-    const DEFAULT_LANG = 'ar';
-
-    // Shared nav-bar dictionary used by every page's navigation menu.
-    // Individual pages can override/extend this via window.registerDictionary().
-    const COMMON_DICTIONARY = {
-        ar: {
-            navCompany: "الشركة",
-            navHome: "الرئيسية",
-            navSettings: "الإعدادات",
-            accountMenuLabel: "الحساب",
-            navSummary: "الملخص",
-            navTasks: "المهام",
-            navGeneral: "عام",
-            navApprovals: "طلبات الموافقة",
-            navTeam: "نظرة عامة على الموظفين",
-            navDashboard: "لوحة التحكم",
-            navReport: "التقرير الأسبوعي",
-            navEngineerReview: "مراجعة المهندس",
-            navContractorSubmit: "رفع طلب مقاول",
-            navFinalApproval: "الموافقة النهائية",
-            navLogout: "تسجيل الخروج",
-            navChangePassword: "تغيير كلمة المرور",
-            langBtnText: "English"
-        },
-        en: {
-            navCompany: "Company",
-            navHome: "Home",
-            navSettings: "Settings",
-            accountMenuLabel: "Account",
-            navSummary: "Summary",
-            navTasks: "Tasks",
-            navGeneral: "General",
-            navApprovals: "Approvals",
-            navTeam: "Team Overview",
-            navDashboard: "Dashboard",
-            navReport: "Weekly Report",
-            navEngineerReview: "Engineer Review",
-            navContractorSubmit: "Contractor Submit",
-            navFinalApproval: "Final Approval",
-            navLogout: "Logout",
-            navChangePassword: "Change Password",
-            langBtnText: "العربية"
+            "notification.returned_to_contractor": "Request returned"
         }
     };
 
