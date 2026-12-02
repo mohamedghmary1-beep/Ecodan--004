@@ -360,16 +360,12 @@
     <span data-i18n="pageTitle">رفع ريكوست جديد</span>
 </div>
 
-<div class="top-actions">
-    <button onclick="toggleLanguage()" class="top-btn">
-        <i class="fa-solid fa-language"></i> <span id="lang-btn-text" data-i18n="langBtnText">English</span>
-    </button>
-    <button onclick="openChangePasswordModal()" class="top-btn">
-        <i class="fa-solid fa-key"></i> <span data-i18n="navChangePassword">تغيير كلمة المرور</span>
-    </button>
-    <button onclick="logoutUser()" class="top-btn">
-        <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="navLogout">تسجيل الخروج</span>
-    </button>
+<div class="nav-container">
+    <a href="contractor-submit.html" class="nav-btn active"><i class="fa-solid fa-file-arrow-up"></i> <span data-i18n="navContractorSubmit">رفع طلب مقاول</span></a>
+    <a href="excavation.html" class="nav-btn"><i class="fa-solid fa-person-digging"></i> <span data-i18n="navExcavation">طلبات الحفر</span></a>
+    <button onclick="toggleLanguage()" class="nav-btn translate-btn"><i class="fa-solid fa-language"></i> <span id="lang-btn-text" data-i18n="langBtnText">English</span></button>
+    <button onclick="openChangePasswordModal()" class="nav-btn"><i class="fa-solid fa-key"></i> <span data-i18n="navChangePassword">تغيير كلمة المرور</span></button>
+    <button onclick="logoutUser()" class="nav-btn logout-btn"><i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="navLogout">تسجيل الخروج</span></button>
 </div>
 
 <div class="container">

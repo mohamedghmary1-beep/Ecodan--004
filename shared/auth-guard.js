@@ -95,6 +95,11 @@
     // since an engineer keeps their normal admin/limited/no_files role too).
     const ENGINEER_ONLY_PAGES = ['engineer-review.html'];
 
+    // Excavation requests page: contractors (their core flow), consultants /
+    // engineers (is_engineer) and admins can open it. Plain employees
+    // (limited / no_files) without any of those flags cannot.
+    const EXCAVATION_PAGES = ['excavation.html'];
+
     // Maps each controllable page filename to its yes/no column in `profiles`.
     const PAGE_COLUMNS = {
         'performance.html': 'page_performance',
@@ -132,7 +137,7 @@
         'home.html', 'task-list.html', 'summary.html', 'performance.html', 'issue-risk-register.html',
         'general_by_activity.html', 'weekly_report.html', 'weekly_report_view.html',
         'approvals.html', 'team_overview.html', 'engineer-review.html',
-        'contractor-submit.html', 'permissions.html'
+        'contractor-submit.html', 'excavation.html', 'permissions.html'
     ];
 
     function firstAccessiblePage(profile, role) {
@@ -277,6 +282,11 @@
             if (role === 'contractor') return true;
             const contractorFlag = (profile.page_contractor_submit || '').toString().trim().toLowerCase();
             return contractorFlag === 'yes';
+        }
+        if (EXCAVATION_PAGES.includes(pageName)) {
+            if (role === 'contractor' || role === 'admin') return true;
+            const exFlag = (profile.page_contractor_submit || '').toString().trim().toLowerCase();
+            return !!profile.is_engineer || exFlag === 'yes';
         }
         if (role === 'contractor') return false;
         if (pageName === 'issue-risk-register.html' || pageName === 'issue-risk-editor.html') {
@@ -625,6 +635,12 @@
         // just check document.readyState: if the DOM is already parsed, run
         // immediately; only attach the listener if we somehow got here
         // before DOMContentLoaded (e.g. a very fast/cached profile fetch).
+        window.__applyNavGuards = function () {
+            document.querySelectorAll('.nav-btn[href]').forEach(function (a) {
+                const href = a.getAttribute('href');
+                if (href && !pageIsAllowed(profile, role, href.trim().toLowerCase())) a.style.display = 'none';
+            });
+        };
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', applyElementGuards);
         } else {
