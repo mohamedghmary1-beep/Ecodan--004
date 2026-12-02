@@ -4,7 +4,7 @@
 <script src="../shared/lang.js?v=3"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title data-i18n="exc.title">طلبات الحفر</title>
+<title data-i18n="exc.title">إذن بدء عمل</title>
 <meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control"/>
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
@@ -106,7 +106,7 @@
 <body>
 <div class="header">
     <span class="mdceo-mark"><i class="fa-solid fa-drafting-compass"></i>MDCEO</span>
-    <i class="fa-solid fa-person-digging"></i> <span data-i18n="exc.title">طلبات الحفر</span>
+    <i class="fa-solid fa-person-digging"></i> <span data-i18n="exc.title">إذن بدء عمل</span>
 </div>
 
 <div class="nav-container">
@@ -118,7 +118,7 @@
     <a href="team_overview.html" class="nav-btn"><i class="fa-solid fa-users"></i> <span data-i18n="navTeam">نظرة عامة على الموظفين</span></a>
     <a href="engineer-review.html" class="nav-btn"><i class="fa-solid fa-user-check"></i> <span data-i18n="navEngineerReview">مراجعة المهندس</span></a>
     <a href="contractor-submit.html" class="nav-btn"><i class="fa-solid fa-file-arrow-up"></i> <span data-i18n="navContractorSubmit">رفع طلب مقاول</span></a>
-    <a href="excavation.html" class="nav-btn active"><i class="fa-solid fa-person-digging"></i> <span data-i18n="navExcavation">طلبات الحفر</span></a>
+    <a href="excavation.html" class="nav-btn active"><i class="fa-solid fa-person-digging"></i> <span data-i18n="navExcavation">إذن بدء عمل</span></a>
     <a href="performance.html" class="nav-btn"><i class="fa-solid fa-chart-column"></i> <span data-i18n="navDashboard">لوحة التحكم</span></a>
     <a href="weekly_report.html" class="nav-btn"><i class="fa-solid fa-file-lines"></i> <span data-i18n="navReport">التقرير الأسبوعي</span></a>
     <a href="weekly_report_view.html" class="nav-btn"><i class="fa-solid fa-eye"></i> <span data-i18n="navReportView">عرض التقرير</span></a>
@@ -141,17 +141,17 @@
 <script>
 window.registerDictionary({
   ar: {
-    "exc.title":"طلبات الحفر", "exc.loading":"جارٍ التحميل...", "exc.denied":"ليست لديك صلاحية استخدام هذه الصفحة.",
-    "exc.tabNew":"طلب حفر جديد", "exc.tabMine":"طلباتي", "exc.tabRequests":"طلبات الحفر", "exc.tabPlans":"لوحات الموقع",
-    "exc.newTitle":"طلب تصريح حفر", "exc.plan":"لوحة الموقع", "exc.noActivePlan":"لا توجد لوحة موقع متاحة حاليًا. تواصل مع الاستشاري.",
-    "exc.howTo":"اضغط على اللوحة لتحديد مكان الحفر. يمكنك إضافة أكثر من نقطة، واسحب أي نقطة لتعديل مكانها.",
+    "exc.title":"إذن بدء عمل", "exc.loading":"جارٍ التحميل...", "exc.denied":"ليست لديك صلاحية استخدام هذه الصفحة.",
+    "exc.tabNew":"طلب بدء عمل جديد", "exc.tabMine":"طلباتي", "exc.tabRequests":"طلبات بدء العمل", "exc.tabPlans":"لوحات الموقع",
+    "exc.newTitle":"طلب إذن بدء عمل", "exc.plan":"لوحة الموقع", "exc.noActivePlan":"لا توجد لوحة موقع متاحة حاليًا. تواصل مع الاستشاري.",
+    "exc.howTo":"اضغط على اللوحة لتحديد مكان العمل. يمكنك إضافة أكثر من نقطة، واسحب أي نقطة لتعديل مكانها.",
     "exc.zoomIn":"تكبير", "exc.zoomOut":"تصغير", "exc.zoomReset":"الحجم الأصلي",
-    "exc.points":"نقاط الحفر", "exc.noPoints":"لم تحدد أي نقطة على اللوحة بعد.",
+    "exc.points":"نقاط العمل", "exc.noPoints":"لم تحدد أي نقطة على اللوحة بعد.",
     "exc.pointLabel":"وصف الموقع", "exc.pointLabelPh":"مثال: أمام البوابة الشرقية", "exc.length":"الطول (م)", "exc.width":"العرض (م)", "exc.depth":"العمق (م)",
-    "exc.remove":"حذف النقطة", "exc.workDesc":"وصف أعمال الحفر", "exc.workDescPh":"نوع العمل والغرض من الحفر",
+    "exc.remove":"حذف النقطة", "exc.workDesc":"وصف العمل", "exc.workDescPh":"نوع العمل والغرض من العمل",
     "exc.plannedDate":"تاريخ البدء المقترح", "exc.notes":"ملاحظات", "exc.submit":"إرسال الطلب للاستشاري", "exc.submitting":"جارٍ الإرسال...",
-    "exc.sent":"تم إرسال الطلب إلى الاستشاري", "exc.err.needPlan":"اختر لوحة الموقع أولًا.", "exc.err.needDesc":"اكتب وصف أعمال الحفر.",
-    "exc.err.needPoint":"حدد نقطة حفر واحدة على الأقل على اللوحة.", "exc.err.needComment":"اكتب سبب الرفض.", "exc.err.already":"الطلب تمت مراجعته أو تغيّرت حالته.",
+    "exc.sent":"تم إرسال الطلب إلى الاستشاري", "exc.err.needPlan":"اختر لوحة الموقع أولًا.", "exc.err.needDesc":"اكتب وصف العمل.",
+    "exc.err.needPoint":"حدد نقطة عمل واحدة على الأقل على اللوحة.", "exc.err.needComment":"اكتب سبب الرفض.", "exc.err.already":"الطلب تمت مراجعته أو تغيّرت حالته.",
     "exc.err.imageLoad":"تعذر تحميل صورة اللوحة.",
     "exc.status.pending":"بانتظار الاستشاري", "exc.status.approved":"تمت الموافقة", "exc.status.rejected":"مرفوض", "exc.status.cancelled":"ملغي", "exc.status.all":"الكل",
     "exc.request":"طلب رقم", "exc.contractor":"المقاول", "exc.submittedOn":"تاريخ الطلب", "exc.reviewedOn":"تاريخ المراجعة", "exc.pointsCount":"عدد النقاط", "exc.pointsN":"{count} نقطة",
@@ -160,20 +160,20 @@ window.registerDictionary({
     "exc.reviewed":"تمت مراجعة الطلب", "exc.cancelled":"تم إلغاء الطلب", "exc.noRequests":"لا توجد طلبات.",
     "exc.uploadPlan":"رفع لوحة موقع جديدة", "exc.planTitle":"اسم اللوحة", "exc.chooseImage":"صورة اللوحة (PNG / JPG)", "exc.upload":"رفع اللوحة", "exc.uploading":"جارٍ الرفع...", "exc.uploaded":"تم رفع اللوحة",
     "exc.err.fileBig":"الصورة أكبر من 15 ميجابايت.", "exc.err.fileType":"الصيغة غير مدعومة. استخدم PNG أو JPG.", "exc.err.needTitle":"اكتب اسم اللوحة واختر الصورة.",
-    "exc.plansList":"اللوحات المرفوعة", "exc.active":"مفعّلة", "exc.inactive":"غير مفعّلة", "exc.activate":"تفعيل", "exc.deactivate":"إيقاف", "exc.noPlans":"لا توجد لوحات مرفوعة.", "exc.previewPlan":"معاينة اللوحة", "exc.newOnPlan":"طلب حفر على هذه اللوحة"
+    "exc.plansList":"اللوحات المرفوعة", "exc.active":"مفعّلة", "exc.inactive":"غير مفعّلة", "exc.activate":"تفعيل", "exc.deactivate":"إيقاف", "exc.noPlans":"لا توجد لوحات مرفوعة.", "exc.previewPlan":"معاينة اللوحة", "exc.newOnPlan":"طلب بدء عمل على هذه اللوحة"
   },
   en: {
-    "exc.title":"Excavation Requests", "exc.loading":"Loading...", "exc.denied":"You do not have permission to use this page.",
-    "exc.tabNew":"New Request", "exc.tabMine":"My Requests", "exc.tabRequests":"Excavation Requests", "exc.tabPlans":"Site Plans",
-    "exc.newTitle":"Excavation Permit Request", "exc.plan":"Site plan", "exc.noActivePlan":"No site plan is available right now. Contact the consultant.",
-    "exc.howTo":"Click on the plan to mark the excavation spot. You can add several points and drag any point to adjust it.",
+    "exc.title":"Work Start Permit", "exc.loading":"Loading...", "exc.denied":"You do not have permission to use this page.",
+    "exc.tabNew":"New Request", "exc.tabMine":"My Requests", "exc.tabRequests":"Work Start Requests", "exc.tabPlans":"Site Plans",
+    "exc.newTitle":"Work Start Permit Request", "exc.plan":"Site plan", "exc.noActivePlan":"No site plan is available right now. Contact the consultant.",
+    "exc.howTo":"Click on the plan to mark the work location. You can add several points and drag any point to adjust it.",
     "exc.zoomIn":"Zoom in", "exc.zoomOut":"Zoom out", "exc.zoomReset":"Original size",
-    "exc.points":"Excavation points", "exc.noPoints":"No point marked on the plan yet.",
+    "exc.points":"Work points", "exc.noPoints":"No point marked on the plan yet.",
     "exc.pointLabel":"Location description", "exc.pointLabelPh":"e.g. In front of the east gate", "exc.length":"Length (m)", "exc.width":"Width (m)", "exc.depth":"Depth (m)",
-    "exc.remove":"Remove point", "exc.workDesc":"Excavation work description", "exc.workDescPh":"Type of work and purpose of the excavation",
+    "exc.remove":"Remove point", "exc.workDesc":"Work description", "exc.workDescPh":"Type of work and purpose of the work",
     "exc.plannedDate":"Proposed start date", "exc.notes":"Notes", "exc.submit":"Send request to the consultant", "exc.submitting":"Sending...",
-    "exc.sent":"Request sent to the consultant", "exc.err.needPlan":"Select a site plan first.", "exc.err.needDesc":"Enter the excavation work description.",
-    "exc.err.needPoint":"Mark at least one excavation point on the plan.", "exc.err.needComment":"Enter the reason for rejection.", "exc.err.already":"This request was already reviewed or its status changed.",
+    "exc.sent":"Request sent to the consultant", "exc.err.needPlan":"Select a site plan first.", "exc.err.needDesc":"Enter the work description.",
+    "exc.err.needPoint":"Mark at least one work point on the plan.", "exc.err.needComment":"Enter the reason for rejection.", "exc.err.already":"This request was already reviewed or its status changed.",
     "exc.err.imageLoad":"Could not load the plan image.",
     "exc.status.pending":"Awaiting consultant", "exc.status.approved":"Approved", "exc.status.rejected":"Rejected", "exc.status.cancelled":"Cancelled", "exc.status.all":"All",
     "exc.request":"Request #", "exc.contractor":"Contractor", "exc.submittedOn":"Submitted", "exc.reviewedOn":"Reviewed", "exc.pointsCount":"Points", "exc.pointsN":"{count} point(s)",
@@ -182,7 +182,7 @@ window.registerDictionary({
     "exc.reviewed":"Request reviewed", "exc.cancelled":"Request cancelled", "exc.noRequests":"No requests.",
     "exc.uploadPlan":"Upload a new site plan", "exc.planTitle":"Plan name", "exc.chooseImage":"Plan image (PNG / JPG)", "exc.upload":"Upload plan", "exc.uploading":"Uploading...", "exc.uploaded":"Plan uploaded",
     "exc.err.fileBig":"The image is larger than 15 MB.", "exc.err.fileType":"Unsupported format. Use PNG or JPG.", "exc.err.needTitle":"Enter the plan name and choose an image.",
-    "exc.plansList":"Uploaded plans", "exc.active":"Active", "exc.inactive":"Inactive", "exc.activate":"Activate", "exc.deactivate":"Deactivate", "exc.noPlans":"No plans uploaded.", "exc.previewPlan":"Preview plan", "exc.newOnPlan":"Excavation request on this plan"
+    "exc.plansList":"Uploaded plans", "exc.active":"Active", "exc.inactive":"Inactive", "exc.activate":"Activate", "exc.deactivate":"Deactivate", "exc.noPlans":"No plans uploaded.", "exc.previewPlan":"Preview plan", "exc.newOnPlan":"Work start request on this plan"
   }
 });
 
