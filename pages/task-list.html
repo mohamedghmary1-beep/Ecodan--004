@@ -2715,7 +2715,7 @@ async function deleteContractorRequest(id) {
     openLock(T('contractorWorking'));
     try {
         // الحذف بقى "soft delete" على الخادم (الصف والتاريخ بيفضلوا محفوظين)، فمش بنمسح الملفات من التخزين/درايف
-        const { error } = await supabaseClient.rpc('delete_contractor_request', { p_request_id: id });
+        const { error } = await supabaseClient.rpc('admin_delete_contractor_request', { p_request_id: id });
         if (error) throw error;
 
         contractorRequests = contractorRequests.filter(r => String(r.id) !== String(id));
