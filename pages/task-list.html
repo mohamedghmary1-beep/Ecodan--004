@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="../shared/lang.js?v=2"></script>
+    <script src="../shared/lang.js?v=4"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="browserTitle">مهام مستندات MDCEO</title>
@@ -1191,7 +1191,23 @@ const dictionary = {
         contractorDHint: "مرفوضة - إعادة تقديم - بتعليق",
         contractorExpandHint: "دوس على الكارت لفتح/قفل المراجعة",
         contractorPickCode: "اختار الكود",
-        contractorActivityLabel: "النشاط"
+        contractorActivityLabel: "النشاط",
+        revOriginal: "الأصلي",
+        revRevisionN: "المراجعة {n}",
+        revCodePrefix: "الكود",
+        uploadFailedTitle: "فشل الرفع",
+        uploadSentTitle: "تم الإرسال بنجاح",
+        uploadingAttachment: "جاري رفع المرفق...",
+        uploadingFile: "جاري رفع الملف...",
+        uploadWaitDontClose: "الرجاء الانتظار وعدم إغلاق الصفحة",
+        uploadConnLostRetry: "حصل انقطاع في الاتصال، جاري إعادة المحاولة ({n}/{max})...",
+        uploadAttachSentMsg: "تم إرسال المرفق بنجاح لمراجعة المسؤول.",
+        uploadFileCodeSentMsg: "تم إرسال الملف والكود لمراجعة المسؤول. هيتسجلوا مع بعض بعد الموافقة.",
+        uploadSaveAttachFail: "فشل حفظ طلب المرفق",
+        uploadSaveApprovalFail: "فشل حفظ طلب الموافقة",
+        uploadUnexpectedAttach: "حصل خطأ غير متوقع أثناء رفع المرفق.",
+        uploadUnexpectedFile: "حصل خطأ غير متوقع أثناء الرفع.",
+        sentToAdminFinal: "تم إرسال الطلب إلى الأدمن للموافقة النهائية."
     },
     en: {
         navReportView: "View Report",
@@ -1295,7 +1311,23 @@ const dictionary = {
         contractorDHint: "Disapproved, Resubmit - with comment",
         contractorExpandHint: "Click the card to open/close the review",
         contractorPickCode: "Choose the code",
-        contractorActivityLabel: "Activity"
+        contractorActivityLabel: "Activity",
+        revOriginal: "Original",
+        revRevisionN: "Revision {n}",
+        revCodePrefix: "Code",
+        uploadFailedTitle: "Upload failed",
+        uploadSentTitle: "Sent successfully",
+        uploadingAttachment: "Uploading attachment...",
+        uploadingFile: "Uploading file...",
+        uploadWaitDontClose: "Please wait and do not close the page",
+        uploadConnLostRetry: "Connection lost, retrying ({n}/{max})...",
+        uploadAttachSentMsg: "Attachment sent to the admin for review.",
+        uploadFileCodeSentMsg: "File and code sent to the admin for review. They will be recorded together after approval.",
+        uploadSaveAttachFail: "Failed to save the attachment request",
+        uploadSaveApprovalFail: "Failed to save the approval request",
+        uploadUnexpectedAttach: "An unexpected error occurred while uploading the attachment.",
+        uploadUnexpectedFile: "An unexpected error occurred during upload.",
+        sentToAdminFinal: "Request sent to the admin for final approval."
     }
 };
 window.registerDictionary(dictionary);
@@ -1304,6 +1336,15 @@ window.onLanguageChanged = function () {
     renderSidebar();
     render();
 };
+
+// يعرض اسم المراجعة بلغة الواجهة (الاسم الداخلي يفضل Original / Revision N لأنه مفتاح بيانات)
+function displayRevName(name) {
+    let n = String(name || '').trim();
+    if (/^original$/i.test(n)) return T('revOriginal');
+    let m = n.match(/^revision\s*(\d+)$/i);
+    if (m) return T('revRevisionN').replace('{n}', m[1]);
+    return n;
+}
 
 function escapeHtml(str) {
     return String(str == null ? "" : str)
@@ -1591,7 +1632,7 @@ function attemptUploadToDrive(file, rawLog, attemptNum, resolve, reject) {
     .then(res => res.json())
     .then(result => {
         if (!result.url) {
-            settleHardReject(new Error(result.error || "فشل الرفع"));
+            settleHardReject(new Error(result.error || T('uploadFailedTitle')));
             return;
         }
         settleResolve(result.url);
@@ -1605,7 +1646,7 @@ function attemptUploadToDrive(file, rawLog, attemptNum, resolve, reject) {
 function handleUploadAttemptFailure(err, file, rawLog, attemptNum, resolve, reject) {
     if (attemptNum <= UPLOAD_MAX_RETRIES) {
         let nextAttempt = attemptNum + 1;
-        updateUploadModalMessage(`حصل انقطاع في الاتصال، جاري إعادة المحاولة (${nextAttempt}/${UPLOAD_MAX_RETRIES + 1})...`);
+        updateUploadModalMessage(T('uploadConnLostRetry').replace('{n}', nextAttempt).replace('{max}', UPLOAD_MAX_RETRIES + 1));
         setTimeout(() => {
             attemptUploadToDrive(file, rawLog, nextAttempt, resolve, reject);
         }, 2000);
@@ -1692,8 +1733,8 @@ async function handleAttachmentFileSelection(input) {
     if (!(await notify.confirm(confirmMsg))) return;
 
     openUploadModal(
-        "جاري رفع المرفق...",
-        `الرجاء الانتظار وعدم إغلاق الصفحة: ${file.name}`
+        T('uploadingAttachment'),
+        `${T('uploadWaitDontClose')}: ${file.name}`
     );
 
     try {
@@ -1734,7 +1775,7 @@ async function handleAttachmentFileSelection(input) {
 
         if (insertError) {
             console.error("Failed to create attachment request:", insertError);
-            finishUploadModal(false, "فشل الرفع", insertError.message || "فشل حفظ طلب المرفق");
+            finishUploadModal(false, T('uploadFailedTitle'), insertError.message || T('uploadSaveAttachFail'));
             loadTaskAttachments();
             return;
         }
@@ -1754,12 +1795,12 @@ async function handleAttachmentFileSelection(input) {
 
         finishUploadModal(
             true,
-            "تم الإرسال بنجاح",
-            `تم إرسال المرفق بنجاح لمراجعة المسؤول. ${countMsg}`
+            T('uploadSentTitle'),
+            `${T('uploadAttachSentMsg')} ${countMsg}`
         );
     } catch (err) {
         console.error("Attachment upload failed:", file.name, err);
-        finishUploadModal(false, "فشل الرفع", err && err.message ? err.message : "حصل خطأ غير متوقع أثناء رفع المرفق.");
+        finishUploadModal(false, T('uploadFailedTitle'), err && err.message ? err.message : T('uploadUnexpectedAttach'));
     }
 
     loadTaskAttachments();
@@ -2035,8 +2076,8 @@ function buildRevision(rev, taskKey, rawNo, taskTitle, employee, discipline, act
     let html = `
     <div class="revision-box ${pendingRequest ? 'is-pending' : ''}">
         <div class="revision-header">
-            <span>${escapeHtml(rev.name)}</span>
-            <span class="code-tag ${codeClass}">${pendingRequest ? codeText : 'Code: ' + codeText}</span>
+            <span>${escapeHtml(displayRevName(rev.name))}</span>
+            <span class="code-tag ${codeClass}">${pendingRequest ? codeText : T('revCodePrefix') + ': ' + codeText}</span>
         </div>
         <div class="small">
             ${submittedLine}
@@ -2169,8 +2210,8 @@ async function submitInlineRevUpload(uid) {
     currentUploadActivity = meta.activity;
 
     openUploadModal(
-        "جاري رفع الملف...",
-        `الرجاء الانتظار وعدم إغلاق الصفحة: ${file.name}`
+        T('uploadingFile'),
+        `${T('uploadWaitDontClose')}: ${file.name}`
     );
 
     let columnTarget = "link";
@@ -2202,7 +2243,7 @@ async function submitInlineRevUpload(uid) {
 
         if (insertError) {
             console.error("Failed to create approval request:", insertError);
-            finishUploadModal(false, "فشل الرفع", insertError.message || "فشل حفظ طلب الموافقة");
+            finishUploadModal(false, T('uploadFailedTitle'), insertError.message || T('uploadSaveApprovalFail'));
             loadPendingRequests();
             return;
         }
@@ -2226,12 +2267,12 @@ async function submitInlineRevUpload(uid) {
 
         finishUploadModal(
             true,
-            "تم الإرسال بنجاح",
-            "تم إرسال الملف والكود لمراجعة المسؤول. هيتسجلوا مع بعض بعد الموافقة."
+            T('uploadSentTitle'),
+            T('uploadFileCodeSentMsg')
         );
     } catch (err) {
         console.error("Upload failed for file:", file.name, err);
-        finishUploadModal(false, "فشل الرفع", err && err.message ? err.message : "حصل خطأ غير متوقع أثناء الرفع.");
+        finishUploadModal(false, T('uploadFailedTitle'), err && err.message ? err.message : T('uploadUnexpectedFile'));
     }
 
     loadPendingRequests();
@@ -2799,7 +2840,7 @@ function buildContractorCard(r, animDelay) {
         ? `<div class="contractor-notes-box admin-note"><b>${T('contractorAdminNote')}:</b> ${escapeHtml(r.admin_final_note)}</div>`
         : "";
 
-    let revLabel = r.revision_number ? `Revision ${r.revision_number}` : 'Original';
+    let revLabel = r.revision_number ? T('revRevisionN').replace('{n}', r.revision_number) : T('revOriginal');
 
     let deleteBtnHtml = isAdminRole()
         ? `<button class="task-delete-btn" onclick="deleteContractorRequest(${r.id})">🗑️ ${T('deleteTaskBtn')}</button>`
@@ -2871,7 +2912,7 @@ async function submitContractorInlineUpload(id) {
         delete inlineRevCode[uid];
         clearRevSelectionActive(uid);
         render();
-        notify.success('تم إرسال الطلب إلى الأدمن للموافقة النهائية.');
+        notify.success(T('sentToAdminFinal'));
     } catch (err) {
         console.error('submitContractorInlineUpload error:', err);
         notify.error(err.message || T('contractorErrSubmit'));
