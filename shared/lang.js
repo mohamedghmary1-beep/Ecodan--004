@@ -51,7 +51,7 @@
 */
 (function () {
     const LANG_KEY = 'portalLang';
-    const DEFAULT_LANG = 'ar';
+    const DEFAULT_LANG = 'en';
 
     // Shared dictionary used across pages (performance dashboard, auth, files, errors,
     // notifications, nav extras). It used to sit inside the header comment, so it never loaded.
@@ -251,6 +251,14 @@
     const COMMON_DICTIONARY = {
         ar: {
             navCompany: "الشركة",
+            navPerformanceOverview: "نظرة عامة على الأداء",
+            navRequestsAnalytics: "تحليلات الطلبات",
+            navPortalPerformance: "الأداء",
+            navPortalRequests: "الطلبات",
+            navPortalDocuments: "المستندات",
+            navPortalReports: "التقارير",
+            navOpenMenu: "فتح قائمة التنقل",
+            navCloseMenu: "إغلاق قائمة التنقل",
             navHome: "الرئيسية",
             navSettings: "الإعدادات",
             accountMenuLabel: "الحساب",
@@ -260,6 +268,9 @@
             navApprovals: "طلبات الموافقة",
             navTeam: "نظرة عامة على الموظفين",
             navDashboard: "لوحة التحكم",
+            navIndividualPerformance: "الأداء الفردي",
+            navConsolidated: "الأداء المجمّع",
+            navRequestsCount: "عدد الطلبات",
             navReport: "التقرير الأسبوعي",
             navEngineerReview: "مراجعة المهندس",
             navContractorSubmit: "رفع طلب مقاول",
@@ -272,6 +283,14 @@
         },
         en: {
             navCompany: "Company",
+            navPerformanceOverview: "Performance Overview",
+            navRequestsAnalytics: "Requests Analytics",
+            navPortalPerformance: "Performance",
+            navPortalRequests: "Requests",
+            navPortalDocuments: "Documents",
+            navPortalReports: "Reports",
+            navOpenMenu: "Open navigation",
+            navCloseMenu: "Close navigation",
             navHome: "Home",
             navSettings: "Settings",
             accountMenuLabel: "Account",
@@ -281,6 +300,9 @@
             navApprovals: "Approvals",
             navTeam: "Team Overview",
             navDashboard: "Dashboard",
+            navIndividualPerformance: "Individual Performance",
+            navConsolidated: "Consolidated Performance",
+            navRequestsCount: "Requests Count",
             navReport: "Weekly Report",
             navEngineerReview: "Engineer Review",
             navContractorSubmit: "Contractor Submit",
@@ -310,7 +332,7 @@
 
     function getStoredLang() {
         try {
-            return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : DEFAULT_LANG;
+            return localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : DEFAULT_LANG;
         } catch {
             return DEFAULT_LANG;
         }
@@ -391,26 +413,22 @@
     }
     applyDirection();
 
-    function applyLanguage(lang) {
-        currentLang = lang === 'en' ? 'en' : DEFAULT_LANG;
-        applyDirection();
-        if (typeof window.applyLanguage === 'function') {
-            window.applyLanguage(currentLang);
-        } else {
-            window.applyTranslations();
-            const button = document.getElementById('lang-btn-text');
-            if (button) button.textContent = window.T('langBtnText');
+    function applyLanguage(lang, { persist = true } = {}) {
+        currentLang = lang === 'ar' ? 'ar' : DEFAULT_LANG;
+        if (persist) {
+            try { localStorage.setItem(LANG_KEY, currentLang); } catch { /* Storage is unavailable. */ }
         }
+        applyDirection();
+        window.applyTranslations();
+        const button = document.getElementById('lang-btn-text');
+        if (button) button.textContent = window.T('langBtnText');
         document.dispatchEvent(new CustomEvent('portal:languagechange', { detail: { lang: currentLang } }));
         if (typeof window.onLanguageChanged === 'function') window.onLanguageChanged(currentLang);
     }
 
-    window.setLanguage = function (lang) {
-        const next = lang === 'en' ? 'en' : DEFAULT_LANG;
-        try { localStorage.setItem(LANG_KEY, next); } catch { /* Storage is unavailable. */ }
-        applyLanguage(next);
-    };
-    window.toggleLanguage = () => window.setLanguage(currentLang === 'en' ? 'ar' : 'en');
+    window.applyLanguage = applyLanguage;
+    window.setLanguage = applyLanguage;
+    window.toggleLanguage = () => applyLanguage(currentLang === 'en' ? 'ar' : 'en');
 
     window.portalLocale = () => currentLang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
     window.portalFormatNumber = (value, options) => new Intl.NumberFormat(window.portalLocale(), options).format(value);
@@ -425,14 +443,14 @@
     };
 
     window.addEventListener('storage', event => {
-        if (event.key === LANG_KEY || event.key === null) applyLanguage(getStoredLang());
+        if (event.key === LANG_KEY || event.key === null) applyLanguage(getStoredLang(), { persist: false });
     });
     window.addEventListener('pageshow', event => {
-        if (event.persisted) applyLanguage(getStoredLang());
+        if (event.persisted) applyLanguage(getStoredLang(), { persist: false });
     });
 
     function applyOnLoad() {
-        applyLanguage(currentLang);
+        applyLanguage(currentLang, { persist: false });
         new MutationObserver(records => {
             for (const record of records) {
                 if (record.type === 'attributes') translateElement(record.target);

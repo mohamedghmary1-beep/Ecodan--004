@@ -1,0 +1,100 @@
+
+:root {
+  --pt-out: 80ms;
+  --pt-in: 140ms;
+}
+
+/* The defer conversion must not expose the unverified page, even in print. */
+body[data-nav]:not(.mdceo-page-ready) { visibility: hidden; }
+
+/* Set the gutter on the parsed body before the deferred sidebar can run. */
+@media screen {
+  html:not(.pt-embed) body[data-nav] {
+    padding-inline-start: var(--app-rail-width) !important;
+  }
+  .pt-rail body[data-nav] { --app-rail-width: 72px; }
+  @media (max-width: 767px) {
+    html:not(.pt-embed) body[data-nav] {
+      --app-rail-width: var(--app-sidebar-width);
+      padding-inline-start: 0 !important;
+      padding-block-start: 44px;
+    }
+  }
+}
+
+.pt-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  inset-inline-start: var(--app-rail-width, 0px);
+  z-index: 1100;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: visible;
+  background: var(--blue-50);
+}
+.pt-progress::after {
+  content: "";
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--blue-400);
+}
+.pt-embed .pt-progress { display: none; }
+
+@keyframes pt-out { to { opacity: 0; } }
+@keyframes pt-in {
+  from { opacity: .88; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pt-progress {
+  from { transform: translateX(calc(-100% * var(--dir))); }
+  to { transform: translateX(calc(380% * var(--dir))); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not(.pt-embed) .pt-enter > :not(.app-sidebar, .app-menu-toggle, .app-drawer-backdrop, .pt-progress, dialog) {
+    animation: pt-in var(--pt-in) cubic-bezier(.2,.8,.2,1) both;
+  }
+  .pt-leave > :not(.app-sidebar, .app-menu-toggle, .app-drawer-backdrop, .pt-progress, dialog) {
+    animation: pt-out var(--pt-out) linear both;
+  }
+  .pt-progress::after { animation: pt-progress 900ms linear infinite; }
+}
+
+@media print {
+  .pt-progress { display: none !important; }
+}
+@media (max-width: 767px) {
+  .pt-progress { inset-inline-start: 0; }
+}
+
+
+/* Existing loading messages remain accessible. Show the placeholder only
+   while a slow request has activated the progress bar. */
+@media screen {
+  body:has(.pt-progress) :is(.pt-loading, #sidebar[data-i18n="loadingEmployees"], #perfLoadingMsg)::after {
+    content: "";
+    display: block;
+    min-height: 32px;
+    width: min(32rem, 80%);
+    margin: var(--space-3) auto 0;
+    border-radius: var(--radius);
+    background: var(--blue-tint);
+  }
+}
+
+/* Keep the public sidebar surface present while fresh authorization is pending. */
+@media screen and (min-width: 768px) {
+  html:not(.pt-embed):has(body[data-nav]:not(.has-app-sidebar, .mdceo-page-ready))::before {
+    content: "";
+    position: fixed;
+    z-index: 999;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--app-sidebar-width);
+    background: linear-gradient(180deg, var(--sidebar-start), var(--sidebar-end));
+  }
+  html.pt-rail:not(.pt-embed):has(body[data-nav]:not(.has-app-sidebar, .mdceo-page-ready))::before { width: 72px; }
+  body[data-nav]:not(.mdceo-page-ready) .app-sidebar { visibility: visible; }
+}

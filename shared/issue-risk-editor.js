@@ -54,7 +54,7 @@
   kindUI();$('itemEditor').hidden=false;
   if(!mayEdit(row)){state('Read-only access. Open this item from the register to view its details.',true);$('itemEditor').querySelectorAll('input,select,textarea,button').forEach(e=>e.disabled=true);$('attachmentInput').disabled=true;$('commentForm').querySelector('button').disabled=true;}
   else state(row?`Editing ${row.code}. Version ${row.version}.`:'New record. The item ID is generated securely when saved.');
-  $('backToRegister').href='issue-risk-register.html?project='+project;
+  $('backToRegister').href=Routes.href('issue-risk-register',{project});
   $('recordMetadata').hidden=!row;
   if(row)$('recordMetadata').innerHTML='<h2>Record information</h2><dl class="register-details-grid">'+[['Item ID',row.code],['Created by',context.people.find(person=>person.id===row.created_by)?.name||row.created_by],['Created at',C.dateTime(row.created_at)],['Last updated by',context.people.find(person=>person.id===row.updated_by)?.name||row.updated_by],['Last updated at',C.dateTime(row.updated_at)],['Version',row.version],['Archived at',row.archived_at?C.dateTime(row.archived_at):'Not archived']].map(([name,content])=>`<div><dt>${E(name)}</dt><dd>${E(displayValue(content))}</dd></div>`).join('')+'</dl>';
   await children();
@@ -63,7 +63,7 @@
  async function save(event){event.preventDefault();if(busy||!mayEdit(row)||!$('itemEditor').reportValidity())return;busy=true;$('saveItem').disabled=true;$('saveState').textContent='Saving…';
   try{const form=$('itemEditor'),payload={};GENERAL.filter(([k])=>!['code','kind'].includes(k)).forEach(([key])=>{const v=form.querySelector('#f_'+key).value;payload[key]=v===''?null:v;});payload.project_id=Number(project);const kind=$('f_kind').value;payload.details={...(row?.details||{})};
    for(const [key] of kind==='risk'?RISK:kind==='issue'?ISSUE:DECISION){const e=$('f_'+kind+'_'+key);const v=e.value;if(['probability','impact'].includes(key))payload[key]=v===''?null:Number(v);else payload.details[key]=v||null;}
-   const result=await api.save(kind,row?.id??null,payload,row?.version);await refreshRow(kind,result.id);project=row.project_id;history.replaceState(null,'',`issue-risk-editor.html?project=${project}&kind=${kind}&id=${row.id}`);dirty=false;await render();$('saveState').textContent='Saved. Changes persist in the project database.';notify.success('Item saved.');
+   const result=await api.save(kind,row?.id??null,payload,row?.version);await refreshRow(kind,result.id);project=row.project_id;history.replaceState(null,'',Routes.href('issue-risk-editor',{project,kind,id:row.id}));dirty=false;await render();$('saveState').textContent='Saved. Changes persist in the project database.';notify.success('Item saved.');
   }catch(e){$('saveState').textContent='Save failed: '+e.message;notify.error(e.message);}finally{busy=false;$('saveItem').disabled=false;}
  }
  async function start(){if(started)return;started=true;api=new C.API(window.__guardClient);

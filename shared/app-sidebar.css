@@ -1,0 +1,448 @@
+:root {
+  --app-sidebar-width:232px;
+  --app-content-padding:var(--space-6);
+  --app-rail-width:var(--app-sidebar-width);
+}
+body.app-rail-collapsed { --app-rail-width:72px; }
+
+.app-sidebar {
+  position:fixed;
+  inset-block:0;
+  inset-inline-start:0;
+  display:flex;
+  flex-direction:column;
+  isolation:isolate;
+  z-index:1000;
+  width:var(--app-rail-width);
+  box-sizing:border-box;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255, 255, 255, .38) transparent;
+  color:var(--on-brand);
+  background:linear-gradient(180deg, var(--sidebar-start), var(--sidebar-end));
+  font-family:var(--font-ui);
+  transition:width 150ms ease;
+}
+.app-sidebar::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  opacity:.12;
+  mask-image:linear-gradient(transparent 52%, black 92%);
+  pointer-events:none;
+  background:url("../images/spark-building%20.jpeg") center bottom / auto 45% no-repeat;
+}
+.app-brand {
+  display:grid;
+  justify-items:center;
+  gap:var(--space-1);
+  padding-block:var(--space-6);
+  margin-inline:var(--space-3);
+  border-block-end:1px solid rgba(255, 255, 255, .16);
+}
+.app-brand i { font-size:var(--fs-2xl); color:var(--brand-gold); }
+.app-brand strong { color:var(--on-brand); font-size:var(--fs-lg); letter-spacing:.08em; white-space:nowrap; }
+.app-sidebar nav { padding:var(--space-2) var(--space-3); }
+.app-sidebar .app-nav-item {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:var(--space-3);
+  min-height:44px;
+  width:100%;
+  box-sizing:border-box;
+  padding:0 var(--space-3);
+  border:0;
+  border-radius:var(--radius-control);
+  background:transparent;
+  color:rgba(255, 255, 255, .88);
+  text-align:start;
+  text-decoration:none;
+  font:500 var(--fs-base)/var(--line-label) var(--font-ui);
+  letter-spacing:0;
+  cursor:pointer;
+  transition:background-color 150ms ease, color 150ms ease;
+}
+.app-nav-label { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.app-sidebar .app-nav-item > :is(i:first-child, svg:first-child) {
+  width:20px;
+  flex:0 0 20px;
+  text-align:center;
+  font-size:var(--fs-md);
+}
+.app-sidebar .app-nav-item:hover { background:rgba(255, 255, 255, .08); color:var(--on-brand); }
+.app-sidebar .app-nav-item:focus-visible, .app-sidebar select:focus-visible,
+.app-sidebar .mdceo-company:focus-within { outline:2px solid var(--surface); outline-offset:-2px; }
+.app-sidebar .app-nav-item.is-current {
+  color:var(--on-brand);
+  background:rgba(255, 255, 255, .16);
+  font-weight:600;
+}
+.app-sidebar .app-nav-item.is-current::before {
+  content:"";
+  position:absolute;
+  inset-inline-start:0;
+  inset-block:7px;
+  width:3px;
+  border-radius:3px;
+  background:var(--on-brand);
+}
+.app-sidebar summary { list-style:none; }
+.app-sidebar summary::-webkit-details-marker { display:none; }
+.app-sidebar summary i:last-child { margin-inline-start:auto; font-size:var(--fs-xs); transition:transform 150ms ease; }
+.app-sidebar details[open] summary i:last-child { transform:rotate(180deg); }
+.app-sidebar details[open] > summary { background:rgba(255, 255, 255, .08); }
+.app-nav-children {
+  margin:2px 0 4px;
+  margin-inline-start:17px;
+  padding-inline-start:8px;
+  border-inline-start:1px solid rgba(255, 255, 255, .3);
+}
+.app-sidebar .app-nav-child { min-height:36px; gap:0; font-size:var(--fs-sm); padding-inline:var(--space-2); }
+.app-nav-bullet, .app-nav-child-icon { display:none; }
+@supports (interpolate-size: allow-keywords) {
+  .app-sidebar details { interpolate-size:allow-keywords; }
+  .app-sidebar details::details-content {
+    block-size:0;
+    overflow:clip;
+    transition:block-size 150ms ease, content-visibility 150ms allow-discrete;
+  }
+  .app-sidebar details[open]::details-content { block-size:auto; }
+}
+.app-sidebar-actions {
+  margin-block-start:auto;
+  padding:var(--space-2) 0 var(--space-3);
+  margin-inline:var(--space-3);
+  border-block-start:1px solid rgba(255, 255, 255, .18);
+}
+.app-sidebar .app-rail-toggle {
+  position:absolute;
+  inset-block-start:4px;
+  inset-inline-end:4px;
+  width:30px;
+  min-height:30px;
+  justify-content:center;
+  padding:0;
+}
+[dir="rtl"] .app-rail-toggle i { transform:rotate(180deg); }
+.app-rail-collapsed .app-rail-toggle i { transform:rotate(180deg); }
+[dir="rtl"] .app-rail-collapsed .app-rail-toggle i { transform:none; }
+
+.app-sidebar .mdceo-company { display:grid; gap:var(--space-1); position:relative; margin:var(--space-3); }
+.app-sidebar .mdceo-company label {
+  color:rgba(255, 255, 255, .7);
+  font-size:var(--fs-xs);
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.app-sidebar .mdceo-company select {
+  appearance:none;
+  width:100%;
+  min-height:var(--control-height);
+  padding-inline:var(--space-3) var(--space-8);
+  border:1px solid rgba(255, 255, 255, .22);
+  border-radius:var(--radius-control);
+  background:rgba(255, 255, 255, .12);
+  color:var(--on-brand);
+  font:500 var(--fs-base) var(--font-ui);
+  cursor:pointer;
+}
+.app-sidebar .mdceo-company select:disabled { opacity:1; cursor:default; }
+.app-sidebar .mdceo-company option { color:var(--navy); background:var(--surface); }
+.app-company-chevron { position:absolute; inset-block-end:14px; inset-inline-end:12px; font-size:var(--fs-xs); pointer-events:none; }
+.app-company-initials { display:none; }
+
+.app-sidebar :is(.mdceo-bell-badge, .app-request-count) {
+  margin-inline-start:auto;
+  min-width:20px;
+  height:20px;
+  box-sizing:border-box;
+  padding-inline:4px;
+  display:inline-grid;
+  place-items:center;
+  border-radius:999px;
+  border:1px solid var(--red);
+  background:var(--badge-fill);
+  color:var(--on-brand);
+  font:700 var(--fs-xs)/1 var(--font-ui);
+}
+.app-sidebar :is(.mdceo-bell-badge, .app-request-count)[hidden] { display:none; }
+.app-sidebar .mdceo-bell-panel {
+  position:fixed;
+  bottom:max(12px, calc(100dvh - var(--app-bell-edge, 100dvh)));
+  inset-inline-start:calc(var(--app-rail-width) + 8px);
+  width:min(380px, calc(100vw - var(--app-rail-width) - 20px));
+  max-height:min(480px, calc(100dvh - 24px));
+  z-index:1001;
+  display:none;
+  flex-direction:column;
+  background:var(--surface);
+  border:1px solid var(--blue-tint);
+  border-radius:var(--radius-lg);
+  box-shadow:0 18px 40px color-mix(in srgb, var(--ink) 22%, transparent);
+  overflow:hidden;
+  color:var(--ink);
+}
+.app-sidebar .mdceo-bell.open .mdceo-bell-panel { display:flex; }
+
+.app-menu-toggle { display:none; }
+@media screen {
+  html body.has-app-sidebar {
+    display:block;
+    padding-inline-start:var(--app-rail-width) !important;
+    background:var(--page-background) !important;
+    font-family:var(--font-ui) !important;
+    color:var(--navy);
+  }
+  body.has-app-sidebar :is(button, select, input, textarea) { font-family:var(--font-ui); }
+  body.has-app-sidebar :is(.app-page-header, .topbar, .masthead, .settings-heading, .cd-head) {
+    position:relative;
+    color:var(--navy) !important;
+  }
+  body.has-app-sidebar :is(.app-page-header, .topbar) {
+    width:auto !important;
+    height:auto !important;
+    inset:auto !important;
+    margin:0 !important;
+    padding:14px var(--app-content-padding) !important;
+    overflow:visible !important;
+    border:0 !important;
+    border-radius:0;
+    background:transparent !important;
+    box-shadow:none !important;
+  }
+  body.has-app-sidebar .topbar {
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:var(--space-3);
+  }
+  body.has-app-sidebar .topbar::before { content:none; }
+  body.has-app-sidebar .topbar-main { display:flex !important; justify-content:flex-start; align-items:center; }
+  body.has-app-sidebar .topbar-main > .topbar-title-wrap { flex:0 1 auto; padding-inline:0; }
+  body.has-app-sidebar .topbar-main.report-print-identity,
+  body.has-app-sidebar .report-print-identity { display: none !important; }
+  body.has-app-sidebar .topbar:has(.page-header-actions) {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); border: 0; }
+  body.has-app-sidebar :is(.heading-icon, .cd-head-ico) {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    color: var(--blue-900);
+    background: var(--surface);
+    border-radius: 50%;
+    box-shadow: var(--shadow);
+    font-size: var(--fs-xl);
+  }
+  body.has-app-sidebar .cd-head h1 { margin: 0; color: var(--navy); font-size: var(--fs-2xl); font-weight: 700; }
+  body.has-app-sidebar .app-page-title:not(:has(p, .app-title-subtitle)) > .app-title-icon { grid-row: auto; }
+  body.has-app-sidebar > :is(.wrap, .container, .dashboard-container, .command, .cd, .settings-main, .register-main, #dashboard) {
+    margin-inline:0;
+    max-width:var(--content-max);
+    padding-inline:var(--app-content-padding) !important;
+  }
+  body.has-app-sidebar .topbar-title-wrap { text-align:start; }
+  body.has-app-sidebar .topbar-sub { color:var(--navy); }
+  body.has-app-sidebar .app-page-title {
+    display:grid;
+    grid-template-columns:auto minmax(0, 1fr);
+    align-items:center;
+    gap:2px 13px;
+    text-align:start;
+  }
+  body.has-app-sidebar .app-page-title > .app-title-icon {
+    display:grid;
+    grid-row:span 2;
+    place-items:center;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:var(--surface);
+    color:var(--blue-900);
+    box-shadow:var(--shadow);
+    font-size:var(--fs-xl);
+  }
+  body.has-app-sidebar :is(.app-page-title :is(h1, h2), .masthead h1, .cd-head h2) {
+    margin:0;
+    color:var(--navy) !important;
+    font-size:var(--fs-2xl);
+    font-weight:700 !important;
+    line-height:1.2;
+  }
+  body.has-app-sidebar :is(.app-page-title :is(p, .meta, .app-title-subtitle), .masthead .heading p, .cd-head p) {
+    margin:0;
+    color:var(--muted) !important;
+    font-size:var(--fs-sm);
+    line-height:1.35;
+  }
+  body.has-app-sidebar .app-page-header + .register-main { margin-block-start:0; }
+  .app-section-links { display:flex; flex-wrap:wrap; gap:6px; padding:0 var(--app-content-padding) 10px; }
+  .app-section-links a { color:var(--blue-900); font-size:var(--fs-xs); padding:4px 8px; border-radius:8px; background:var(--blue-tint); }
+  .app-section-links a[aria-current="page"] { font-weight:700; }
+  .app-section-links a:hover { background:var(--border); }
+}
+@media screen and (min-width: 768px) {
+  .app-rail-collapsed .app-sidebar .app-nav-item { justify-content:center; gap:0; padding-inline:0; }
+  .app-rail-collapsed .app-sidebar :is(.app-nav-label, .app-brand strong, .mdceo-company label) {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
+  .app-rail-collapsed .app-brand { padding-block-start:40px; }
+  .app-rail-collapsed .app-sidebar summary i:last-child { position:absolute; inset-inline-end:2px; font-size:var(--fs-xs); }
+  .app-rail-collapsed .app-nav-children { margin-inline-start:0; padding-inline-start:0; border:0; }
+  .app-rail-collapsed .app-nav-child-icon { display:inline; }
+  .app-rail-collapsed .app-sidebar :is(.mdceo-bell-badge, .app-request-count) {
+    position:absolute;
+    inset-inline-end:6px;
+    inset-block-start:8px;
+    width:8px;
+    min-width:8px;
+    height:8px;
+    padding:0;
+    color:transparent;
+    overflow:hidden;
+  }
+  .app-rail-collapsed .app-company-initials {
+    display:grid;
+    place-items:center;
+    min-height:var(--control-height);
+    border:1px solid rgba(255, 255, 255, .22);
+    border-radius:var(--radius-control);
+    background:rgba(255, 255, 255, .12);
+    font-size:var(--fs-xs);
+    font-weight:700;
+  }
+  .app-rail-collapsed .app-sidebar select { position:absolute; inset:0; opacity:0; }
+  .app-rail-collapsed .app-company-chevron { display:none; }
+}
+.app-drawer-backdrop { display:none; }
+@media screen and (max-width: 767px) {
+  :root { --app-content-padding:var(--space-4); }
+  body.app-rail-collapsed { --app-rail-width:var(--app-sidebar-width); }
+  .app-sidebar .app-rail-toggle { display:none; }
+  .app-drawer-open .app-drawer-backdrop:not([hidden]) {
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:999;
+    background:rgba(11, 42, 111, .45);
+  }
+  html body.has-app-sidebar { padding-inline-start:0 !important; padding-block-start:44px; }
+  .app-sidebar {
+    inset-inline-start:calc(-1 * var(--app-rail-width));
+    visibility:hidden;
+    padding-block-start:49px;
+    transition:inset-inline-start 150ms ease, visibility 0s linear 150ms;
+  }
+  .app-drawer-open .app-sidebar { inset-inline-start:0; visibility:visible; transition-delay:0s; }
+  .app-menu-toggle {
+    display:grid;
+    place-items:center;
+    position:fixed;
+    inset-block-start:7px;
+    inset-inline-start:9px;
+    z-index:1002;
+    width:35px;
+    height:35px;
+    border:1px solid var(--blue-outline);
+    border-radius:8px;
+    background:var(--surface);
+    color:var(--navy);
+    font-size:var(--fs-lg);
+    cursor:pointer;
+  }
+}
+@media print {
+  .app-sidebar, .app-menu-toggle, .app-drawer-backdrop, .app-section-links, .app-title-icon, .app-screen-heading { display:none !important; }
+  html body.has-app-sidebar { padding-inline-start:0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar, .app-sidebar * { transition:none !important; }
+}
+
+
+@media screen {
+  :is(html, body.has-app-sidebar) { overflow-x: clip; }
+  .app-sidebar {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--sidebar-start) 96%, transparent),
+      color-mix(in srgb, var(--sidebar-end) 92%, transparent));
+    box-shadow: inset -1px 0 color-mix(in srgb, var(--on-brand) 16%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .app-sidebar .app-nav-item > :is(i:first-child, svg:first-child) { font-size: var(--fs-lg); }
+  .app-sidebar .search-trigger {
+    width: calc(100% - 2 * var(--space-3));
+    margin: var(--space-1) var(--space-3) 0;
+    background: rgba(255, 255, 255, .08);
+  }
+  .app-sidebar .search-trigger kbd {
+    margin-inline-start: auto;
+    white-space: nowrap;
+    color: var(--on-brand);
+    font: 500 var(--fs-xs)/1 var(--font-ui);
+  }
+  .app-sidebar .appearance-control {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-inline: var(--space-3);
+    min-block-size: 44px;
+    color: var(--on-brand);
+  }
+  .app-sidebar .appearance-control select {
+    min-inline-size: 0;
+    flex: 1;
+    min-block-size: 36px;
+    padding-inline: var(--space-2);
+    background: color-mix(in srgb, var(--on-brand) 12%, transparent);
+    color: var(--on-brand);
+    border: 1px solid color-mix(in srgb, var(--on-brand) 34%, transparent);
+    border-radius: var(--radius-control);
+  }
+  .app-sidebar .appearance-control option { background: var(--surface); color: var(--text); }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .app-sidebar { background: linear-gradient(180deg, var(--sidebar-start), var(--sidebar-end)); }
+}
+@media screen and (min-width: 768px) {
+  .app-rail-collapsed .app-sidebar .search-trigger kbd { display: none; }
+  .app-rail-collapsed .app-sidebar .appearance-control { position: relative; justify-content: center; padding-inline: 0; }
+  .app-rail-collapsed .app-sidebar .appearance-control select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .app-rail-collapsed .app-sidebar .appearance-control:focus-within { outline: 2px solid var(--on-brand); outline-offset: -2px; }
+}
+@media screen and (max-width: 767px) {
+  .app-sidebar {
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    inline-size: min(var(--app-sidebar-width), calc(100vw - 48px));
+    max-block-size: 100dvh;
+    padding-block: var(--space-3) max(var(--space-4), env(safe-area-inset-bottom));
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+    transform: translateX(calc(-102% * var(--dir)));
+    visibility: hidden;
+    transition: transform var(--ui-standard) var(--ease-ui), visibility 0s linear var(--ui-standard);
+  }
+  .app-drawer-open .app-sidebar { inset-inline-start: 0; transform: none; visibility: visible; transition-delay: 0s; }
+  .app-sidebar .app-brand { padding-block: var(--space-3); }
+  .app-sidebar .app-nav-child { min-block-size: 44px; }
+  .app-sidebar .mdceo-bell-panel { inset-inline: var(--space-3); inline-size: auto; }
+}

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<script src="../shared/lang.js?v=20261207.4"></script>
+<script defer src="../shared/routes.js?v=20261207.2"></script>
+<script>
+  (() => {
+    const query = new URLSearchParams(location.search);
+    if (query.get('print') === '1' || query.get('snapshot') === '1') document.documentElement.classList.add('print-embed', 'pt-embed');
+    try {
+      const key = 'ecodan-sidebar-collapsed';
+      document.documentElement.classList.toggle('pt-rail', localStorage.getItem(key) === 'true');
+    } catch { /* Storage may be unavailable. */ }
+  })();
+</script>
+<link rel="preload" href="../shared/theme.css?v=20261207.4" as="style">
+<link rel="preload" href="../shared/fonts/Inter-Latin.woff2?v=20261207" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style">
+<link rel="preload" href="../shared/app-sidebar.css?v=20261207.4" as="style">
+<link rel="preload" href="../shared/app-sidebar.js?v=20261207.4" as="script">
+<script>
+  (() => {
+    let mode;
+    try { mode = localStorage.getItem('ecodan-color-mode'); } catch {}
+    document.documentElement.dataset.theme = mode === 'dark' || mode === 'light'
+      ? mode : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  })();
+</script>
+<link rel="stylesheet" href="../shared/theme.css?v=20261207.4">
+<link rel="stylesheet" href="../shared/page-transitions.css?v=20261207.4">
+<script defer src="../shared/app-sidebar.js?v=20261207.4"></script>
+<script defer src="../shared/page-transitions.js?v=20261207.3"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="ip.title">Individual Performance</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script defer src="../shared/cache-buster.js?v=20261207"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="../shared/company-switcher.js?v=20261207"></script>
+<script defer src="../shared/auth-guard.js?v=20261207.4"></script>
+<script defer src="../shared/notify.js?v=20261208.1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script defer src="../shared/chart-theme.js?v=20261207.4"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../shared/design-system.css?v=20261207">
+<link rel="stylesheet" href="../shared/apple-ui.css?v=20261207.3">
+<link rel="stylesheet" href="../shared/mdceo-ui.css?v=20261207">
+<link rel="stylesheet" href="../shared/performance-report.css?v=20261207" media="print">
+<link rel="stylesheet" href="../shared/individual-performance.css?v=20261208">
+<link rel="stylesheet" href="../shared/print-frame.css?v=1">
+<link rel="stylesheet" href="../shared/app-sidebar.css?v=20261207.4">
+<script defer src="../shared/page-scripts/individual-performance.js?v=20261208"></script>
+<link rel="stylesheet" href="../shared/components.css?v=20261207.4">
+<script defer src="../shared/app-shell.js?v=20261207.4"></script>
+</head>
+<body class="performance-page app-content" data-nav="individual-performance">
+<main class="ip" id="ipRoot">
+  <header class="ip-head page-header">
+    <div class="ip-head-l">
+      <div class="ip-head-ico" aria-hidden="true"><i class="fa-solid fa-user-gear"></i></div>
+      <div>
+        <h1 data-i18n="ip.title">Individual Performance</h1>
+        <p data-i18n="ip.subtitle">Single project dashboard: progress, schedule, manpower and cash flow</p>
+      </div>
+    </div>
+    <div class="ip-head-r no-print">
+      <span class="ip-meta" id="updatedMeta">...</span>
+      <button type="button" class="ip-btn" onclick="printPerformanceDashboard()"><i class="fa-solid fa-print" aria-hidden="true"></i><span data-i18n="performance.print">Print</span></button>
+      <button type="button" class="ip-btn primary admin-only" id="editToggleBtn" onclick="toggleEditMode()" data-i18n="performance.edit">Edit Data</button>
+    </div>
+  </header>
+
+  <div class="loading" id="loadingMsg" data-i18n="performance.loading">Loading data...</div>
+
+  <div id="dashboard" class="dashboard-print" style="display:none;" data-i18n-aria-label="performance.reportLabel" aria-label="MDCEO project performance report">
+    <header class="report-header">
+      <div class="report-brand"><img data-i18n-alt="performance.originalLogo" alt="Original MDCEO company logo" src="../images/WhatsApp Image 2025-11-24 at 10.33.58 AM.jpeg"><strong>MDCEO</strong><span class="report-portal" data-i18n="performance.portal">PROJECT PORTAL</span></div>
+      <div class="report-identity"><h1 data-i18n="performance.title">Project Performance Dashboard</h1><p><span id="reportProjectName"></span><span class="report-meta-separator">|</span><span id="reportDate"></span></p></div>
+    </header>
+
+    <section class="panel report-card planned-actual-panel" aria-labelledby="plannedActualTitle">
+      <header class="pa-heading"><h2 id="plannedActualTitle"><span class="report-title-icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span><span data-i18n="performance.plannedActual">Project Planned vs Actual</span></h2></header>
+      <div class="ip-body">
+        <div class="pa-chart"><canvas id="plannedActualChart" role="img" data-i18n-aria-label="performance.chartDescription" aria-label="Weekly planned and actual completion percentages. Values are available in the tables below."></canvas></div>
+        <div class="pa-tables">
+          <div class="pa-table-wrap"><table class="pa-table" id="weeklyTable"><caption data-i18n="performance.firstHalf">First half of reporting periods</caption><thead><tr><th scope="col" data-i18n="performance.period">Date / Period</th><th scope="col" data-i18n="performance.plannedPercent">Planned %</th><th scope="col" data-i18n="performance.actualPercent">Actual %</th><th scope="col" data-i18n="performance.variancePercent">Variance %</th></tr></thead><tbody></tbody></table></div>
+          <div class="pa-table-wrap"><table class="pa-table" id="weeklyTableSecond"><caption data-i18n="performance.remaining">Remaining reporting periods</caption><thead><tr><th scope="col" data-i18n="performance.period">Date / Period</th><th scope="col" data-i18n="performance.plannedPercent">Planned %</th><th scope="col" data-i18n="performance.actualPercent">Actual %</th><th scope="col" data-i18n="performance.variancePercent">Variance %</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="report-grid">
+      <div class="report-column report-information">
+        <section class="panel report-card contract-card">
+          <h2 class="report-card-title"><span class="report-title-icon" aria-hidden="true"><i class="fa-solid fa-file-contract"></i></span><span data-i18n="performance.contract">Contract Information</span></h2>
+          <div class="ip-body">
+            <div class="row-label" data-i18n="performance.projectValue">Project Value</div>
+            <div class="row-label sub" data-i18n="performance.noVat">Contract Value without VAT</div>
+            <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" id="barNoVat" style="width:70%;"></div></div><div class="bar-value" id="valNoVat">-</div></div>
+            <div class="row-label sub" data-i18n="performance.withVat">Contract Value with VAT</div>
+            <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" id="barVat" style="width:82%;"></div></div><div class="bar-value" id="valVat">-</div></div>
+            <div class="row-label sub" data-i18n="performance.changeOrder">Change Order (with VAT)</div>
+            <div id="valChangeOrder">-</div>
+          </div>
+        </section>
+
+        <section class="panel report-card dates-card">
+          <h2 class="report-card-title"><span class="report-title-icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span><span data-i18n="performance.dates">Project Dates</span></h2>
+          <div class="ip-body">
+            <div class="row-label sub" data-i18n="performance.phaseOne">Contract Finish Date For phase 01</div>
+            <div class="bar-wrap"><div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div><div class="bar-value" id="valPhase1">-</div></div>
+            <div class="row-label sub" data-i18n="performance.eot">Finish Date After EOT</div>
+            <div class="bar-wrap"><div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div><div class="bar-value" id="valEot">-</div></div>
+            <div class="row-label sub" data-i18n="performance.expected">Expected Finish Date</div>
+            <div class="bar-wrap" style="margin-bottom:0;"><div class="bar-track"><div class="bar-fill date-fill" style="width:100%;"></div></div><div class="bar-value" id="valExpected">-</div></div>
+          </div>
+        </section>
+
+        <section class="panel report-card performance-card">
+          <h2 class="report-card-title"><span class="report-title-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span><span data-i18n="performance.performance">Projects Performance %</span></h2>
+          <div class="ip-body">
+            <div class="perf-row">
+              <div><div class="chart-box"><canvas id="actualGauge"></canvas></div><div class="gauge-label actual" data-i18n="performance.actualPercent">Actual %</div></div>
+              <div><div class="chart-box"><canvas id="plannedGauge"></canvas></div><div class="gauge-label planned" data-i18n="performance.plannedPercent">Planned %</div></div>
+            </div>
+            <h3 class="section-title" data-i18n="performance.weeklyManpower">Actual manpower this week (Direct &amp; Indirect)</h3>
+            <div class="manpower-box">
+              <label data-i18n="performance.directPlanned">Direct Planned</label>
+              <label data-i18n="performance.directActual">Direct Actual</label>
+              <div class="manpower-input" id="manpowerPlanned">-</div>
+              <div class="manpower-input" id="manpowerActual">-</div>
+              <div class="manpower-tag screen-detail" id="manpowerPlannedTag">–</div>
+              <div class="manpower-tag screen-detail" id="manpowerActualTag">–</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel report-card spi-card">
+          <h2 class="report-card-title"><span class="report-title-icon" aria-hidden="true"><i class="fa-solid fa-gauge"></i></span><span data-i18n="performance.spi">Schedule Performance Index ( SPI )</span></h2>
+          <div class="ip-body">
+            <div class="chart-box"><canvas id="spiGauge"></canvas></div>
+            <div class="spi-value" id="spiValue" dir="ltr">SPI = -</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="report-column report-analytics">
+        <section class="panel report-card analytics-card">
+          <h2 class="report-card-title"><span class="report-title-icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span><span data-i18n="performance.scurve">Planned Value Cost (S-Curve)</span></h2>
+          <div class="ip-body"><div class="chart-box chart-fill"><canvas id="scurveChart"></canvas></div></div>
+        </section>
+
+        <section class="panel report-card analytics-card">
+          <h2 class="report-card-title"><span class="report-title-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span><span data-i18n="performance.histogram">Manpower Histogram · Phase 1</span></h2>
+          <div class="ip-body"><div class="chart-box chart-fill"><canvas id="manpowerChart"></canvas></div></div>
+        </section>
+
+        <section class="panel report-card cash-card">
+          <h2 class="report-card-title"><span class="report-title-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></span><span data-i18n="performance.cash">Cash Flow</span></h2>
+          <div class="ip-body">
+            <div class="cash-grid">
+              <div class="cash-col">
+                <div class="cash-item"><span class="lbl" data-i18n="performance.ev">Cash Flow (EV)</span><div class="box" id="cfEv1">-</div></div>
+                <div class="cash-item"><span class="lbl" data-i18n="performance.ai">Actual Invoice (AI)</span><div class="box" id="cfAi">-</div></div>
+                <div class="cash-item"><span class="lbl negative" data-i18n="performance.aiEv">Variance ( AI-EV )</span><div class="box negative" id="cfVarAiEv">-</div></div>
+              </div>
+              <div class="cash-col">
+                <div class="cash-item"><span class="lbl" data-i18n="performance.ev">Cash Flow (EV)</span><div class="box" id="cfEv2">-</div></div>
+                <div class="cash-item"><span class="lbl" data-i18n="performance.pv">Planned Value (PV)</span><div class="box" id="cfPv">-</div></div>
+                <div class="cash-item"><span class="lbl" data-i18n="performance.evPv">Variance ( EV-PV )</span><div class="box" id="cfVarEvPv">-</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="editPanel">
+    <div class="edit-panel-inner">
+      <div class="edit-section-title" data-i18n="performance.contract">Contract Information</div>
+      <div class="field-grid">
+        <div class="field"><label for="f_contract_value_no_vat" data-i18n="performance.noVat">Contract Value without VAT</label><input id="f_contract_value_no_vat" step="0.01" type="number"></div>
+        <div class="field"><label for="f_contract_value_vat" data-i18n="performance.withVat">Contract Value with VAT</label><input id="f_contract_value_vat" step="0.01" type="number"></div>
+        <div class="field"><label for="f_approved_change_order" data-i18n="performance.changeOrder">Change Order (with VAT)</label><input id="f_approved_change_order" type="text"></div>
+      </div>
+      <div class="edit-section-title" data-i18n="performance.dates">Project Dates</div>
+      <div class="field-grid">
+        <div class="field"><label for="f_contract_finish_phase1" data-i18n="performance.phaseOneEdit">Contract Finish Date (Phase 1)</label><input id="f_contract_finish_phase1" type="date"></div>
+        <div class="field"><label for="f_finish_date_after_eot" data-i18n="performance.eot">Finish Date After EOT</label><input id="f_finish_date_after_eot" type="date"></div>
+        <div class="field"><label for="f_expected_finish_date" data-i18n="performance.expected">Expected Finish Date</label><input id="f_expected_finish_date" type="date"></div>
+      </div>
+      <div class="edit-section-title" data-i18n="performance.manpowerSpi">Manpower &amp; SPI</div>
+      <div class="field-grid">
+        <div class="field"><label for="f_manpower_planned" data-i18n="performance.directPlannedCount">Direct Planned (Person)</label><input id="f_manpower_planned" type="number"></div>
+        <div class="field"><label for="f_manpower_actual" data-i18n="performance.directActualCount">Direct Actual (Person)</label><input id="f_manpower_actual" type="number"></div>
+        <div class="field"><label for="f_spi">SPI</label><input id="f_spi" step="0.01" type="number"></div>
+      </div>
+      <div class="edit-section-title" data-i18n="performance.cashSar">Cash Flow (SAR)</div>
+      <div class="field-grid">
+        <div class="field"><label for="f_cash_flow_ev" data-i18n="performance.ev">Cash Flow (EV)</label><input id="f_cash_flow_ev" step="0.01" type="number"></div>
+        <div class="field"><label for="f_cash_flow_ai" data-i18n="performance.ai">Actual Invoice (AI)</label><input id="f_cash_flow_ai" step="0.01" type="number"></div>
+        <div class="field"><label for="f_cash_flow_pv" data-i18n="performance.pv">Planned Value (PV)</label><input id="f_cash_flow_pv" step="0.01" type="number"></div>
+      </div>
+      <div class="edit-section-title" data-i18n="performance.weeklyTable">Weekly Table (Planned vs Actual) — Percentages</div>
+      <div class="rows-editor" id="weeklyRows"></div>
+      <button class="row-add" onclick="addRow('weeklyRows', weeklyRowTemplate)" type="button" data-i18n="performance.addWeek">+ Add Week</button>
+      <div class="edit-section-title" data-i18n="performance.weeklyCost">S-Curve — Weekly Cost</div>
+      <div class="rows-editor" id="scurveRows"></div>
+      <button class="row-add" onclick="addRow('scurveRows', scurveRowTemplate)" type="button" data-i18n="performance.addWeek">+ Add Week</button>
+      <div class="edit-section-title" data-i18n="performance.weeklyHistogram">Manpower Histogram — Weekly</div>
+      <div class="rows-editor" id="manpowerRows"></div>
+      <button class="row-add" onclick="addRow('manpowerRows', manpowerRowTemplate)" type="button" data-i18n="performance.addWeek">+ Add Week</button>
+      <div class="save-bar">
+        <span class="save-status" id="saveStatus"></span>
+        <button class="btn-cancel" onclick="toggleEditMode()" type="button" data-i18n="performance.cancel">Cancel</button>
+        <button class="btn-save" onclick="saveDashboard()" type="button" data-i18n="performance.save">Save Changes</button>
+      </div>
+    </div>
+  </div>
+  <div id="accessdenied"></div>
+</main>
+</body>
+</html>

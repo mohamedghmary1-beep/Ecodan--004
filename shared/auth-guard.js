@@ -44,26 +44,16 @@
     const guardClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     window.__guardClient = guardClient; // reused by pages that need the same authed client
 
-    // Company switcher: scopes every page's queries to the selected company and
-    // adds the "Company" dropdown to the nav. Loaded synchronously (parse time) so
-    // it is in place before any page script queries data.
-    try {
-        const here = document.currentScript && document.currentScript.src;
-        if (here && document.readyState === 'loading') {
-            document.write('<script src="' + here.replace(/auth-guard\.js.*$/, 'company-switcher.js?v=2') + '"><' + '/script>');
-        }
-    } catch (e) { console.warn('AuthGuard: company switcher not loaded', e); }
+    // Install company scoping before any page script can start its queries.
+    window.installCompanySwitcher?.(guardClient);
 
-    // Two-step verification (TOTP) - shared logic lives in mfa.js. Loaded on
-    // demand (init() awaits it) so it works no matter how the page includes
-    // this file (plain <script> or the cache-busting document.write).
-    const GUARD_SRC = (document.currentScript && document.currentScript.src) || '';
+    const GUARD_SRC = document.currentScript?.src || '';
     function loadMfaScript() {
         if (window.MDCEO_MFA) return Promise.resolve();
         return new Promise(function (resolve) {
             if (!GUARD_SRC) { resolve(); return; }
             const s = document.createElement('script');
-            s.src = GUARD_SRC.replace(/auth-guard\.js.*$/, 'mfa.js?v=2');
+            s.src = new URL('mfa.js?v=20261207', GUARD_SRC).href;
             s.onload = function () { resolve(); };
             s.onerror = function () { console.error('AuthGuard: mfa.js could not be loaded - two-step verification NOT enforced'); resolve(); };
             document.head.appendChild(s);
@@ -78,7 +68,7 @@
     // treats them the same for RLS). This is also where the full engineer
     // directory is loaded (for the "المهندس المختص" override dropdown), so
     // any admin can see all engineers from here, not just the super-admin.
-    const ADMIN_AND_SUPER_ADMIN_PAGES = ['approvals.html'];
+    const ADMIN_AND_SUPER_ADMIN_PAGES = ['approvals.html', 'performance-consolidated.html', 'requests-summary.html'];
 
     // Pages every logged-in user can always reach, no matter what.
     const ALWAYS_ALLOWED_PAGES = ['index.html', 'settings.html'];
@@ -103,6 +93,7 @@
     // Maps each controllable page filename to its yes/no column in `profiles`.
     const PAGE_COLUMNS = {
         'performance.html': 'page_performance',
+        'individual-performance.html': 'page_performance',
         'summary.html': 'page_summary',
         'task-list.html': 'page_task',
         'home.html': 'page_home',
@@ -144,7 +135,7 @@
         if (!profile || !role || role === 'blocked') return null;
         for (const page of REDIRECT_PRIORITY_PAGES) {
             if (role !== 'super_admin' && ADMIN_ONLY_PAGES.includes(page)) continue;
-            if (pageIsAllowed(profile, role, page)) return page;
+            if (pageIsAllowed(profile, role, page) && (page !== 'engineer-review.html' || pageIsAllowed(profile, role, Routes.permissionFile('tasks')))) return page;
         }
         return null; // literally لا صفحة متاحة له - المتصل لازم يتعامل مع الحالة دي
     }
@@ -202,72 +193,12 @@
         }, 3600);
     }
 
-    function setupPageTransitions() {
-        document.addEventListener('click', function (event) {
-            const link = event.target.closest('a[href]');
-            if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            if (link.target && link.target !== '_self' || link.hasAttribute('download')) return;
-            const destination = new URL(link.href, window.location.href);
-            if (destination.origin !== window.location.origin || destination.pathname === window.location.pathname) return;
-            if (!destination.pathname.endsWith('.html') && !destination.pathname.endsWith('/')) return;
-            event.preventDefault();
-            document.body.classList.add('mdceo-page-leaving');
-            window.setTimeout(function () { window.location.assign(destination.href); }, 165);
-        });
-    }
-
-    // Figures out where "the page he came from" actually is, so the
-    // access-denied screen can send the user back there instead of to a
-    // hardcoded page. A referrer alone isn't proof he can actually see that
-    // page (permissions can change between tabs/sessions), so we still run
-    // it through pageIsAllowed(). Falls back to the first page he's
-    // genuinely allowed to see if we have no usable/allowed referrer.
-    function previousPageUrl() {
-        const ref = document.referrer;
+    function showAccessDenied() {
         const profile = window.__currentProfile;
         const role = window.currentUserRole;
-        if (ref) {
-            try {
-                const refUrl = new URL(ref);
-                const here = window.location.pathname.split('/').pop();
-                const refPage = refUrl.pathname.split('/').pop();
-                // Don't send them right back to the very page that just
-                // denied them (can happen on a hard refresh).
-                if (refUrl.origin === window.location.origin && refPage && refPage !== here) {
-                    if (!profile || !role || pageIsAllowed(profile, role, refPage)) {
-                        return ref;
-                    }
-                }
-            } catch (e) { /* malformed/opaque referrer - ignore, use fallback */ }
-        }
-        const fallbackPage = firstAccessiblePage(profile, role);
-        return fallbackPage || 'index.html';
-    }
-
-    function showAccessDenied() {
-        const backUrl = previousPageUrl();
-        document.body.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;
-                        font-family:'Segoe UI',system-ui,-apple-system,sans-serif;flex-direction:column;
-                        gap:14px;background:#f8fafc;text-align:center;padding:24px;">
-                <div style="font-size:52px;">&#128683;</div>
-                <div style="font-size:20px;font-weight:800;color:#0f172a;" data-i18n="auth.accessDenied"></div>
-                <div style="font-size:13px;color:#94a3b8;" data-i18n="auth.goingBack"></div>
-                <a id="authguard-back-link" href="${escapeHtml(backUrl)}" style="margin-top:8px;color:#2563eb;font-weight:700;text-decoration:none;
-                   background:#eff6ff;padding:10px 20px;border-radius:8px;" data-i18n="auth.goBack"></a>
-            </div>
-        `;
-        window.applyTranslations(document.body);
-        reveal();
-        // Auto-return after a couple of seconds so the user isn't stuck -
-        // give them just enough time to read the message first.
-        setTimeout(function () {
-            if (window.history.length > 1) {
-                window.history.back();
-            } else {
-                window.location.href = backUrl;
-            }
-        }, 2500);
+        const target = firstAccessiblePage(profile, role) ||
+            (role !== 'blocked' && role ? Routes.permissionFile('settings') : Routes.permissionFile('login'));
+        Routes.go(Routes.keyForFile(target) || 'login', undefined, { replace: true });
     }
 
     function pageIsAllowed(profile, role, pageName) {
@@ -306,59 +237,6 @@
     }
 
     // Add shared account actions inside the existing navigation section.
-    function injectNavAccountActions() {
-        const nav = document.querySelector('.nav-container');
-        if (!nav || document.getElementById('mdceoNavAccountMenu')) return;
-        if (!document.getElementById('mdceoNavAccountStyle')) {
-            const style = document.createElement('style');
-            style.id = 'mdceoNavAccountStyle';
-            style.textContent = '.mdceo-nav-account{position:relative}.mdceo-nav-account summary{list-style:none;cursor:pointer}.mdceo-nav-account summary::-webkit-details-marker{display:none}.mdceo-nav-account-menu{position:absolute;z-index:100;inset-inline-end:0;top:calc(100% + 6px);min-width:205px;padding:5px;background:#fff;border:1px solid #dce8ff;border-radius:10px;box-shadow:0 10px 24px #14213d24}.mdceo-nav-account-menu button{display:flex;width:100%;gap:9px;align-items:center;padding:11px 12px;border:0;background:transparent;color:#14213d;text-align:start;font:inherit;cursor:pointer}.mdceo-nav-account-menu button:hover{background:#f0f5ff}.mdceo-nav-account-menu button:last-child{color:#b42318}';
-            document.head.appendChild(style);
-        }
-        const details = document.createElement('details');
-        details.id = 'mdceoNavAccountMenu';
-        details.className = 'mdceo-nav-account';
-        details.innerHTML = '<summary class="nav-btn" aria-haspopup="menu"><span data-i18n="accountMenuLabel">Account</span></summary><div class="mdceo-nav-account-menu" role="menu"><button type="button" role="menuitem" data-account-action="password"><i class="fa-solid fa-key" aria-hidden="true"></i><span data-i18n="navChangePassword">Change Password</span></button><button type="button" role="menuitem" data-account-action="logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span data-i18n="navLogout">Log Out</span></button></div>';
-        const logout = nav.querySelector('.logout-btn');
-        if (logout && logout.parentElement) logout.parentElement.insertBefore(details, logout);
-        else nav.appendChild(details);
-        details.querySelector('[data-account-action="password"]').addEventListener('click', function () {
-            details.open = false;
-            window.openChangePasswordModal();
-        });
-        details.querySelector('[data-account-action="logout"]').addEventListener('click', function () {
-            details.open = false;
-            window.logoutUser();
-        });
-        document.addEventListener('click', function (event) { if (!details.contains(event.target)) details.open = false; });
-    }
-
-    function injectSettingsNavItem() {
-        const nav = document.querySelector('.nav-container');
-        if (!nav) return;
-        const page = currentPage();
-        let link = Array.from(nav.querySelectorAll('a[href]')).find(function (item) {
-            try { return new URL(item.href, window.location.href).pathname.endsWith('/settings.html'); }
-            catch (e) { return false; }
-        });
-        if (!link) {
-            link = document.createElement('a');
-            link.href = 'settings.html';
-            link.className = 'nav-btn';
-            link.innerHTML = '<span data-i18n="navSettings"></span>';
-            const logout = nav.querySelector('.logout-btn');
-            if (logout && logout.parentElement) logout.parentElement.insertBefore(link, logout);
-            else nav.appendChild(link);
-        }
-        link.classList.add('nav-btn');
-        link.classList.toggle('active', page === 'settings.html');
-        if (page === 'settings.html') link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-        const label = link.querySelector('[data-i18n="navSettings"]') || link;
-        label.setAttribute('data-i18n', 'navSettings');
-    }
-
-    // ------------------------------------------------------------------
     // Notification bell (request_notifications). One shared implementation
     // for every page: unread badge, dropdown list, mark-as-read, and a
     // realtime subscription so new notifications show up without a refresh.
@@ -366,31 +244,29 @@
     // ------------------------------------------------------------------
     function injectNotificationBell(userId, role, profile) {
         if (document.getElementById('mdceoBell')) return;
+        const slot = document.getElementById('app-notification-slot');
+        if (!slot) {
+            document.addEventListener('app-sidebar:ready', () => injectNotificationBell(userId, role, profile), { once: true });
+            return;
+        }
 
         if (!document.getElementById('mdceoBellStyle')) {
             const style = document.createElement('style');
             style.id = 'mdceoBellStyle';
             style.textContent =
-                '.mdceo-bell{position:fixed;top:12px;inset-inline-end:16px;z-index:9000;font-family:inherit}' +
-                '.mdceo-bell-btn{position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;cursor:pointer;border:1px solid #dce8ff;background:#fff;color:#1e3a8a;font-size:18px;border-radius:50%;box-shadow:0 4px 14px #14213d26;padding:0}' +
-                '.mdceo-bell-btn:hover{background:#f0f5ff}' +
                 '.mdceo-bell-btn.has-unread svg{animation:mdceoBellRing 1.4s ease 1}' +
                 '@keyframes mdceoBellRing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}}' +
-                '.mdceo-bell-badge{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#ef4444;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;line-height:16px;text-align:center}' +
                 '.mdceo-bell-badge[hidden]{display:none}' +
-                '.mdceo-bell-panel{display:none;position:fixed;z-index:9001;top:62px;inset-inline-end:16px;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 80px);background:#fff;border:1px solid #dce8ff;border-radius:14px;box-shadow:0 18px 40px #14213d38;overflow:hidden;color:#14213d;text-align:start;direction:inherit}' +
-                '.mdceo-bell.open .mdceo-bell-panel{display:flex;flex-direction:column}' +
-                '.mdceo-bell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;border-bottom:1px solid #e8eefc;font-weight:800;font-size:15px;flex-shrink:0}' +
-                '.mdceo-bell-head button{border:0;background:none;color:#1d4ed8;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0}' +
+                '.mdceo-bell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;border-bottom:1px solid var(--border);font-weight:800;font-size:var(--fs-md);flex-shrink:0}' +
+                '.mdceo-bell-head button{border:0;background:none;color:var(--blue-600);font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;padding:0}' +
                 '.mdceo-bell-list{overflow:auto;flex:1}' +
-                '.mdceo-bell-item{display:block;width:100%;border:0;border-bottom:1px solid #f1f5fd;background:#fff;font:inherit;text-align:start;padding:12px 16px;cursor:pointer;white-space:normal}' +
-                '.mdceo-bell-item:hover{background:#f6f9ff}' +
-                '.mdceo-bell-item.unread{background:#eff6ff;border-inline-start:4px solid #2563eb}' +
-                '.mdceo-bell-item .t{font-size:13.5px;font-weight:800;line-height:1.5}' +
-                '.mdceo-bell-item .m{font-size:12.5px;color:#334155;margin-top:3px;line-height:1.5;word-break:break-word}' +
-                '.mdceo-bell-item .d{font-size:11px;color:#94a3b8;margin-top:4px}' +
-                '.mdceo-bell-empty{padding:30px 16px;text-align:center;color:#94a3b8;font-size:13.5px}' +
-                '@media (max-width:900px){.mdceo-bell{top:8px;inset-inline-end:10px}.mdceo-bell-panel{top:56px;inset-inline-end:10px}}';
+                '.mdceo-bell-item{display:block;width:100%;border:0;border-bottom:1px solid var(--border);background:var(--surface);font:inherit;text-align:start;padding:12px 16px;cursor:pointer;white-space:normal}' +
+                '.mdceo-bell-item:hover{background:var(--surface-raised)}' +
+                '.mdceo-bell-item.unread{background:var(--blue-50);border-inline-start:4px solid var(--blue-600)}' +
+                '.mdceo-bell-item .t{font-size:var(--fs-sm);font-weight:800;line-height:1.5}' +
+                '.mdceo-bell-item .m{font-size:var(--fs-xs);color:var(--text);margin-top:3px;line-height:1.5;word-break:break-word}' +
+                '.mdceo-bell-item .d{font-size:var(--fs-xs);color:var(--muted);margin-top:4px}' +
+                '.mdceo-bell-empty{padding:30px 16px;text-align:center;color:var(--muted);font-size:var(--fs-sm)}';
             document.head.appendChild(style);
         }
 
@@ -398,13 +274,14 @@
         wrap.id = 'mdceoBell';
         wrap.className = 'mdceo-bell';
         wrap.innerHTML =
-            '<button type="button" class="mdceo-bell-btn" aria-haspopup="true" data-i18n-aria-label="notification.title">' +
-            '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v3.6c0 .5-.2 1-.5 1.4L4 15.3c-.7.9-.1 2.2 1.1 2.2h13.8c1.2 0 1.8-1.3 1.1-2.2L18.5 13c-.3-.4-.5-.9-.5-1.4V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22z"/></svg><span class="mdceo-bell-badge" hidden>0</span></button>' +
-            '<div class="mdceo-bell-panel" role="dialog">' +
-            '<div class="mdceo-bell-head"><span data-role="title"></span><button type="button" data-role="readall"></button></div>' +
+            '<button type="button" class="app-nav-item mdceo-bell-btn" aria-haspopup="dialog" aria-controls="app-notifications" aria-expanded="false" data-i18n-title="notification.title">' +
+            '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v3.6c0 .5-.2 1-.5 1.4L4 15.3c-.7.9-.1 2.2 1.1 2.2h13.8c1.2 0 1.8-1.3 1.1-2.2L18.5 13c-.3-.4-.5-.9-.5-1.4V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22z"/></svg><span class="app-nav-label" data-i18n="notification.title">Notifications</span><span class="mdceo-bell-badge" hidden>0</span></button>' +
+            '<div class="mdceo-bell-panel" id="app-notifications" role="dialog" aria-labelledby="app-notification-title">' +
+            '<div class="mdceo-bell-head"><span id="app-notification-title" data-role="title"></span><button type="button" data-role="readall"></button></div>' +
             '<div class="mdceo-bell-list"></div></div>';
 
-        document.body.appendChild(wrap);
+        slot.appendChild(wrap);
+        window.applyTranslations(wrap);
 
         const btn = wrap.querySelector('.mdceo-bell-btn');
         const badge = wrap.querySelector('.mdceo-bell-badge');
@@ -420,9 +297,15 @@
         }
 
         function targetFor(n) {
-            if (role === 'contractor') return 'contractor-submit.html?request=' + encodeURIComponent(n.request_id);
-            if (n.kind === 'pending_engineer' && profile.is_engineer) return 'task-list.html';
-            return 'approvals.html';
+            const key = role === 'contractor' ? 'contractor-submit' :
+                n.kind === 'pending_engineer' && profile.is_engineer ? 'engineer-review' : 'approvals';
+            const file = key === 'engineer-review' ? Routes.permissionFile('tasks') : Routes.permissionFile(key);
+            if (pageIsAllowed(profile, role, file)) {
+                return Routes.href(key, role === 'contractor' ? { request: n.request_id } : undefined);
+            }
+            const fallback = firstAccessiblePage(profile, role);
+            const fallbackKey = fallback && Routes.keyForFile(fallback);
+            return Routes.href(fallbackKey || 'settings');
         }
 
         function render() {
@@ -445,8 +328,8 @@
                 const el = document.createElement('button');
                 el.type = 'button';
                 el.className = 'mdceo-bell-item' + (n.is_read ? '' : ' unread');
-                const t = document.createElement('div'); t.className = 't'; t.textContent = kindText(n.kind, n.title);
-                const m = document.createElement('div'); m.className = 'm'; m.textContent = n.message || '';
+                const t = document.createElement('div'); t.className = 't'; t.dir = 'auto'; t.textContent = kindText(n.kind, n.title);
+                const m = document.createElement('div'); m.className = 'm'; m.dir = 'auto'; m.textContent = n.message || '';
                 const d = document.createElement('div'); d.className = 'd';
                 d.textContent = portalFormatDate(n.created_at, { dateStyle: 'medium', timeStyle: 'short' });
                 el.appendChild(t); el.appendChild(m); el.appendChild(d);
@@ -478,11 +361,29 @@
             render();
         }
 
-        btn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            wrap.classList.toggle('open');
+        function positionPanel() {
+            wrap.style.setProperty('--app-bell-edge', btn.getBoundingClientRect().bottom + 'px');
+        }
+
+        function setPanelOpen(open) {
+            if (open) positionPanel();
+            wrap.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', String(open));
+        }
+
+        btn.addEventListener('click', () => setPanelOpen(!wrap.classList.contains('open')));
+        document.addEventListener('click', event => {
+            if (!wrap.contains(event.target)) setPanelOpen(false);
         });
-        document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && wrap.classList.contains('open')) {
+                event.preventDefault();
+                setPanelOpen(false);
+                btn.focus();
+            }
+        });
+        window.addEventListener('resize', positionPanel);
+        wrap.closest('.app-sidebar').addEventListener('scroll', positionPanel, { passive: true });
         readAllBtn.addEventListener('click', async function () {
             items.forEach(function (n) { n.is_read = true; });
             render();
@@ -521,7 +422,7 @@
         const { data: { session } } = await guardClient.auth.getSession();
         if (!session) {
             if (page !== 'index.html') {
-                window.location.href = '../index.html';
+                Routes.go('login', undefined, { replace: true });
             } else {
                 reveal();
             }
@@ -531,28 +432,28 @@
 
         // 2) Always re-fetch role/page-access from the server (RLS-protected
         //    `profiles` table), never from anything cached client-side.
-        const { data: profile, error } = await guardClient
+        const [{ data: profile, error }, registerProfile] = await Promise.all([
+            guardClient
             .from('profiles')
             .select('permissions, page_performance, page_summary, page_task, page_home, page_weekly_report, page_general_by_activity, page_contractor_submit, username, is_engineer, company_name, is_blocked')
             .eq('id', session.user.id)
-            .single();
+            .single(),
+            // Optional permission remains compatible with deployments lacking this column.
+            guardClient.from('profiles').select('page_register').eq('id', session.user.id).maybeSingle()
+        ]);
 
         if (error || !profile) {
             console.error('AuthGuard: could not load profile', error);
             if (page !== 'index.html') {
                 await guardClient.auth.signOut();
-                window.location.href = '../index.html';
+                Routes.go('login', undefined, { replace: true });
             } else {
                 reveal();
             }
             return;
         }
 
-        // Optional module permission: older deployments keep working before its migration.
-        {
-            const registerProfile = await guardClient.from('profiles').select('page_register').eq('id', session.user.id).maybeSingle();
-            if (!registerProfile.error) profile.page_register = registerProfile.data?.page_register;
-        }
+        if (!registerProfile.error) profile.page_register = registerProfile.data?.page_register;
 
         const rawPerm = (profile.permissions || '').trim().toLowerCase();
         let role;
@@ -575,7 +476,7 @@
             if (window.MDCEO_MFA) {
                 const mfaStep = await window.MDCEO_MFA.gate(guardClient, profile, role);
                 if (mfaStep !== 'ok') {
-                    window.location.replace('../index.html?mfa=' + mfaStep);
+                    Routes.go('login', { mfa: mfaStep }, { replace: true });
                     return;
                 }
             }
@@ -593,15 +494,19 @@
         if (page !== 'index.html') {
             if (role === 'blocked') { showAccessDenied(); return; }
             if (role !== 'super_admin' && ADMIN_ONLY_PAGES.includes(page)) { showAccessDenied(); return; }
-            if (!pageIsAllowed(profile, role, page)) { showAccessDenied(); return; }
+            const route = Routes.keyFor(location.href);
+            const workflow = route === 'engineer-review' || route === 'final-approval';
+            if (!pageIsAllowed(profile, role, page) ||
+                (workflow && !pageIsAllowed(profile, role, Routes.permissionFile(route)))) {
+                showAccessDenied();
+                return;
+            }
         }
 
         reveal();
-        injectNavAccountActions();
-        injectSettingsNavItem();
+        window.canAccessPortalPage = pageName => pageIsAllowed(profile, role, pageName);
         injectNotificationBell(session.user.id, role, profile);
         showWelcome(profile.username, session.user.id);
-        setupPageTransitions();
 
         document.dispatchEvent(new CustomEvent('authguard:ready', { detail: { role, profile } }));
 
@@ -652,7 +557,7 @@
         const confirmed = await new Promise(function (resolve) {
             const dialog = document.createElement('dialog');
             dialog.className = 'mdceo-confirm-dialog';
-            dialog.innerHTML = `<form method="dialog" style="padding:24px;min-width:min(360px,calc(100vw - 48px));font:inherit;color:#14213d"><h2 style="margin:0 0 8px"><span data-i18n="auth.logoutTitle"></span></h2><p style="margin:0 0 20px;color:#657491"><span data-i18n="auth.logoutQuestion"></span></p><div style="display:flex;gap:10px;justify-content:flex-end"><button value="cancel"><span data-i18n="action.cancel"></span></button><button value="confirm" style="background:#002bff;color:white;border:0"><span data-i18n="navLogout"></span></button></div></form>`;
+            dialog.innerHTML = `<form method="dialog" style="padding:24px;min-width:min(360px,calc(100vw - 48px));font:inherit;color:var(--navy)"><h2 style="margin:0 0 8px"><span data-i18n="auth.logoutTitle"></span></h2><p style="margin:0 0 20px;color:var(--muted)"><span data-i18n="auth.logoutQuestion"></span></p><div style="display:flex;gap:10px;justify-content:flex-end"><button value="cancel"><span data-i18n="action.cancel"></span></button><button value="confirm" style="background:var(--blue-600);color:white;border:0"><span data-i18n="navLogout"></span></button></div></form>`;
             document.body.appendChild(dialog);
             dialog.addEventListener('close', function () { const ok = dialog.returnValue === 'confirm'; dialog.remove(); resolve(ok); }, { once: true });
             dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close('cancel'); });
@@ -665,7 +570,7 @@
             try { sessionStorage.clear(); } catch (e) { /* storage may be unavailable */ }
             // Keep the language preference; clear only app-owned cached state.
             try { Object.keys(localStorage).filter(key => key.startsWith('mdceo-') || key === 'userSession').forEach(key => localStorage.removeItem(key)); } catch (e) { /* ignore */ }
-            window.location.href = window.location.pathname.includes('/pages/') ? '../index.html' : 'index.html';
+            Routes.go('login', undefined, { replace: true });
         } catch (error) {
             console.error('Sign out failed', error);
             if (window.notify && window.notify.error) window.notify.error(T('auth.logoutError'));
@@ -703,18 +608,18 @@
         modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);' +
             'display:flex;align-items:center;justify-content:center;z-index:9999;';
         modal.innerHTML = `
-            <div style="background:#fff;padding:28px;border-radius:14px;max-width:360px;width:90%;
-                        box-shadow:0 20px 40px rgba(0,0,0,0.2);font-family:'Segoe UI',system-ui,sans-serif;">
-                <div style="font-weight:800;font-size:17px;margin-bottom:6px;color:#0f172a;" data-i18n="auth.reauthTitle"></div>
-                <div style="color:#64748b;font-size:13px;margin-bottom:16px;" data-i18n="auth.reauthMessage"></div>
+            <div style="background:var(--surface);padding:28px;border-radius:14px;max-width:360px;width:90%;
+                        box-shadow:0 20px 40px rgba(0,0,0,0.2);font-family:var(--font-ui);">
+                <div style="font-weight:800;font-size:var(--fs-lg);margin-bottom:6px;color:var(--navy);" data-i18n="auth.reauthTitle"></div>
+                <div style="color:#64748b;font-size:var(--fs-sm);margin-bottom:16px;" data-i18n="auth.reauthMessage"></div>
                 <input type="password" id="guard-pass-input" style="width:100%;box-sizing:border-box;padding:10px 12px;
-                       border:1px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:8px;" data-i18n-placeholder="auth.password">
-                <div id="guard-pass-error" style="color:#ef4444;font-size:12px;min-height:16px;margin-bottom:10px;"></div>
+                       border:1px solid var(--border);border-radius:8px;font-size:var(--fs-base);margin-bottom:8px;" data-i18n-placeholder="auth.password">
+                <div id="guard-pass-error" style="color:#ef4444;font-size:var(--fs-xs);min-height:16px;margin-bottom:10px;"></div>
                 <div style="display:flex;gap:8px;">
-                    <button id="guard-pass-cancel" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e2e8f0;
-                            background:#f8fafc;cursor:pointer;font-weight:700;" data-i18n="action.cancel"></button>
+                    <button id="guard-pass-cancel" style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);
+                            background:var(--bg);cursor:pointer;font-weight:700;" data-i18n="action.cancel"></button>
                     <button id="guard-pass-confirm" style="flex:1;padding:10px;border-radius:8px;border:none;
-                            background:#2563eb;color:#fff;cursor:pointer;font-weight:700;" data-i18n="action.confirm"></button>
+                            background:var(--blue-600);color:var(--surface);cursor:pointer;font-weight:700;" data-i18n="action.confirm"></button>
                 </div>
             </div>
         `;
@@ -757,13 +662,13 @@
 
     // Keep every legacy password entry point on the same policy-enforcing form.
     window.openChangePasswordModal = function () {
-        const destination = new URL('settings.html#securitySection', window.location.href);
+        const destination = Routes.href('settings', undefined, 'securitySection');
         if (currentPage() === 'settings.html') {
             const trigger = document.getElementById('openPassword');
             if (trigger) trigger.click();
             return;
         }
-        window.location.assign(destination.href);
+        window.location.assign(destination);
     };
 
     // Builds a short-lived signed URL for a file stored in the (now private)

@@ -1,5 +1,5 @@
 /*
-  Company switcher (loaded by auth-guard.js on every page).
+  Company switcher (installed on the auth guard client).
 
   1) Scopes data: every query on the tables listed in SCOPED_TABLES is
      automatically limited to the selected company (project_id = selected),
@@ -16,10 +16,8 @@
   Public helpers: window.getSelectedCompanyId(), window.setSelectedCompany(id, {reload}).
   Selection is kept in localStorage under "mdceo-company-id" (cleared on logout).
 */
-(function () {
+window.installCompanySwitcher = function (client) {
     'use strict';
-
-    var client = window.__guardClient;
     if (!client || client.__companyScoped) return;
     client.__companyScoped = true;
 
@@ -83,6 +81,10 @@
 
     window.getSelectedCompanyId = selectedId;
 
+    // Unscoped query builder (all companies the database lets this user see).
+    // Only for admin overview pages such as performance-consolidated.html.
+    window.queryAllCompanies = function (table) { return originalFrom(table); };
+
     // Storage folder for a company: every company keeps its files in its own folder
     // ("company-<id>"). Pass a row's project_id to file under that row's company,
     // otherwise the currently selected company is used.
@@ -114,26 +116,13 @@
         if (reload) window.location.reload();
     };
 
-    function injectStyle() {
-        if (document.getElementById('mdceoCompanyStyle')) return;
-        var style = document.createElement('style');
-        style.id = 'mdceoCompanyStyle';
-        style.textContent =
-            '.mdceo-company{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;padding:9px 10px;' +
-            'border:1px solid #dce8ff;border-radius:10px;background:#f7faff;box-sizing:border-box;max-width:100%}' +
-            '.mdceo-company label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6b8a}' +
-            '.mdceo-company select{width:100%;padding:8px 10px;border:1px solid #c9d8f5;border-radius:8px;background:#fff;' +
-            'color:#14213d;font:inherit;font-weight:600;cursor:pointer}' +
-            '.mdceo-company select:disabled{cursor:default;opacity:1;background:#f0f5ff}' +
-            '.mdceo-company.floating{position:fixed;top:10px;inset-inline-end:10px;z-index:9999;margin:0;' +
-            'flex-direction:row;align-items:center;box-shadow:0 6px 18px #14213d22}' +
-            '.mdceo-company.floating select{width:auto}';
-        document.head.appendChild(style);
-    }
-
     function render() {
+        var slot = document.getElementById('app-company-slot');
+        if (!slot) {
+            document.addEventListener('app-sidebar:ready', render, { once: true });
+            return;
+        }
         if (!companies.length || document.getElementById('mdceoCompany')) return;
-        injectStyle();
 
         var wrap = document.createElement('div');
         wrap.id = 'mdceoCompany';
@@ -159,9 +148,17 @@
         wrap.appendChild(label);
         wrap.appendChild(selectEl);
 
-        var nav = document.querySelector('.nav-container');
-        if (nav) nav.insertBefore(wrap, nav.firstChild);
-        else { wrap.classList.add('floating'); document.body.appendChild(wrap); }
+        var initials = document.createElement('span');
+        initials.className = 'app-company-initials';
+        initials.setAttribute('aria-hidden', 'true');
+        var selected = companies.find(function (c) { return String(c.id) === selectEl.value; });
+        initials.textContent = (selected?.code || selected?.name || '').slice(0, 3).toUpperCase();
+        var chevron = document.createElement('i');
+        chevron.className = 'app-company-chevron fa-solid fa-chevron-down';
+        chevron.setAttribute('aria-hidden', 'true');
+        wrap.append(initials, chevron);
+        slot.appendChild(wrap);
+        window.applyTranslations(wrap);
     }
 
     async function init() {
@@ -194,4 +191,4 @@
     }
 
     document.addEventListener('authguard:ready', function () { init(); });
-})();
+};

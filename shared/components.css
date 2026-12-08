@@ -1,0 +1,271 @@
+﻿
+@media screen {
+  html body.has-app-sidebar { color: var(--text); }
+  body :is(p, .field-hint) { max-inline-size: 70ch; }
+  body.has-app-sidebar > :is(.wrap, .container, .dashboard-container, .command, .cd, .settings-main, .register-main, #dashboard) {
+    max-inline-size: var(--content-max);
+  }
+  body.has-app-sidebar .page-header {
+    position: sticky !important;
+    inset-block-start: 0 !important;
+    z-index: 40;
+    min-block-size: 78px;
+    box-sizing: border-box;
+    padding-block: var(--space-4) !important;
+    padding-inline-end: calc(var(--app-content-padding) + 48px) !important;
+    max-inline-size: var(--content-max);
+  }
+  body.has-app-sidebar .page-header :is(h1, .topbar-title-wrap h1) {
+    color: var(--navy) !important;
+    font-size: clamp(var(--fs-xl), 2.1vw, var(--fs-3xl));
+    letter-spacing: -.02em;
+    font-weight: 700;
+  }
+  body.has-app-sidebar .page-header :is(p, .meta) { color: var(--muted) !important; }
+  body.has-app-sidebar .page-header.is-scrolled {
+    background: color-mix(in srgb, var(--surface) 86%, transparent) !important;
+    box-shadow: 0 1px var(--hairline) !important;
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .shell-search-trigger {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--app-content-padding);
+  }
+  .icon-button, .shell-search-trigger {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+    color: var(--blue-600);
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .app-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding-inline: var(--app-content-padding);
+    color: var(--blue-600);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  body[data-nav] :is(.panel, .card, .cd-card, .form-card, .settings-card, .report-card, .register-card, .request-card, .task-card, .kpi, .metric) {
+    border-color: var(--hairline) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-sm), var(--shadow) !important;
+    background: var(--surface) !important;
+  }
+  body[data-nav] :is(.dashboard-row, .grid2, .company-row, .settings-sections) { gap: var(--space-6); }
+  body[data-nav] :is(.card, .settings-card, .report-card, .form-card) { padding: var(--space-5); }
+  body[data-nav] :is(.section-title, .page-section > h2) { color: var(--navy); font-size: 20px; font-weight: 600; }
+  body[data-nav] :is(.card h2, .card h3, .panel h2, .register-card h2) { font-size: var(--fs-md); font-weight: 600; }
+  body[data-nav]:not([data-nav="performance-overview"]) :is(.panel-heading.blue, .cd-card-h.dark, .cd-card-h) {
+    background: var(--surface-raised);
+    color: var(--text);
+  }
+  body[data-nav="performance-overview"] .panel-heading.blue { background: var(--chart-header); color: var(--on-brand); }
+
+  body :is(.btn-primary, .btn.primary, .primary-button, .btn-submit, .settings-button.primary, .cd-btn) {
+    background: var(--blue-600) !important;
+    border-color: transparent !important;
+    color: var(--action-text) !important;
+  }
+  body :is(.btn, .settings-button, .btn-print):not(.primary, .danger, .btn-primary, .btn-submit, .cd-btn) {
+    background: var(--blue-50);
+    border-color: transparent;
+    color: var(--blue-600);
+  }
+  body :is(.btn.danger, .settings-button.danger, .btn-danger) {
+    background: var(--red-tint);
+    border-color: transparent;
+    color: var(--red-ink);
+  }
+  body :is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--blue-400); outline-offset: 2px; }
+  body[data-nav] :is(.filters, .form-group) select, body[data-nav] :is(.filters, .form-group) input {
+    min-block-size: var(--control-height);
+    border-radius: var(--radius-control);
+  }
+  .segmented {
+    position: relative;
+    isolation: isolate;
+    padding: var(--space-1);
+    background: var(--blue-50);
+    border-radius: var(--radius);
+  }
+  .segmented .segment-thumb {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    pointer-events: none;
+    transition: transform var(--ui-standard) var(--ease-ui), width var(--ui-standard) var(--ease-ui);
+  }
+  .segmented:has(.segment-thumb) button.active { background: transparent !important; box-shadow: none !important; }
+  .switch {
+    appearance: none;
+    inline-size: 44px;
+    block-size: 26px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--muted);
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  .switch::before { content: ""; display: block; inline-size: 20px; block-size: 20px; margin: 3px; border-radius: 50%; background: var(--on-brand); }
+  .switch:checked { background: var(--blue-600); }
+  .switch:checked::before { margin-inline-start: 21px; }
+  body[data-nav] :is(.table, .table-wrap table, .table-scroll table, #dashboard table) {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  body[data-nav] :is(.table, .table-wrap table, .table-scroll table, #dashboard table) :is(th, td) {
+    border: 0;
+    border-block-end: 1px solid var(--hairline);
+    padding: var(--space-2) var(--space-3);
+    min-block-size: 48px;
+  }
+  body[data-nav] :is(.table, .table-wrap table, .table-scroll table, #dashboard table) thead th {
+    background: var(--surface-raised) !important;
+    color: var(--muted) !important;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  body[data-nav] :is(.table, .table-wrap table, .table-scroll table, #dashboard table) tbody tr { block-size: 48px; }
+  body[data-nav] td:is(.num, .numeric), #dashboard .table-wrap td { text-align: end; }
+  body[data-nav] :is(tbody tr:hover td, tr:focus-within td) { background: var(--blue-50); }
+  body[data-nav] :is(.badge, .status-badge, .stat-pill) { font-size: var(--fs-xs); }
+
+  .command-search, body .mdceo-bell-panel, body dialog {
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  .command-search {
+    width: min(560px, calc(100% - 32px));
+    max-block-size: min(560px, 80dvh);
+    padding: var(--space-4);
+    box-sizing: border-box;
+  }
+  .command-search::backdrop, body dialog::backdrop { background: color-mix(in srgb, var(--black) 42%, transparent); backdrop-filter: blur(4px); }
+  .command-search form { display: grid; gap: var(--space-3); margin: 0; }
+  .command-search label { font-size: var(--fs-md); font-weight: 600; color: var(--navy); }
+  .command-search input {
+    inline-size: 100%;
+    box-sizing: border-box;
+    background: var(--surface-raised);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    padding-inline: var(--space-3);
+  }
+  .command-results { display: grid; gap: var(--space-1); max-block-size: 55dvh; overflow: auto; }
+  .command-results a {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--space-3);
+    min-block-size: 44px;
+    color: var(--text);
+    border-radius: var(--radius-control);
+  }
+  .command-results a:is(:hover, [data-selected="true"]) { background: var(--blue-50); }
+  .command-results p { margin: 0; padding: var(--space-3); color: var(--muted); }
+
+  @supports (backdrop-filter: blur(1px)) {
+    body :is(.command-search, .mdceo-bell-panel, dialog) {
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    body.has-app-sidebar .page-header.is-scrolled, .command-search, body .mdceo-bell-panel { background: var(--surface) !important; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    body :is(.btn, .btn-primary, .icon-button, .app-nav-item) { transition: background-color var(--ui-standard) var(--ease-ui), transform var(--ui-fast) var(--ease-ui); }
+    body :is(.btn, .btn-primary, .icon-button, .app-nav-item):active { transform: scale(.98); }
+    body :is(.command-search[open], .mdceo-bell.open .mdceo-bell-panel) { animation: panel-in var(--ui-standard) var(--ease-ui) both; }
+    @keyframes panel-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+    .reveal-card { animation: card-in var(--ui-standard) var(--ease-ui) both; animation-delay: var(--reveal-delay, 0ms); }
+    @keyframes card-in { from { opacity: .65; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .skeleton, .pt-loading::after {
+      background: linear-gradient(100deg, var(--surface-raised), var(--blue-50), var(--surface-raised));
+      background-size: 200% 100%;
+      animation: skeleton-sweep 1.15s linear infinite;
+    }
+    @keyframes skeleton-sweep { to { background-position-x: -200%; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .segmented .segment-thumb, .app-sidebar *, .app-menu-toggle { transition: none !important; animation: none !important; }
+  }
+  @media (prefers-contrast: more) {
+    body :is(.page-header.is-scrolled, .command-search, .mdceo-bell-panel) { backdrop-filter: none; background: var(--surface) !important; }
+    body :is(a,button,select,input):focus-visible { outline-width: 3px; }
+  }
+
+  html[data-theme="dark"] body :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+    background-color: var(--surface-raised) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+  }
+  html[data-theme="dark"] body :is(.split-screen, .form-panel, .form-panel-inner) { background: var(--surface) !important; color: var(--text); }
+  html[data-theme="dark"] body :is(.login-panel h2, .login-panel label, #login-title, .login-tab) { color: var(--text) !important; }
+  html[data-theme="dark"] body :is(.topbar, .header, .office-bar) { color: var(--text) !important; }
+  html[data-theme="dark"] .app-sidebar :is(select, button) { color: var(--on-brand); }
+}
+@media screen and (max-width: 767px) {
+  body.has-app-sidebar .page-header { min-block-size: 66px; }
+  body.has-app-sidebar .page-header :is(h1, .topbar-title-wrap h1) { font-size: var(--fs-xl); }
+  body :is(.icon-button, .shell-search-trigger, .app-menu-toggle, .app-sidebar .app-nav-item, .app-back) { min-block-size: 44px; }
+  .shell-search-trigger { inline-size: 44px; inset-block-start: var(--space-2); }
+  body[data-nav] :is(.dashboard-row, .grid2, .settings-sections) { gap: var(--space-4); }
+}
+@media print {
+  .shell-search-trigger, .command-search, .search-trigger { display: none !important; }
+  .page-header { position: static !important; }
+}
+
+
+@media screen {
+  body.has-app-sidebar .filter-group.segmented button.active-filter { background: transparent !important; box-shadow: none !important; }
+  body.has-app-sidebar .masthead, body.has-app-sidebar .cd-head { background: transparent; }
+  body.has-app-sidebar .masthead::before { display: none; }
+  body.has-app-sidebar :is(.app-page-header, .app-page-title) h1 { overflow-wrap: anywhere; }
+  body.has-app-sidebar .appearance-control :focus-visible { outline: 2px solid var(--on-brand); }
+  .toast { color: var(--text); background: var(--surface); }
+  .command-search form input { min-inline-size: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast, .reveal-card, .skeleton { transition: none !important; animation: none !important; }
+}
+
+@media screen {
+  body[data-nav] .panel-heading:not(.blue),
+  body[data-nav] .panel-heading:not(.blue) :is(h2, .legend),
+  body[data-nav] .insights h2 { color: var(--navy); }
+  body[data-nav] .metric-change .blue-change { color: var(--blue-600); }
+  html[data-theme="dark"] body[data-nav] input:disabled {
+    color: var(--muted) !important;
+    -webkit-text-fill-color: var(--muted);
+    opacity: 1;
+  }
+}
+
+@media screen {
+  .modal-overlay { backdrop-filter: blur(4px); }
+  .modal-overlay > .modal { background: var(--surface); }
+  @media (prefers-reduced-motion: no-preference) {
+    .modal-overlay > .modal { animation: panel-in var(--ui-standard) var(--ease-ui) both; }
+  }
+}

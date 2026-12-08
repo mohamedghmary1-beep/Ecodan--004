@@ -1,0 +1,49 @@
+﻿
+<!doctype html>
+<html lang="en" dir="ltr" data-await-language>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | ECODAN</title>
+  <style>html[data-await-language] body { visibility: hidden; }</style>
+  <noscript><style>html[data-await-language] body { visibility: visible; }</style></noscript>
+  <script>
+    (() => {
+      // GitHub Pages serves this file at the requested URL, including deep URLs.
+      const first = location.pathname.split('/').filter(Boolean)[0];
+      const projectPath = first && !first.includes('.') && first !== 'pages' &&
+        (location.hostname.endsWith('.github.io') || /^Ecodan--004-main$/i.test(first));
+      const base = new URL(projectPath ? '/' + first + '/' : '/', location.href);
+      if (location.protocol === 'file:') base.href = new URL('./', location.href).href;
+      const language = document.createElement('script');
+      language.src = new URL('shared/lang.js?v=20261207.4', base);
+      const show = () => document.documentElement.removeAttribute('data-await-language');
+      language.addEventListener('load', show, { once: true });
+      language.addEventListener('error', show, { once: true });
+      document.head.append(language);
+      const theme = document.createElement('link');
+      theme.rel = 'stylesheet';
+      theme.href = new URL('shared/theme.css?v=20261207.4', base);
+      document.head.append(theme);
+      const routes = document.createElement('script');
+      routes.src = new URL('shared/routes.js?v=20261207.2', base);
+      document.head.append(routes);
+      routes.addEventListener('load', () => {
+        const setup = () => {
+          document.getElementById('return-dashboard').href = Routes.href('dashboard');
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup, { once: true });
+        else setup();
+      }, { once: true });
+    })();
+  </script>
+</head>
+<body style="display:grid;place-items:center;min-height:100dvh;margin:0;background:var(--page-background);color:var(--navy)">
+  <main style="padding:var(--space-8);max-width:32rem">
+    <h1>Page not found</h1>
+    <p>This address does not point to an ECODAN page.</p>
+    <a id="return-dashboard" class="btn-primary" href="./" style="display:inline-flex;align-items:center;padding-inline:var(--space-4)">Back to Dashboard</a>
+  </main>
+</body>
+</html>
+
