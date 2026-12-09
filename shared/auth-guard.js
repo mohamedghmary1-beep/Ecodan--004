@@ -68,7 +68,7 @@
     // treats them the same for RLS). This is also where the full engineer
     // directory is loaded (for the "المهندس المختص" override dropdown), so
     // any admin can see all engineers from here, not just the super-admin.
-    const ADMIN_AND_SUPER_ADMIN_PAGES = ['approvals.html', 'performance-consolidated.html', 'requests-summary.html'];
+    const ADMIN_AND_SUPER_ADMIN_PAGES = ['approvals.html', 'requests-summary.html'];
 
     // Pages every logged-in user can always reach, no matter what.
     const ALWAYS_ALLOWED_PAGES = ['index.html', 'settings.html'];
@@ -284,10 +284,11 @@
         window.applyTranslations(wrap);
 
         const btn = wrap.querySelector('.mdceo-bell-btn');
+        const panelRoot = wrap.querySelector('.mdceo-bell-panel');
         const badge = wrap.querySelector('.mdceo-bell-badge');
-        const listEl = wrap.querySelector('.mdceo-bell-list');
-        const titleEl = wrap.querySelector('[data-role="title"]');
-        const readAllBtn = wrap.querySelector('[data-role="readall"]');
+        const listEl = panelRoot.querySelector('.mdceo-bell-list');
+        const titleEl = panelRoot.querySelector('[data-role="title"]');
+        const readAllBtn = panelRoot.querySelector('[data-role="readall"]');
         let items = [];
         let loading = true;
 
@@ -353,7 +354,6 @@
                 .limit(40);
             loading = false;
             if (res.error) {
-                console.warn('Notifications unavailable:', res.error.message);
                 render();
                 return;
             }
@@ -361,29 +361,48 @@
             render();
         }
 
+        // The panel lives on <body> (not inside the scrolling/clipping sidebar) and is
+        // positioned next to the bell button.
+        const panel = wrap.querySelector('.mdceo-bell-panel');
+        document.body.appendChild(panel);
+
         function positionPanel() {
-            wrap.style.setProperty('--app-bell-edge', btn.getBoundingClientRect().bottom + 'px');
+            const r = btn.getBoundingClientRect();
+            const rtl = document.documentElement.dir === 'rtl';
+            const gap = 10, vh = window.innerHeight, vw = window.innerWidth;
+            const sb = btn.closest('.app-sidebar').getBoundingClientRect();
+            const width = Math.min(380, vw - sb.width - 2 * gap);
+            panel.style.width = width + 'px';
+            panel.style.maxHeight = Math.min(480, vh - 2 * gap) + 'px';
+            const h = Math.min(panel.offsetHeight || 480, vh - 2 * gap);
+            const top = Math.max(gap, Math.min(r.bottom - h, vh - h - gap));
+            panel.style.top = top + 'px';
+            panel.style.bottom = 'auto';
+            if (rtl) { panel.style.left = 'auto'; panel.style.right = (vw - sb.left + gap) + 'px'; }
+            else { panel.style.right = 'auto'; panel.style.left = (sb.right + gap) + 'px'; }
         }
 
+        function isOpen() { return panel.classList.contains('is-open'); }
         function setPanelOpen(open) {
-            if (open) positionPanel();
+            panel.classList.toggle('is-open', open);
             wrap.classList.toggle('open', open);
             btn.setAttribute('aria-expanded', String(open));
+            if (open) positionPanel();
         }
 
-        btn.addEventListener('click', () => setPanelOpen(!wrap.classList.contains('open')));
+        btn.addEventListener('click', event => { event.stopPropagation(); setPanelOpen(!isOpen()); });
         document.addEventListener('click', event => {
-            if (!wrap.contains(event.target)) setPanelOpen(false);
+            if (isOpen() && !wrap.contains(event.target) && !panel.contains(event.target)) setPanelOpen(false);
         });
         document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && wrap.classList.contains('open')) {
+            if (event.key === 'Escape' && isOpen()) {
                 event.preventDefault();
                 setPanelOpen(false);
                 btn.focus();
             }
         });
-        window.addEventListener('resize', positionPanel);
-        wrap.closest('.app-sidebar').addEventListener('scroll', positionPanel, { passive: true });
+        window.addEventListener('resize', () => { if (isOpen()) positionPanel(); });
+        wrap.closest('.app-sidebar').addEventListener('scroll', () => { if (isOpen()) positionPanel(); }, { passive: true });
         readAllBtn.addEventListener('click', async function () {
             items.forEach(function (n) { n.is_read = true; });
             render();
@@ -395,24 +414,20 @@
         render();
         load();
 
-        // Realtime: a new row for this user -> toast + refresh the list.
+        let realtimeOk = false;
+        // Realtime: a new row for this user -> refresh the list and badge (no popups;
+        // notifications are shown only inside the bell dropdown).
         try {
             guardClient
                 .channel('request-notifications-' + userId)
                 .on('postgres_changes',
                     { event: 'INSERT', schema: 'public', table: 'request_notifications', filter: 'recipient=eq.' + userId },
-                    function (payload) {
-                        const n = payload && payload.new;
-                        if (n && window.notify && window.notify.info) {
-                            window.notify.info(() => kindText(n.kind, n.title) + (n.message ? ' - ' + n.message : ''));
-                        }
-                        load();
-                    })
-                .subscribe();
-        } catch (e) { console.warn('Realtime notifications unavailable', e); }
+                    load)
+                .subscribe(status => { realtimeOk = status === 'SUBSCRIBED'; });
+        } catch (e) { /* realtime unavailable: the 60s refresh below covers it */ }
 
         // Safety net when realtime is unavailable: refresh every 60s.
-        setInterval(function () { if (!document.hidden) load(); }, 60000);
+        setInterval(function () { if (!document.hidden && !realtimeOk) load(); }, 60000);
     }
 
     async function init() {

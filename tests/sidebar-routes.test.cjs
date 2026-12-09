@@ -140,8 +140,8 @@ async function main() {
       engineer: file => ['task-list.html', 'engineer-review.html', 'excavation.html', 'settings.html'].includes(file)
     };
     const expected = {
-      administrator: 19,
-      admin: 15,
+      administrator: 18,
+      admin: 14,
       limited: 2,
       engineer: 4
     };

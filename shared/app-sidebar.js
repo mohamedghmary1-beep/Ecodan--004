@@ -14,7 +14,6 @@
       ['performance-overview', 'navPerformanceOverview', 'chart-line'],
       ['requests-analytics', 'navRequestsAnalytics', 'chart-pie'],
       ['individual-performance', 'navIndividualPerformance', 'user-gear'],
-      ['consolidated-performance', 'navConsolidated', 'layer-group'],
       ['summary', 'navSummary', 'file-lines'],
       ['general-by-activity', 'navGeneral', 'layer-group'],
       ['team-overview', 'navTeam', 'users']

@@ -16,7 +16,7 @@
 <link rel="preload" href="../shared/theme.css?v=20261207.4" as="style">
 <link rel="preload" href="../shared/fonts/Inter-Latin.woff2?v=20261207" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
-<link rel="preload" href="../shared/app-sidebar.css?v=20261207.4" as="style">
+<link rel="preload" href="../shared/app-sidebar.css?v=20261210" as="style">
 <link rel="preload" href="../shared/app-sidebar.js?v=20261207.4" as="script">
 <script>
   (() => {
@@ -43,8 +43,8 @@
 
 
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="../shared/company-switcher.js?v=20261207"></script>
-<script defer src="../shared/auth-guard.js?v=20261207.4"></script>
+    <script defer src="../shared/company-switcher.js?v=20261210"></script>
+<script defer src="../shared/auth-guard.js?v=20261210"></script>
 <script defer src="../shared/notify.js?v=20261208.1"></script>
     <style>
         :root {
@@ -376,9 +376,9 @@
 <link rel="stylesheet" href="../shared/mdceo-ui.css?v=20261207">
 <script>window.registerDictionary({"ar":{"ui.revision1":"المراجعة 1","ui.revision2":"المراجعة 2","ui.revision3":"المراجعة 3"},"en":{"ui.revision1":"Revision 1","ui.revision2":"Revision 2","ui.revision3":"Revision 3"}});</script>
 
-<link rel="stylesheet" href="../shared/app-sidebar.css?v=20261207.4">
+<link rel="stylesheet" href="../shared/app-sidebar.css?v=20261210">
 
-<script defer src="../shared/page-scripts/contractor-submit.js?v=20261207.2"></script>
+<script defer src="../shared/page-scripts/contractor-submit.js?v=20261209"></script>
 <link rel="stylesheet" href="../shared/components.css?v=20261207.4">
 <script defer src="../shared/app-shell.js?v=20261207.4"></script>
 </head>
@@ -500,6 +500,7 @@
     <div class="lock-modal">
         <div class="spinner"></div>
         <div id="lockMsg" style="font-weight:700;" data-i18n="uploading">جاري رفع الريكوست...</div>
+        <button type="button" id="lockCancel" class="link-btn" hidden data-i18n="uploadCancel" style="margin-top:14px">Cancel upload</button>
     </div>
 </div>
 

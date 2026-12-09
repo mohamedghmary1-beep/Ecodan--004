@@ -82,7 +82,7 @@ window.installCompanySwitcher = function (client) {
     window.getSelectedCompanyId = selectedId;
 
     // Unscoped query builder (all companies the database lets this user see).
-    // Only for admin overview pages such as performance-consolidated.html.
+    // Only for admin overview pages.
     window.queryAllCompanies = function (table) { return originalFrom(table); };
 
     // Storage folder for a company: every company keeps its files in its own folder
@@ -146,17 +146,98 @@ window.installCompanySwitcher = function (client) {
         selectEl.addEventListener('change', function () { window.setSelectedCompany(selectEl.value); });
 
         wrap.appendChild(label);
-        wrap.appendChild(selectEl);
+        wrap.appendChild(selectEl); // stays as the hidden source of truth for the value
 
         var initials = document.createElement('span');
         initials.className = 'app-company-initials';
         initials.setAttribute('aria-hidden', 'true');
+        function nameOf(c) { return c.name || c.code || ('#' + c.id); }
         var selected = companies.find(function (c) { return String(c.id) === selectEl.value; });
         initials.textContent = (selected?.code || selected?.name || '').slice(0, 3).toUpperCase();
-        var chevron = document.createElement('i');
-        chevron.className = 'app-company-chevron fa-solid fa-chevron-down';
-        chevron.setAttribute('aria-hidden', 'true');
-        wrap.append(initials, chevron);
+
+        // Custom dropdown (button + listbox)
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'app-company-trigger';
+        trigger.id = 'mdceoCompanyTrigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-labelledby', 'mdceoCompanyTrigger');
+        trigger.disabled = companies.length < 2;
+        var current = document.createElement('span');
+        current.className = 'app-company-current';
+        current.textContent = selected ? nameOf(selected) : '';
+        var chev = document.createElement('i');
+        chev.className = 'fa-solid fa-chevron-down';
+        chev.setAttribute('aria-hidden', 'true');
+        trigger.append(current, chev);
+
+        var menu = document.createElement('ul');
+        menu.className = 'app-company-menu';
+        menu.setAttribute('role', 'listbox');
+        menu.hidden = true;
+        var options = companies.map(function (c) {
+            var li = document.createElement('li');
+            li.className = 'app-company-option';
+            li.setAttribute('role', 'option');
+            li.dataset.value = String(c.id);
+            li.id = 'mdceoCompanyOpt' + c.id;
+            li.setAttribute('aria-selected', String(String(c.id) === selectEl.value));
+            var t = document.createElement('span');
+            t.textContent = nameOf(c);
+            li.appendChild(t);
+            if (String(c.id) === selectEl.value) {
+                var ck = document.createElement('i');
+                ck.className = 'fa-solid fa-check';
+                ck.setAttribute('aria-hidden', 'true');
+                li.appendChild(ck);
+            }
+            menu.appendChild(li);
+            return li;
+        });
+        document.body.appendChild(menu);
+
+        var activeIndex = -1;
+        function setActive(i) {
+            activeIndex = (i + options.length) % options.length;
+            options.forEach(function (o, k) { o.classList.toggle('is-active', k === activeIndex); });
+            trigger.setAttribute('aria-activedescendant', options[activeIndex].id);
+            options[activeIndex].scrollIntoView({ block: 'nearest' });
+        }
+        function place() {
+            var r = (document.body.classList.contains('app-rail-collapsed') ? initials : trigger).getBoundingClientRect();
+            var w = Math.max(r.width, 180);
+            menu.style.minWidth = w + 'px';
+            menu.style.top = (r.bottom + 6) + 'px';
+            if (document.documentElement.dir === 'rtl') { menu.style.right = (window.innerWidth - r.right) + 'px'; menu.style.left = 'auto'; }
+            else { menu.style.left = r.left + 'px'; menu.style.right = 'auto'; }
+        }
+        function open() {
+            if (trigger.disabled) return;
+            menu.hidden = false; place();
+            trigger.setAttribute('aria-expanded', 'true');
+            setActive(Math.max(0, options.findIndex(function (o) { return o.getAttribute('aria-selected') === 'true'; })));
+        }
+        function close(focus) {
+            if (menu.hidden) return;
+            menu.hidden = true;
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.removeAttribute('aria-activedescendant');
+            if (focus) trigger.focus();
+        }
+        function choose(li) { close(true); window.setSelectedCompany(li.dataset.value); }
+        trigger.addEventListener('click', function () { menu.hidden ? open() : close(); });
+        trigger.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (menu.hidden) open(); else setActive(activeIndex + (e.key === 'ArrowDown' ? 1 : -1)); }
+            else if ((e.key === 'Enter' || e.key === ' ') && !menu.hidden) { e.preventDefault(); choose(options[activeIndex]); }
+            else if (e.key === 'Escape' || e.key === 'Tab') close(e.key === 'Escape');
+        });
+        menu.addEventListener('click', function (e) { var li = e.target.closest('.app-company-option'); if (li) choose(li); });
+        menu.addEventListener('mousemove', function (e) { var li = e.target.closest('.app-company-option'); if (li) setActive(options.indexOf(li)); });
+        document.addEventListener('click', function (e) { if (!menu.contains(e.target) && !trigger.contains(e.target) && !initials.contains(e.target)) close(); });
+        window.addEventListener('resize', function () { close(); });
+        (slot.closest('.app-sidebar') || slot).addEventListener('scroll', function () { close(); });
+        wrap.append(trigger, initials);
         slot.appendChild(wrap);
         window.applyTranslations(wrap);
     }
