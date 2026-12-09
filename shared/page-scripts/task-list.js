@@ -1524,17 +1524,6 @@ async function loadContractorRequests() {
     }
 }
 
-function pickContractorCode(id, code) {
-    selectedContractorCode[id] = code;
-    render();
-}
-
-function toggleContractorCard(id, event) {
-    if (event) event.stopPropagation();
-    expandedContractorCards[id] = !expandedContractorCards[id];
-    render();
-}
-
 function getFileExtensionRev(filename) {
     let parts = (filename || "").toString().trim().split(".");
     return parts.length > 1 ? parts.pop().toLowerCase() : "";
@@ -1545,35 +1534,6 @@ async function resolveFileLinkForDisplay(fileLink) {
     // 5-minute expiry: link is regenerated fresh every time a file is opened,
     // so this only limits how long a copied/shared link stays valid.
     return await window.getAttachmentSignedUrl(fileLink, ATTACHMENTS_BUCKET, 300);
-}
-
-async function openContractorReviewFile(id) {
-    let req = contractorRequests.find(r => r.id === id);
-    if (!req) return;
-
-    document.getElementById('reviewModalTitle').textContent = `${T('contractorReviewFile')}: ${req.file_name || ''}`;
-
-    let displayLink = await resolveFileLinkForDisplay(req.file_link);
-    let ext = getFileExtensionRev(req.file_name);
-    let bodyEl = document.getElementById('reviewModalBody');
-
-    if (ext === 'pdf') {
-        bodyEl.innerHTML = `<iframe src="${escapeHtml(displayLink)}"></iframe>`;
-    } else {
-        bodyEl.innerHTML = `
-            <div class="review-fallback">
-                <div style="font-size:var(--fs-3xl); margin-bottom:10px;">📄</div>
-                <div>${T('reviewNoPreview')}</div>
-            </div>
-        `;
-    }
-
-    document.getElementById('reviewModalFooter').innerHTML = `
-        <a class="link-btn view-btn" href="${escapeHtml(displayLink)}" target="_blank" rel="noopener noreferrer">🔗 ${T('reviewOpenInNewTab')}</a>
-        <button class="link-btn" style="background:var(--border); color:var(--text-main);" onclick="closeReviewModal()">${T('reviewClose')}</button>
-    `;
-
-    document.getElementById('reviewOverlay').classList.add('active');
 }
 
 // The browser never receives the Drive URL. The Edge Function first verifies
@@ -1692,14 +1652,6 @@ function extractStoragePath(publicUrl) {
     let idx = (publicUrl || "").indexOf(marker);
     if (idx === -1) return publicUrl;
     return decodeURIComponent(publicUrl.substring(idx + marker.length));
-}
-
-function dataUrlToUint8Array(dataUrl) {
-    let base64 = dataUrl.split(',')[1];
-    let binary = atob(base64);
-    let bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
 }
 
 function isAdminRole() {

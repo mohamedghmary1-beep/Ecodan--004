@@ -10,7 +10,6 @@
     'performance-overview': 'pages/performance.html',
     'requests-analytics': 'pages/requests-summary.html',
     'individual-performance': 'pages/individual-performance.html',
-    'consolidated-performance': 'pages/performance-consolidated.html',
     summary: 'pages/summary.html',
     'general-by-activity': 'pages/general_by_activity.html',
     'team-overview': 'pages/team_overview.html',

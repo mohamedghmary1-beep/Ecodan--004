@@ -49,6 +49,10 @@ const dictionary = {
         myReqSub: "متابعة حالة كل الريكوستات اللي رفعتها.",
         loading: "جاري التحميل...",
         uploading: "جاري رفع الريكوست...",
+        uploadRetrying: "تعذّر الاتصال مؤقتًا - جاري إعادة المحاولة...",
+        uploadWaiting: "لا يوجد اتصال بالإنترنت - سيستكمل الرفع تلقائيًا عند عودته...",
+        uploadCancel: "إلغاء الرفع",
+        uploadCancelled: "تم إلغاء الرفع ولم يتم إرسال الريكوست.",
         checkingDuplicate: "جاري التحقق من رقم الريكوست...",
         errDuplicateActive: "رقم الريكوست ده لسه قيد المراجعة (متبعتوش تاني لحد ما يتحسم).",
         errDuplicateApproved: "رقم الريكوست ده معتمد بالفعل - مينفعش يتبعت تاني بنفس الرقم.",
@@ -161,6 +165,10 @@ const dictionary = {
         myReqSub: "Track the status of every request you've submitted.",
         loading: "Loading...",
         uploading: "Uploading request...",
+        uploadRetrying: "Connection problem - retrying...",
+        uploadWaiting: "You are offline - the upload will resume automatically when the connection returns...",
+        uploadCancel: "Cancel upload",
+        uploadCancelled: "Upload cancelled - the request was not submitted.",
         checkingDuplicate: "Checking the Submittal No...",
         errDuplicateActive: "This Submittal No. is still under review (please wait until it's resolved).",
         errDuplicateApproved: "This Submittal No. has already been approved - it can't be submitted again with the same number.",
@@ -290,40 +298,99 @@ function removeExtraFile(index) {
     renderExtraFiles();
 }
 
-// returns the number of files that failed to upload
-async function uploadExtraFilesForNewRequest(requestId, userId, files) {
-    let failed = 0;
-    for (const file of files) {
-        let filePath = null;
-        try {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'attachment';
-            const uniqueId = (typeof crypto !== 'undefined' && crypto.randomUUID)
-                ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
-            filePath = `${userId}/${requestId}/${uniqueId}_${safeName}`;
-            const { error: upErr } = await supabaseClient.storage
-                .from(REQUEST_ATTACHMENTS_BUCKET)
-                .upload(filePath, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
-            if (upErr) throw upErr;
-            const { error: recErr } = await supabaseClient
-                .from('contractor_request_attachments')
-                .insert({
-                    request_id: requestId,
-                    uploaded_by: userId,
-                    file_name: file.name,
-                    file_path: filePath,
-                    file_size: file.size,
-                    content_type: file.type || 'application/octet-stream'
-                });
-            if (recErr) {
-                try { await supabaseClient.storage.from(REQUEST_ATTACHMENTS_BUCKET).remove([filePath]); } catch (_) {}
-                throw recErr;
-            }
-        } catch (err) {
-            console.error('Extra attachment upload failed:', file.name, err);
-            failed++;
+// ============================================
+// Resilient uploads: temporary failures retry automatically (backoff), waiting for the
+// network when offline, until success or the user cancels. Paths are generated once per
+// file and every step is idempotent, so retries never create duplicate files or rows.
+// ============================================
+const RETRY_DELAYS = [1000, 2000, 4000, 8000, 15000];
+const UPLOAD_CONCURRENCY = 3;
+class UploadCancelled extends Error {}
+let currentJob = null;
+
+function newJob(onStatus) { return { cancelled: false, wake: null, onStatus: onStatus || (() => {}) }; }
+function cancelJob(job) { if (!job) return; job.cancelled = true; if (job.wake) job.wake(); }
+
+function isTemporaryError(err) {
+    if (!err) return false;
+    const status = Number(err.status || err.statusCode || (err.originalError && err.originalError.status));
+    if (status) return status === 408 || status === 425 || status === 429 || status >= 500;
+    if (typeof err.code === 'string' && err.code) return false; // database / policy errors are final
+    return err.name === 'TypeError' || /failed to fetch|network|load failed|timeout|timed out|aborted|bad gateway|unavailable|gateway|ECONN|ERR_/i.test(String(err.message || err));
+}
+
+function waitFor(ms, job) {
+    return new Promise(resolve => {
+        const done = () => { clearTimeout(timer); window.removeEventListener('online', done); job.wake = null; resolve(); };
+        const timer = setTimeout(done, ms);
+        job.wake = done;
+        window.addEventListener('online', done);
+    });
+}
+
+async function withRetry(job, fn) {
+    for (let attempt = 0; ; attempt++) {
+        if (job.cancelled) throw new UploadCancelled();
+        if (navigator.onLine === false) { job.onStatus('uploadWaiting'); await waitFor(30000, job); attempt = 0; continue; }
+        job.onStatus('uploading');
+        try { return await fn(attempt); }
+        catch (err) {
+            if (job.cancelled) throw new UploadCancelled();
+            if (!isTemporaryError(err)) throw err;
+            job.onStatus('uploadRetrying');
+            await waitFor(RETRY_DELAYS[Math.min(attempt, RETRY_DELAYS.length - 1)], job);
         }
     }
-    return failed;
+}
+
+// An upload that already landed on a previous (lost-response) attempt counts as success.
+async function storageUpload(bucket, path, file, options) {
+    const { error } = await supabaseClient.storage.from(bucket).upload(path, file, options);
+    if (error && !/already exists|duplicate/i.test(String(error.message || ''))) throw error;
+}
+
+async function mapLimit(items, limit, fn) {
+    const out = new Array(items.length);
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+        while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); }
+    }));
+    return out;
+}
+
+// Uploads one extra attachment and links it to the request. Returns the new row.
+async function uploadAttachmentRecord(requestId, userId, file, job) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'attachment';
+    const uniqueId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const filePath = `${userId}/${requestId}/${uniqueId}_${safeName}`;
+    const columns = 'id, request_id, file_name, file_path, file_size, created_at';
+    const contentType = file.type || 'application/octet-stream';
+    try {
+        await withRetry(job, () => storageUpload(REQUEST_ATTACHMENTS_BUCKET, filePath, file, { upsert: false, contentType }));
+        return await withRetry(job, async attempt => {
+            if (attempt > 0) {
+                const { data: existing } = await supabaseClient.from('contractor_request_attachments')
+                    .select(columns).eq('file_path', filePath).limit(1);
+                if (existing && existing.length) return existing[0];
+            }
+            const { data, error } = await supabaseClient.from('contractor_request_attachments')
+                .insert({ request_id: requestId, uploaded_by: userId, file_name: file.name, file_path: filePath, file_size: file.size, content_type: contentType })
+                .select(columns).single();
+            if (error) throw error;
+            return data;
+        });
+    } catch (err) {
+        try { await supabaseClient.storage.from(REQUEST_ATTACHMENTS_BUCKET).remove([filePath]); } catch (_) {}
+        throw err;
+    }
+}
+
+// returns the number of files that failed to upload
+async function uploadExtraFilesForNewRequest(requestId, userId, files, job) {
+    const results = await mapLimit(files, UPLOAD_CONCURRENCY, file =>
+        uploadAttachmentRecord(requestId, userId, file, job).then(() => true, () => false));
+    return results.filter(ok => !ok).length;
 }
 
 function showMsg(text, type) {
@@ -402,7 +469,10 @@ function openLock(msg) {
 }
 function closeLock() {
     document.getElementById('lockOverlay').classList.remove('active');
+    document.getElementById('lockCancel').hidden = true;
 }
+document.addEventListener('DOMContentLoaded', () => document.getElementById('lockCancel')?.addEventListener('click', () => cancelJob(currentJob)));
+function showUploadStatus(key) { document.getElementById('lockMsg').textContent = T(key); }
 
 // ============================================
 // فحص رقم الريكوست (Submittal No.) مقابل الوضع الحالي في contractor_requests
@@ -497,8 +567,10 @@ async function liveCheckSubmittalNo() {
     }
 }
 
+let submitting = false;
 async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting) return; // blocks double clicks / Enter while a submission is in progress
     showMsg('', '');
 
     if (!selectedFile) { showMsg(T('errFile'), 'error'); return; }
@@ -523,8 +595,11 @@ async function handleSubmit(event) {
     if (!activity) { showMsg(T('errNoActivity'), 'error'); return; }
 
     let submitBtn = document.getElementById('submitBtn');
+    submitting = true;
     submitBtn.disabled = true;
     openLock(T('checkingDuplicate'));
+    const job = currentJob = newJob(showUploadStatus);
+    document.getElementById('lockCancel').hidden = false;
     let uploadedPath = null; // لو الإرسال فشل بعد الرفع، نمسح الملف عشان ما يفضلش يتيم
 
     try {
@@ -555,28 +630,35 @@ async function handleSubmit(event) {
         let safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         let path = `contractor-requests/${window.getCompanyFolder()}/${Date.now()}_${safeName}`;
 
-        const { error: uploadError } = await supabaseClient.storage
-            .from(ATTACHMENTS_BUCKET)
-            .upload(path, selectedFile, { upsert: false });
-        if (uploadError) throw uploadError;
+        uploadedPath = path;
+        await withRetry(job, () => storageUpload(ATTACHMENTS_BUCKET, path, selectedFile, { upsert: false }));
 
         // الكتابة المباشرة على الجدول اتقفلت في قاعدة البيانات: الإرسال بيمر عبر دالة الخادم
         // (بتتحقق من الرقم والملف والمهندس وبتاخد اسم الشركة من بروفايل المقاول).
-        uploadedPath = path;
-        const { data: newRequestId, error: insertError } = await supabaseClient.rpc('submit_contractor_request', {
-            p_payload: {
-                submittal_no: no,
-                title: title,
-                discipline: discipline,
-                activity: activity,
-                notes: notes || null,
-                engineer_id: engineerId,
-                file_name: selectedFile.name,
-                file_link: path,
-                revision_number: revisionNumber
+        // On a retry the request may already exist (lost response): look it up by its unique
+        // file path instead of submitting again.
+        const newRequestId = await withRetry(job, async attempt => {
+            if (attempt > 0) {
+                const { data: existing } = await supabaseClient.from('contractor_requests')
+                    .select('id').eq('file_link', path).limit(1);
+                if (existing && existing.length) return existing[0].id;
             }
+            const { data, error } = await supabaseClient.rpc('submit_contractor_request', {
+                p_payload: {
+                    submittal_no: no,
+                    title: title,
+                    discipline: discipline,
+                    activity: activity,
+                    notes: notes || null,
+                    engineer_id: engineerId,
+                    file_name: selectedFile.name,
+                    file_link: path,
+                    revision_number: revisionNumber
+                }
+            });
+            if (error) throw error;
+            return data;
         });
-        if (insertError) throw insertError;
         uploadedPath = null;
 
         // المرفقات الإضافية (أي نوع ملف) بتترفع بعد ما الريكوست يتسجل؛ لو فشل بعضها
@@ -584,7 +666,7 @@ async function handleSubmit(event) {
         let extraFailed = 0;
         if (extraFiles.length && newRequestId) {
             openLock(T('uploading'));
-            extraFailed = await uploadExtraFilesForNewRequest(newRequestId, userId, extraFiles);
+            extraFailed = await uploadExtraFilesForNewRequest(newRequestId, userId, extraFiles, job);
         }
 
         if (extraFailed) showMsg(T('extraUploadPartial'), 'error');
@@ -598,10 +680,10 @@ async function handleSubmit(event) {
         loadDropdowns();
         loadMyRequests();
     } catch (err) {
-        console.error('Submit error:', err);
         if (uploadedPath) {
             try { await supabaseClient.storage.from(ATTACHMENTS_BUCKET).remove([uploadedPath]); } catch (_) {}
         }
+        if (err instanceof UploadCancelled) { showMsg(T('uploadCancelled'), 'error'); return; }
         const serverMsg = String((err && err.message) || '');
         let friendly = null;
         if (/conflicts with an active/i.test(serverMsg)) friendly = T('errDuplicateActive');
@@ -610,6 +692,8 @@ async function handleSubmit(event) {
             : 'Your account is not enabled to submit contractor requests. Please contact the admin.';
         showMsg(friendly || serverMsg || T('errSave'), 'error');
     } finally {
+        submitting = false;
+        currentJob = null;
         submitBtn.disabled = false;
         closeLock();
     }
@@ -970,52 +1054,15 @@ async function uploadRequestAttachments(requestId, input) {
 
     const userId = session.user.id;
     const uploaded = [];
-    let pendingFilePath = null;
+    const job = newJob();
     requestAttachmentUploads.add(String(requestId));
     renderMyRequests();
     try {
-        for (const file of files) {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_') || 'attachment';
-            const uniqueId = typeof crypto !== 'undefined' && crypto.randomUUID
-                ? crypto.randomUUID()
-                : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
-            const filePath = `${userId}/${requestId}/${uniqueId}_${safeName}`;
-            pendingFilePath = filePath;
-            const { error: uploadError } = await supabaseClient.storage
-                .from(REQUEST_ATTACHMENTS_BUCKET)
-                .upload(filePath, file, {
-                    upsert: false,
-                    contentType: file.type || 'application/octet-stream'
-                });
-            if (uploadError) throw uploadError;
-
-            const { data, error: recordError } = await supabaseClient
-                .from('contractor_request_attachments')
-                .insert({
-                    request_id: request.id,
-                    uploaded_by: userId,
-                    file_name: file.name,
-                    file_path: filePath,
-                    file_size: file.size,
-                    content_type: file.type || 'application/octet-stream'
-                })
-                .select('id, request_id, file_name, file_path, file_size, created_at')
-                .single();
-            if (recordError) throw recordError;
-            uploaded.push(data);
-            pendingFilePath = null;
-        }
-
+        await mapLimit(files, UPLOAD_CONCURRENCY, file =>
+            uploadAttachmentRecord(request.id, userId, file, job).then(row => { uploaded.push(row); }, error => { console.error('Request attachment upload failed:', error); throw error; }));
         request.attachments = (request.attachments || []).concat(uploaded);
         notify.success(T('requestAttachmentUploadSuccess'));
     } catch (error) {
-        console.error('Request attachment upload failed:', error);
-        if (pendingFilePath) {
-            const { error: cleanupError } = await supabaseClient.storage
-                .from(REQUEST_ATTACHMENTS_BUCKET)
-                .remove([pendingFilePath]);
-            if (cleanupError) console.error('Could not remove unlinked request attachment:', cleanupError);
-        }
         if (uploaded.length) {
             request.attachments = (request.attachments || []).concat(uploaded);
             notify.error(`${error.message || T('requestAttachmentUploadError')} (${uploaded.length}/${files.length})`);

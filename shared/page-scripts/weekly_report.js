@@ -988,14 +988,10 @@ const A4_CONTENT_BUDGET = 1000;
 function applyAutoPageSize(wrap, measureEl) {
   measureEl.style.zoom = '';
   const h = Math.max(measureEl.scrollHeight, measureEl.offsetHeight, 1);
-  console.log('[print-debug] applyAutoPageSize: measured height =', h, 'budget =', A4_CONTENT_BUDGET, 'element =', measureEl);
   if (wrap.classList.contains('register-report-page') || wrap.classList.contains('performance-report-page')) return true;
   if (h > A4_CONTENT_BUDGET) {
     const scale = A4_CONTENT_BUDGET / h;
     measureEl.style.zoom = scale;
-    console.log('[print-debug] applyAutoPageSize: applied zoom =', scale);
-  } else {
-    console.log('[print-debug] applyAutoPageSize: no zoom needed (fits within budget)');
   }
 }
 
@@ -1019,7 +1015,6 @@ function fitPerformanceToOnePage(wrap, content) {
   }
   frame.style.height = '279mm';
   frame.style.overflow = 'hidden';
-  console.log('[print-debug] performance zoom =', z);
 }
 
 // Before cloning an input/textarea/select, bake its *live* value into an
@@ -1050,7 +1045,6 @@ function bakeFormValuesIntoAttributes(doc) {
 function bakeCanvasesIntoImages(doc, contentWrap) {
   const originalCanvases = doc.querySelectorAll('canvas');
   const clonedCanvases = contentWrap.querySelectorAll('canvas');
-  console.log('[print-debug] bakeCanvasesIntoImages: found', originalCanvases.length, 'original canvases,', clonedCanvases.length, 'cloned canvases');
   clonedCanvases.forEach((clonedCanvas, i) => {
     const orig = originalCanvases[i];
     if (!orig) return;
@@ -1101,7 +1095,6 @@ async function embedExternalReportPage(iframe, wrap, body, readinessPromise) {
     try { doc = iframe.contentDocument; } catch (e) { /* cross-origin — shouldn't happen here */ }
 
     if (doc && doc.body) {
-      console.log('[print-debug] embedExternalReportPage: same-origin doc access OK, body scrollHeight (live) =', doc.body.scrollHeight);
       stripEmbeddedPageChrome(doc);
       await waitForIframeContentReady(doc);
       bakeFormValuesIntoAttributes(doc);
@@ -1155,7 +1148,6 @@ async function embedExternalReportPage(iframe, wrap, body, readinessPromise) {
       }
       iframe.remove();
 
-      console.log('[print-debug] embedExternalReportPage: container display =', getComputedStyle(document.getElementById('externalPagesContainer')).display, '| contentWrap connected =', contentWrap.isConnected, '| contentWrap scrollHeight after attach =', contentWrap.scrollHeight);
 
       applyAutoPageSize(wrap, contentWrap.querySelector('.register-page') || contentWrap);
       return;
@@ -1203,7 +1195,6 @@ async function logPrintedReport() {
       photos: cleanPhotosForSave(photos)
     });
     if (error) throw error;
-    console.log('[print-debug] logPrintedReport: saved to printed_reports');
   } catch (e) {
     // Never block printing on this — if the archive table isn't set up yet,
     // or the write fails for any reason, just log it and continue.
@@ -1413,10 +1404,8 @@ async function printFullReport() {
     return;
   }
 
-  console.log('[print-debug] all pages built. report-page count =', container.querySelectorAll('.report-page').length, '| container display =', getComputedStyle(container).display);
   document.querySelectorAll('.report-page').forEach((rp, i) => {
     const inner = rp.querySelector('.pf-body > *');
-    console.log('[print-debug] page', i + 1, 'total scrollHeight =', rp.scrollHeight, 'zoom on inner content =', inner ? (inner.style.zoom || '(none)') : '(no .pf-body, likely cover page)');
   });
 
   overlay.style.display = 'none';

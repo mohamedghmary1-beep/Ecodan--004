@@ -341,8 +341,6 @@ async function reviewRequest(id) {
     document.getElementById('reviewOverlay').classList.add('active');
 }
 
-function reviewAttachment(id) { reviewRequest(id); }
-
 async function downloadApprovedFile(id) {
     const { data, error } = await supabaseClient.functions.invoke('temporary-download', {
         body: { source_table: 'upload_requests', request_id: id }
@@ -613,10 +611,6 @@ function finalOpenLock(msg) {
 }
 function finalCloseLock() {
     document.getElementById('lockOverlay').classList.remove('active');
-}
-
-function finalSlotLabel(slot) {
-    return 'R0' + (slot === '' ? '0' : slot.replace('_', ''));
 }
 
 async function finalLoadRequests() {

@@ -84,9 +84,6 @@ function onSearchInputChange() {
     render();
 }
 
-function toggleDiscipline(id) {
-    document.getElementById(id).classList.toggle('active');
-}
 function toggleActivity(id) {
     document.getElementById(id).classList.toggle('active');
 }

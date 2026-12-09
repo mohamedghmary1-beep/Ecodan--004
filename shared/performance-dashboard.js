@@ -61,10 +61,21 @@
   const dictionary = index => Object.fromEntries(
     Object.entries(labels).map(([key, translations]) => ['perf.' + key, translations[index]])
   );
-  window.registerDictionary({ en: dictionary(0), ar: dictionary(1) });
+  const MC = {
+    en: { 'perf.mc.btn': 'Companies', 'perf.mc.title': 'Manage Companies', 'perf.mc.name': 'Company name', 'perf.mc.code': 'Code', 'perf.mc.active': 'Active',
+      'perf.mc.add': 'Add company', 'perf.mc.save': 'Save', 'perf.mc.close': 'Close', 'perf.mc.saved': 'Saved', 'perf.mc.error': 'Could not save the company.', 'perf.mc.required': 'Name and code are required.',
+      'perf.mc.hint': 'Metrics come from each company\'s Individual Performance data.' },
+    ar: { 'perf.mc.btn': 'الشركات', 'perf.mc.title': 'إدارة الشركات', 'perf.mc.name': 'اسم الشركة', 'perf.mc.code': 'الرمز', 'perf.mc.active': 'نشطة',
+      'perf.mc.add': 'إضافة شركة', 'perf.mc.save': 'حفظ', 'perf.mc.close': 'إغلاق', 'perf.mc.saved': 'تم الحفظ', 'perf.mc.error': 'تعذر حفظ الشركة.', 'perf.mc.required': 'الاسم والرمز مطلوبان.',
+      'perf.mc.hint': 'تأتي المؤشرات من بيانات الأداء الفردي لكل شركة.' }
+  };
+  window.registerDictionary({
+    en: { ...dictionary(0), 'performance.print': 'Print', 'performance.edit': 'Edit Data', ...MC.en },
+    ar: { ...dictionary(1), 'performance.print': 'طباعة', 'performance.edit': 'تعديل البيانات', ...MC.ar }
+  });
 
-  const project = { total: 11241025, completed: 3293225, issues: 0, schedule: 3.1, progress: 29.3, rate: 26.2 };
-  const companies = [
+  let project = { total: 11241025, completed: 3293225, issues: 0, schedule: 3.1, progress: 29.3, rate: 26.2 };
+  let companies = [
     { name: 'GLUF', total: 4200000, completed: 1350000, progress: 32.1, rate: 28.5, schedule: 2.1 },
     { name: 'ITQAN', total: 3100000, completed: 1417000, progress: 45.7, rate: 40.2, schedule: 1.3 },
     { name: 'DORAR', total: 2400000, completed: 619000, progress: 25.8, rate: 22.1, schedule: 0.8 },
@@ -78,7 +89,7 @@
     { month: 10, actual: project.progress, planned: 83 },
     { month: 11, actual: null, planned: 94 }
   ];
-  const statuses = [
+  let statuses = [
     { key: 'completed', value: project.progress, color: theme('green') },
     { key: 'inProgress', value: 45.2, color: theme('blue-400') },
     { key: 'notStarted', value: 25.5, color: theme('orange') }
@@ -304,7 +315,8 @@
   }
 
   function render() {
-    el('company').lastElementChild.textContent = t('other');
+    const lastOpt = el('company').lastElementChild;
+    if (lastOpt && lastOpt.value === 'Other') lastOpt.textContent = t('other');
     renderProject();
     renderTrend();
     renderCompanies();
@@ -312,8 +324,103 @@
     if (!window.Chart) document.querySelector('.data-note').textContent = t('sample') + '. ' + t('unavailable');
   }
 
+
+  // ---------------------------------------------------------------- real companies
+  const dbClient = () => window.__guardClient || null;
+  const projectsTable = () => (window.queryAllCompanies ? window.queryAllCompanies('projects') : dbClient()?.from('projects'));
+  const toNum = v => (v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v));
+  let projectRows = [];
+
+  function companyFromRow(p, perf) {
+    const weekly = Array.isArray(perf?.weekly_table) ? perf.weekly_table.filter(r => toNum(r.plan) != null && toNum(r.actual) != null) : [];
+    const last = weekly[weekly.length - 1];
+    const total = toNum(perf?.contract_value_no_vat) || 0;
+    const actual = last ? Number(last.actual) : 0, plan = last ? Number(last.plan) : 0;
+    const base = Date.parse(perf?.finish_date_after_eot || perf?.contract_finish_phase1 || ''), exp = Date.parse(perf?.expected_finish_date || '');
+    return {
+      name: p.name || p.code || ('#' + p.id), total, completed: total * actual / 100, progress: actual,
+      rate: plan ? Math.min(100, actual / plan * 100) : 0,
+      schedule: isNaN(base) || isNaN(exp) ? 0 : Math.round((exp - base) / 864e5 / 30 * 10) / 10
+    };
+  }
+
+  async function loadRealCompanies() {
+    const table = projectsTable();
+    const client = dbClient();
+    if (!table || !client) return;
+    try {
+      const [pr, pf] = await Promise.all([table.select('id, code, name, is_active').order('id'), client.from('project_performance').select('*')]);
+      if (pr.error || pf.error) return;
+      projectRows = pr.data || [];
+      const perfById = new Map((pf.data || []).map(r => [Number(r.id), r]));
+      const real = projectRows.filter(p => p.is_active).map(p => companyFromRow(p, perfById.get(Number(p.id))));
+      if (!real.length) return;
+      companies = real;
+      const total = real.reduce((a, c) => a + c.total, 0), done = real.reduce((a, c) => a + c.completed, 0);
+      const progress = total ? done / total * 100 : 0;
+      project = { total, completed: done, issues: 0, schedule: real.reduce((a, c) => a + c.schedule, 0) / real.length, progress, rate: real.reduce((a, c) => a + c.rate, 0) / real.length };
+      statuses = [
+        { key: 'completed', value: progress, color: theme('green') },
+        { key: 'notStarted', value: 100 - progress, color: theme('orange') }
+      ];
+      const sel = el('company');
+      while (sel.options.length > 1) sel.remove(1);
+      for (const c of companies) sel.add(new Option(companyName(c), c.name));
+      render();
+    } catch (e) { /* keep the sample data */ }
+  }
+
+  // ---------------------------------------------------------------- manage companies (admins)
+  function openManager() {
+    let dlg = el('manageCompanies');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'manageCompanies';
+      dlg.className = 'mc-dialog';
+      document.body.appendChild(dlg);
+    }
+    const rows = projectRows.map(p => ({ ...p })).concat([{ id: null, code: '', name: '', is_active: true }]);
+    dlg.innerHTML = '<form method="dialog" class="mc-form"><h2>' + t('mc.title') + '</h2><p class="mc-hint">' + t('mc.hint') + '</p>' +
+      '<div class="mc-head"><span>' + t('mc.name') + '</span><span>' + t('mc.code') + '</span><span>' + t('mc.active') + '</span><span></span></div>' +
+      '<div class="mc-list"></div><p class="mc-msg" role="status"></p><div class="mc-foot"><button type="submit" class="perf-btn">' + t('mc.close') + '</button></div></form>';
+    const list = dlg.querySelector('.mc-list'), msg = dlg.querySelector('.mc-msg');
+    const say = (text, bad) => { msg.textContent = text; msg.classList.toggle('bad', !!bad); };
+    rows.forEach(row => {
+      const line = document.createElement('div');
+      line.className = 'mc-row';
+      line.innerHTML = '<input class="mc-name" dir="auto" aria-label="' + t('mc.name') + '"><input class="mc-code" dir="auto" aria-label="' + t('mc.code') + '">' +
+        '<label class="mc-active"><input type="checkbox" aria-label="' + t('mc.active') + '"></label><button type="button" class="perf-btn primary mc-save"></button>';
+      const [name, code] = line.querySelectorAll('input[type=text],input:not([type])');
+      const active = line.querySelector('input[type=checkbox]'), save = line.querySelector('.mc-save');
+      name.value = row.name || ''; code.value = row.code || ''; active.checked = !!row.is_active;
+      save.textContent = row.id == null ? t('mc.add') : t('mc.save');
+      save.addEventListener('click', async () => {
+        const payload = { name: name.value.trim(), code: code.value.trim(), is_active: active.checked };
+        if (!payload.name || !payload.code) { say(t('mc.required'), true); return; }
+        save.disabled = true;
+        const table = projectsTable();
+        const res = row.id == null ? await table.insert(payload) : await projectsTable().update(payload).eq('id', row.id);
+        save.disabled = false;
+        if (res.error) { say(t('mc.error'), true); return; }
+        say(t('mc.saved'));
+        setTimeout(() => location.reload(), 500);
+      });
+      list.appendChild(line);
+    });
+    dlg.showModal();
+  }
+
+  function setupManager() {
+    const btn = el('manageCompaniesBtn');
+    if (btn) btn.addEventListener('click', openManager);
+    const go = () => loadRealCompanies();
+    if (document.body.classList.contains('mdceo-page-ready')) go();
+    else document.addEventListener('authguard:ready', go, { once: true });
+  }
+
   function initialize() {
     if (!el('dashboard')) return;
+    setupManager();
     for (const company of companies) el('company').add(new Option(companyName(company), company.name));
     el('period').addEventListener('change', renderTrend);
     el('company').addEventListener('change', renderCompanies);
