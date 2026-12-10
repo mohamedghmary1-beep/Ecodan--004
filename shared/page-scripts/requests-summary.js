@@ -42,7 +42,7 @@ window.registerDictionary({
     'req.error': 'Could not load the requests. Please try again.', 'req.empty': 'No requests match the selected filters.',
     'req.export': 'Export CSV', 'req.company': 'Company', 'req.allCompanies': 'All companies', 'req.type': 'Request source', 'req.typeAll': 'All requests', 'req.typeUpload': 'File upload requests', 'req.typeContractor': 'Contractor requests',
     'req.from': 'From', 'req.to': 'To', 'req.reset': 'Reset',
-    'req.kpiTotal': 'Total requests', 'req.kpiPending': 'Pending', 'req.kpiApproved': 'Approved / completed', 'req.kpiRejected': 'Rejected', 'req.kpiWithdrawn': 'Withdrawn', 'req.kpiReview': 'Avg. review time', 'req.kpiRate': '{n}% of decided requests approved',
+    'req.ofTotal': '{p}% of {total} total', 'req.ofRegistered': 'of {total} registered ({p}%)', 'req.kpiTotal': 'Total requests', 'req.kpiPending': 'Pending', 'req.kpiApproved': 'Approved / completed', 'req.kpiRejected': 'Rejected', 'req.kpiWithdrawn': 'Withdrawn', 'req.kpiReview': 'Avg. review time', 'req.kpiRate': '{n}% of decided requests approved',
     'req.hours': '{n} h', 'req.days': '{n} days',
     'req.pending': 'Pending', 'req.approved': 'Approved / completed', 'req.rejected': 'Rejected', 'req.withdrawn': 'Withdrawn', 'req.other': 'Other',
     'req.chartCompany': 'Requests by company and status', 'req.chartTrend': 'Requests per week', 'req.tableTitle': 'Count by company',
@@ -62,7 +62,7 @@ window.registerDictionary({
     'req.error': 'تعذّر تحميل الطلبات. حاول مرة أخرى.', 'req.empty': 'لا توجد طلبات تطابق الفلاتر المختارة.',
     'req.export': 'تصدير CSV', 'req.company': 'الشركة', 'req.allCompanies': 'كل الشركات', 'req.type': 'نوع الطلب', 'req.typeAll': 'كل الطلبات', 'req.typeUpload': 'طلبات رفع الملفات', 'req.typeContractor': 'طلبات المقاولين',
     'req.from': 'من', 'req.to': 'إلى', 'req.reset': 'إعادة ضبط',
-    'req.kpiTotal': 'إجمالي الطلبات', 'req.kpiPending': 'قيد الانتظار', 'req.kpiApproved': 'مقبول / مكتمل', 'req.kpiRejected': 'مرفوض', 'req.kpiWithdrawn': 'مسحوب', 'req.kpiReview': 'متوسط وقت المراجعة', 'req.kpiRate': '{n}% من الطلبات المحسومة تم قبولها',
+    'req.ofTotal': '{p}٪ من إجمالي {total}', 'req.ofRegistered': 'من {total} مسجل ({p}٪)', 'req.kpiTotal': 'إجمالي الطلبات', 'req.kpiPending': 'قيد الانتظار', 'req.kpiApproved': 'مقبول / مكتمل', 'req.kpiRejected': 'مرفوض', 'req.kpiWithdrawn': 'مسحوب', 'req.kpiReview': 'متوسط وقت المراجعة', 'req.kpiRate': '{n}% من الطلبات المحسومة تم قبولها',
     'req.hours': '{n} ساعة', 'req.days': '{n} يوم',
     'req.pending': 'قيد الانتظار', 'req.approved': 'مقبول / مكتمل', 'req.rejected': 'مرفوض', 'req.withdrawn': 'مسحوب', 'req.other': 'أخرى',
     'req.chartCompany': 'الطلبات حسب الشركة والحالة', 'req.chartTrend': 'الطلبات أسبوعيًا', 'req.tableTitle': 'العدد لكل شركة',
@@ -175,11 +175,11 @@ window.registerDictionary({
     document.getElementById('typeBody').style.display = empty || typeError ? 'none' : '';
     if (empty || typeError) { ['typeBarChart', 'typeDonutChart', 'typeStackChart', 'typeTrendChart'].forEach(id => { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }); window.__typeExport = null; return; }
 
-    const totalSub = sumOf(charted, 'sub'), totalSubs = sumOf(charted, 'subs'), totalRe = sumOf(charted, 'resub');
+    const totalReg = sumOf(list, 'reg'), totalSub = sumOf(charted, 'sub'), totalSubs = sumOf(charted, 'subs'), totalRe = sumOf(charted, 'resub');
     const kpi = (cls, v, label, small) => `<div class="kpi ${cls}"><b><bdi class="bidi-ltr">${v}</bdi></b><span>${esc(label)}</span>${small ? `<small>${esc(small)}</small>` : ''}</div>`;
     document.getElementById('typeKpis').innerHTML =
       kpi('', nf(charted.length), T(byDisc ? 'req.kDiscs' : 'req.kTypes')) +
-      kpi('good', nf(totalSub), T('req.kSubmitted')) +
+      kpi('good', nf(totalSub), T('req.kSubmitted'), totalReg ? T('req.ofRegistered', { total: nf(totalReg), p: nf(totalSub / totalReg * 100, 1) }) : '') +
       kpi('neutral', nf(totalSubs), T('req.kSubmissions')) +
       `<div class="kpi warn"><b><bdi dir="auto">${esc(trunc(typeName(charted[0].k), 22))}</bdi></b><span>${esc(T('req.kTop'))}</span><small>${esc(T('req.kTopSmall', { n: nf(charted[0].sub) }))}</small></div>` +
       kpi('bad', totalSubs ? nf(totalRe / totalSubs * 100, 1) + '%' : '—', T('req.kResub'), T('req.kResubSmall', { n: nf(totalRe) }));
@@ -227,12 +227,15 @@ window.registerDictionary({
     const reviewed = up.filter(r => r.reviewMs != null);
     const avgHours = reviewed.length ? reviewed.reduce((a, r) => a + r.reviewMs, 0) / reviewed.length / 36e5 : null;
     const kpi = (cls, v, label, small) => `<div class="kpi ${cls}"><b><bdi class="bidi-ltr">${v}</bdi></b><span>${esc(label)}</span>${small ? `<small>${esc(small)}</small>` : ''}</div>`;
+    const pct = (n, d) => d ? nf(n / d * 100, 1) : '0';
+    const ofTotal = n => t.total ? T('req.ofTotal', { p: pct(n, t.total), total: nf(t.total) }) : '';
+    const join = (...parts) => parts.filter(Boolean).join(' · ');
     document.getElementById('reqKpis').innerHTML =
       kpi('', nf(t.total), T('req.kpiTotal')) +
-      kpi('warn', nf(t.pending), T('req.kpiPending')) +
-      kpi('good', nf(t.approved), T('req.kpiApproved'), decided ? T('req.kpiRate', { n: nf(t.approved / decided * 100) }) : '') +
-      kpi('bad', nf(t.rejected), T('req.kpiRejected')) +
-      kpi('neutral', nf(t.withdrawn), T('req.kpiWithdrawn')) +
+      kpi('warn', nf(t.pending), T('req.kpiPending'), ofTotal(t.pending)) +
+      kpi('good', nf(t.approved), T('req.kpiApproved'), join(ofTotal(t.approved), decided ? T('req.kpiRate', { n: nf(t.approved / decided * 100) }) : '')) +
+      kpi('bad', nf(t.rejected), T('req.kpiRejected'), ofTotal(t.rejected)) +
+      kpi('neutral', nf(t.withdrawn), T('req.kpiWithdrawn'), ofTotal(t.withdrawn)) +
       kpi('neutral', avgHours == null ? '—' : avgHours >= 48 ? T('req.days', { n: nf(avgHours / 24, 1) }) : T('req.hours', { n: nf(avgHours, 1) }), T('req.kpiReview'));
 
     const rowsData = shown.map(c => {
@@ -290,6 +293,26 @@ window.registerDictionary({
     sel.value = [...sel.options].some(o => o.value === keep) ? keep : 'all';
   }
 
+
+  // upload_requests holds one row per uploaded file, not per request:
+  //  - rows with no column_target are extra attachments added to an existing request, not requests of their own;
+  //  - a request that is rejected and re-uploaded (or has several files) appears in several rows.
+  // So one request = one (project, task, revision); its status is approved if any row was approved, else pending, else the latest.
+  function uniqueUploadRequests(rows) {
+    const rank = g => g === 'approved' ? 3 : g === 'pending' ? 2 : 1;
+    const byKey = new Map();
+    rows.forEach(r => {
+      if (r.column_target == null) return;
+      const key = r.task_key ? r.project_id + '|' + clean(r.task_key).toLowerCase() + '|' + clean(r.revision_name).toLowerCase() : 'id|' + r.id;
+      const cand = { project_id: r.project_id, g: group(r.status), day: dayOf(r.requested_at), reviewMs: r.reviewed_at && r.requested_at ? Math.max(0, new Date(r.reviewed_at) - new Date(r.requested_at)) : null };
+      const cur = byKey.get(key);
+      if (!cur) { byKey.set(key, cand); return; }
+      if (rank(cand.g) > rank(cur.g)) { cand.day = cur.day && (!cand.day || cur.day < cand.day) ? cur.day : cand.day; byKey.set(key, cand); }
+      else if (cand.day && (!cur.day || cand.day < cur.day)) cur.day = cand.day;
+    });
+    return [...byKey.values()];
+  }
+
   async function load() {
     const stopLoading = window.PageLoader?.start();
     showState('reqState', T('req.loading'));
@@ -297,14 +320,14 @@ window.registerDictionary({
     try {
       const [pr, upRows, coRows, subRows] = await Promise.all([
         client().from('projects').select('id, code, name, is_active').eq('is_active', true).order('id'),
-        fetchAll('upload_requests', 'id, project_id, status, requested_at, reviewed_at'),
+        fetchAll('upload_requests', 'id, project_id, status, requested_at, reviewed_at, task_key, revision_name, column_target'),
         fetchAll('contractor_requests', 'id, project_id, status, requested_at, created_at, deleted_at, activity, discipline', q => q.is('deleted_at', null)),
         // The type section must not break the rest of the page if this table is unavailable.
         fetchAll('submittals', 'id, project_id, activity, discipline, submitted_on, code, submitted_on_1, code_1, submitted_on_2, code_2, submitted_on_3, code_3').then(r => (typeError = false, r), e => { console.error(e); typeError = true; return []; })
       ]);
       if (pr.error) throw pr.error;
       companies = pr.data || [];
-      uploads = upRows.map(r => ({ project_id: r.project_id, g: group(r.status), day: dayOf(r.requested_at), reviewMs: r.reviewed_at && r.requested_at ? Math.max(0, new Date(r.reviewed_at) - new Date(r.requested_at)) : null }));
+      uploads = uniqueUploadRequests(upRows);
       contractors = coRows.map(r => ({ project_id: r.project_id, g: group(r.status), day: dayOf(r.requested_at || r.created_at), reviewMs: null }));
       typeRows = subRows.map(r => Object.assign(submittalRow(r), { src: 'submittal' })).concat(coRows.map(r => {
         const day = dayOf(r.requested_at || r.created_at);
@@ -342,3 +365,5 @@ window.registerDictionary({
   window.onLanguageChanged = function (lang) { if (typeof previous === 'function') previous(lang); if (loaded) { fillCompanies(); fillTypeFilters(); render(); } };
   whenReady(load);
 })();
+
+window.addEventListener('beforeprint', () => Object.values(charts).forEach(c => { try { c.resize(); } catch (e) { /* chart already destroyed */ } }));

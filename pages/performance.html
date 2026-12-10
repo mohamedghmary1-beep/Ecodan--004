@@ -41,10 +41,10 @@
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script defer src="../shared/chart-theme.js?v=20261207.4"></script>
   <script defer src="../shared/custom-select.js?v=20261210"></script>
-  <script defer src="../shared/performance-dashboard.js?v=20261211"></script>
+  <script defer src="../shared/performance-dashboard.js?v=20261213"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <link rel="stylesheet" href="../shared/performance-dashboard.css?v=20261212">
+  <link rel="stylesheet" href="../shared/performance-dashboard.css?v=20261214">
 
 <link rel="stylesheet" href="../shared/app-sidebar.css?v=20261210">
 
@@ -61,8 +61,7 @@
       </div>
       <div class="filters">
         <button type="button" class="perf-btn no-print" id="perfPrint" onclick="window.print()"><i class="fa-solid fa-print" aria-hidden="true"></i><span data-i18n="performance.print">Print</span></button>
-        <button type="button" class="perf-btn admin-only no-print" id="manageCompaniesBtn"><i class="fa-solid fa-building" aria-hidden="true"></i><span data-i18n="perf.mc.btn">Companies</span></button>
-        <a class="perf-btn primary admin-only no-print" id="editToggleBtn" href="individual-performance.html" data-edit-link><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span data-i18n="performance.edit">Edit Data</span></a>
+        <button type="button" class="perf-btn primary admin-only no-print" id="editToggleWrap" ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span id="editToggleBtn" data-i18n="performance.edit">Edit Data</span></button>
         <label><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><select id="period" data-custom-select aria-label="Progress trend period" data-i18n-aria-label="perf.period">
           <option value="6" data-i18n="perf.six">Last 6 Months</option><option value="3" data-i18n="perf.three">Last 3 Months</option>
         </select></label>
@@ -71,6 +70,7 @@
         </select></label>
       </div>
     </header>
+    <div id="perfView">
     <section class="metrics" id="metrics" aria-label="Project metrics" data-i18n-aria-label="perf.metrics"></section>
     <div class="dashboard-row trend-row">
       <section class="panel">
@@ -122,7 +122,9 @@
         <ul id="insights"></ul>
       </section>
     </div>
-    <p class="data-note" data-i18n="perf.sample">Sample data from the design reference</p>
+    <p class="data-note"></p>
+    </div>
+    <div id="editPanel" class="no-print"></div>
   </main>
 </body>
 </html>

@@ -108,7 +108,9 @@ function drawDonutGauge(canvasId, percentValue, color) {
       afterDraw(chart) {
         const { ctx, chartArea } = chart;
         ctx.save();
-        ctx.font = '700 15px ' + Chart.defaults.font.family;
+        // Scale the label with the gauge so it still fits inside the ring on paper (68px) as on screen (112px).
+        const labelSize = Math.max(9, Math.min(15, Math.round(chart.width / 6.5)));
+        ctx.font = '700 ' + labelSize + 'px ' + Chart.defaults.font.family;
         ctx.fillStyle = colors.text;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';

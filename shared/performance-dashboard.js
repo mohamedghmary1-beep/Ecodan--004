@@ -62,38 +62,52 @@
     Object.entries(labels).map(([key, translations]) => ['perf.' + key, translations[index]])
   );
   const MC = {
-    en: { 'perf.mc.btn': 'Companies', 'perf.mc.title': 'Manage Companies', 'perf.mc.name': 'Company name', 'perf.mc.code': 'Code', 'perf.mc.active': 'Active',
-      'perf.mc.add': 'Add company', 'perf.mc.save': 'Save', 'perf.mc.close': 'Close', 'perf.mc.saved': 'Saved', 'perf.mc.error': 'Could not save the company.', 'perf.mc.required': 'Name and code are required.',
-      'perf.mc.hint': 'Metrics come from each company\'s Individual Performance data.' },
-    ar: { 'perf.mc.btn': 'الشركات', 'perf.mc.title': 'إدارة الشركات', 'perf.mc.name': 'اسم الشركة', 'perf.mc.code': 'الرمز', 'perf.mc.active': 'نشطة',
-      'perf.mc.add': 'إضافة شركة', 'perf.mc.save': 'حفظ', 'perf.mc.close': 'إغلاق', 'perf.mc.saved': 'تم الحفظ', 'perf.mc.error': 'تعذر حفظ الشركة.', 'perf.mc.required': 'الاسم والرمز مطلوبان.',
-      'perf.mc.hint': 'تأتي المؤشرات من بيانات الأداء الفردي لكل شركة.' }
+    en: {
+      'perf.ed.hint': 'This page is standalone: type the figures here. Nothing is taken from Individual Performance.',
+      'perf.ed.metrics': 'Overall figures', 'perf.ed.changes': 'Change vs last period (optional, leave empty to hide)',
+      'perf.ed.total': 'Total project value (SAR)', 'perf.ed.completed': 'Completed works (SAR)',
+      'perf.ed.chTotal': 'Total value change %', 'perf.ed.chIssues': 'Open issues change %', 'perf.ed.chSchedule': 'Schedule variance change (months)',
+      'perf.ed.chProgress': 'Progress change %', 'perf.ed.chRate': 'Completion rate change %',
+      'perf.ed.month': 'Month / period (e.g. Dec 2026)', 'perf.ed.name': 'Company name', 'perf.ed.schedule': 'Schedule variance (months)',
+      'perf.ed.addRow': '+ Add row', 'perf.ed.view': 'View Dashboard', 'perf.ed.insightsHint': 'One insight per line (leave empty for automatic text)',
+      'perf.ed.saving': 'Saving...', 'perf.ed.saved': 'Saved', 'perf.ed.error': 'Could not save the data.', 'perf.ed.noSave': 'You do not have permission to save the data.',
+      'perf.ed.noTable': 'The group_performance table is missing. Run sql/group_performance.sql in Supabase first.',
+      'perf.ed.empty': 'No figures yet. Press Edit Data to enter them.', 'perf.ed.updated': 'Last updated: {date}',
+      'perf.mc.close': 'Close', 'perf.mc.save': 'Save'
+    },
+    ar: {
+      'perf.ed.hint': 'هذه الصفحة مستقلة: أدخل الأرقام هنا. لا يتم أخذ أي شيء من الأداء الفردي.',
+      'perf.ed.metrics': 'الأرقام الإجمالية', 'perf.ed.changes': 'التغيّر عن الفترة السابقة (اختياري، اتركه فارغًا للإخفاء)',
+      'perf.ed.total': 'إجمالي قيمة المشروع (ر.س)', 'perf.ed.completed': 'الأعمال المنجزة (ر.س)',
+      'perf.ed.chTotal': 'تغيّر القيمة الإجمالية %', 'perf.ed.chIssues': 'تغيّر المشكلات المفتوحة %', 'perf.ed.chSchedule': 'تغيّر الانحراف الزمني (أشهر)',
+      'perf.ed.chProgress': 'تغيّر التقدم %', 'perf.ed.chRate': 'تغيّر معدل الإنجاز %',
+      'perf.ed.month': 'الشهر / الفترة (مثال: ديسمبر 2026)', 'perf.ed.name': 'اسم الشركة', 'perf.ed.schedule': 'الانحراف الزمني (أشهر)',
+      'perf.ed.addRow': '+ إضافة صف', 'perf.ed.view': 'عرض لوحة التحكم', 'perf.ed.insightsHint': 'ملاحظة في كل سطر (اتركه فارغًا لنص تلقائي)',
+      'perf.ed.saving': 'جارٍ الحفظ...', 'perf.ed.saved': 'تم الحفظ', 'perf.ed.error': 'تعذر حفظ البيانات.', 'perf.ed.noSave': 'ليست لديك صلاحية حفظ البيانات.',
+      'perf.ed.noTable': 'جدول group_performance غير موجود. شغّل ملف sql/group_performance.sql في Supabase أولًا.',
+      'perf.ed.empty': 'لا توجد أرقام بعد. اضغط تعديل البيانات لإدخالها.', 'perf.ed.updated': 'آخر تحديث: {date}',
+      'perf.mc.close': 'إغلاق', 'perf.mc.save': 'حفظ'
+    }
   };
   window.registerDictionary({
     en: { ...dictionary(0), 'performance.print': 'Print', 'performance.edit': 'Edit Data', ...MC.en },
     ar: { ...dictionary(1), 'performance.print': 'طباعة', 'performance.edit': 'تعديل البيانات', ...MC.ar }
   });
 
-  let project = { total: 11241025, completed: 3293225, issues: 0, schedule: 3.1, progress: 29.3, rate: 26.2 };
-  let companies = [
-    { name: 'GLUF', total: 4200000, completed: 1350000, progress: 32.1, rate: 28.5, schedule: 2.1 },
-    { name: 'ITQAN', total: 3100000, completed: 1417000, progress: 45.7, rate: 40.2, schedule: 1.3 },
-    { name: 'DORAR', total: 2400000, completed: 619000, progress: 25.8, rate: 22.1, schedule: 0.8 },
-    { name: 'Other', total: 1541025, completed: 597225, progress: 38.6, rate: 34.7, schedule: 0.5 }
+  // The group dashboard is standalone: every figure is typed in by an admin ("Edit Data") and stored in
+  // public.group_performance (see sql/group_performance.sql). Nothing is read from Individual Performance.
+  const EMPTY_PROJECT = { total: 0, completed: 0, issues: 0, schedule: 0, progress: 0, rate: 0, insights: [], changes: {} };
+  let project = { ...EMPTY_PROJECT };
+  let companies = [];
+  let trend = [];
+  let statuses = [];
+  let stored = null, storedAt = null, tableMissing = false;
+  const buildStatuses = s => [
+    { key: 'completed', value: s.completed, color: theme('green') },
+    { key: 'inProgress', value: s.inProgress, color: theme('blue-400') },
+    { key: 'notStarted', value: s.notStarted, color: theme('orange') }
   ];
-  const trend = [
-    { month: 6, actual: 12, planned: 24 },
-    { month: 7, actual: 18, planned: 40 },
-    { month: 8, actual: 22, planned: 57 },
-    { month: 9, actual: 26, planned: 71 },
-    { month: 10, actual: project.progress, planned: 83 },
-    { month: 11, actual: null, planned: 94 }
-  ];
-  let statuses = [
-    { key: 'completed', value: project.progress, color: theme('green') },
-    { key: 'inProgress', value: 45.2, color: theme('blue-400') },
-    { key: 'notStarted', value: 25.5, color: theme('orange') }
-  ];
+  statuses = buildStatuses({ completed: 0, inProgress: 0, notStarted: 100 });
 
   const charts = {};
   const el = id => document.getElementById(id);
@@ -109,19 +123,23 @@
   const snapshotMode = new URLSearchParams(location.search).get('snapshot') === '1';
   if (printMode || snapshotMode) document.documentElement.classList.add('print-embed');
 
+  const hasAnyData = () => !!stored;
+
   function renderProject() {
+    const ch = project.changes || {};
+    const pctChange = v => (v >= 0 ? '+' : '') + percent(v);
     const metrics = [
-      ['total', number(project.total), 'fa-helmet-safety', '▲', '+' + percent(12.5)],
-      ['issues', number(project.issues), 'fa-check', '▼', percent(-100)],
-      ['schedule', signed(project.schedule), 'fa-calendar-days', '▲', signed(0.2), 'blue-change'],
-      ['progress', percent(project.progress), '', '▲', '+' + percent(2.8)],
-      ['rate', percent(project.rate), 'fa-clipboard-check', '▲', '+' + percent(1.7), 'blue-change']
+      ['total', number(project.total), 'fa-helmet-safety', ch.total, pctChange],
+      ['issues', number(project.issues), 'fa-check', ch.issues, pctChange],
+      ['schedule', signed(project.schedule), 'fa-calendar-days', ch.schedule, signed, 'blue-change'],
+      ['progress', percent(project.progress), '', ch.progress, pctChange],
+      ['rate', percent(project.rate), 'fa-clipboard-check', ch.rate, pctChange, 'blue-change']
     ];
-    el('metrics').innerHTML = metrics.map(([key, value, symbol, arrow, change, color = '']) =>
+    el('metrics').innerHTML = metrics.map(([key, value, symbol, change, fmt, color = '']) =>
       '<article class="metric"><span class="metric-icon" aria-hidden="true">' + icon(symbol) +
-      '</span><div><strong>' + value + '</strong><span class="metric-label">' + t(key) +
-      '</span><span class="metric-change"><b class="' + color + '">' + arrow + ' <bdi>' + change +
-      '</bdi></b> ' + t('lastPeriod') + '</span></div></article>'
+      '</span><div><strong>' + value + '</strong><span class="metric-label">' + t(key) + '</span>' +
+      (change == null ? '' : '<span class="metric-change"><b class="' + color + '">' + (change >= 0 ? '▲' : '▼') + ' <bdi>' + fmt(change) +
+      '</bdi></b> ' + t('lastPeriod') + '</span>') + '</div></article>'
     ).join('');
 
     const summary = [
@@ -138,11 +156,10 @@
       '<li><i class="dot" style="color:' + color + '"></i><span>' + t(key) + '</span><strong>' +
       percent(value) + '</strong></li>'
     ).join('');
-    const insights = [
+    const insights = project.insights && project.insights.length ? project.insights : (hasAnyData() ? [
       t('onTrack', { value: percent(project.progress) }),
-      t('withinPlan'),
-      t('positiveSchedule', { value: signed(project.schedule) })
-    ];
+      project.schedule >= 0 ? t('positiveSchedule', { value: signed(project.schedule) }) : ''
+    ].filter(Boolean) : []);
     el('insights').innerHTML = insights.map(insight =>
       '<li>' + icon('fa-circle-check') + '<span>' + insight + '</span></li>'
     ).join('');
@@ -251,8 +268,7 @@
 
   function renderTrend() {
     const visibleMonths = trend.slice(-Number(el('period').value));
-    const months = new Intl.DateTimeFormat(locale(), { month: 'short', year: 'numeric' });
-    const names = visibleMonths.map(({ month }) => months.format(new Date(2026, month, 1)));
+    const names = visibleMonths.map(({ label }) => label);
     el('trend-description').textContent = visibleMonths.map(({ planned, actual }, index) =>
       [names[index], t('planned') + ' ' + percent(planned), actual == null ? '' : t('actual') + ' ' + percent(actual)]
         .filter(Boolean).join(', ')
@@ -325,103 +341,179 @@
   }
 
 
-  // ---------------------------------------------------------------- real companies
+  // ---------------------------------------------------------------- standalone data (admin typed)
   const dbClient = () => window.__guardClient || null;
-  const projectsTable = () => (window.queryAllCompanies ? window.queryAllCompanies('projects') : dbClient()?.from('projects'));
   const toNum = v => (v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v));
-  let projectRows = [];
+  const nz = v => toNum(v) ?? 0;
+  const ROW_ID = 1, TABLE = 'group_performance';
 
-  function companyFromRow(p, perf) {
-    const weekly = Array.isArray(perf?.weekly_table) ? perf.weekly_table.filter(r => toNum(r.plan) != null && toNum(r.actual) != null) : [];
-    const last = weekly[weekly.length - 1];
-    const total = toNum(perf?.contract_value_no_vat) || 0;
-    const actual = last ? Number(last.actual) : 0, plan = last ? Number(last.plan) : 0;
-    const base = Date.parse(perf?.finish_date_after_eot || perf?.contract_finish_phase1 || ''), exp = Date.parse(perf?.expected_finish_date || '');
-    return {
-      name: p.name || p.code || ('#' + p.id), total, completed: total * actual / 100, progress: actual,
-      rate: plan ? Math.min(100, actual / plan * 100) : 0,
-      schedule: isNaN(base) || isNaN(exp) ? 0 : Math.round((exp - base) / 864e5 / 30 * 10) / 10
+  function applyData(d) {
+    stored = d || null;
+    const p = d?.project || {};
+    project = {
+      total: nz(p.total), completed: nz(p.completed), issues: nz(p.issues), schedule: nz(p.schedule),
+      progress: nz(p.progress), rate: nz(p.rate),
+      insights: Array.isArray(p.insights) ? p.insights.filter(Boolean) : [],
+      changes: d?.changes || {}
     };
+    const s = d?.statuses;
+    statuses = buildStatuses(s ? { completed: nz(s.completed), inProgress: nz(s.inProgress), notStarted: nz(s.notStarted) }
+      : { completed: project.progress, inProgress: 0, notStarted: 100 - project.progress });
+    trend = (d?.trend || []).map(r => ({ label: String(r.label ?? ''), planned: toNum(r.planned), actual: toNum(r.actual) }));
+    companies = (d?.companies || []).filter(c => c && c.name).map(c => ({
+      name: String(c.name), total: nz(c.total), completed: nz(c.completed), progress: nz(c.progress), rate: nz(c.rate), schedule: nz(c.schedule)
+    }));
+    const sel = el('company'), keep = sel.value;
+    while (sel.options.length > 1) sel.remove(1);
+    for (const c of companies) sel.add(new Option(companyName(c), c.name));
+    sel.value = companies.some(c => c.name === keep) ? keep : '';
+    render();
+    updateNote();
   }
 
-  async function loadRealCompanies() {
-    const table = projectsTable();
+  function updateNote() {
+    const note = document.querySelector('.data-note');
+    if (!note) return;
+    note.textContent = tableMissing ? t('ed.noTable') : !stored ? t('ed.empty')
+      : (storedAt ? t('ed.updated', { date: new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(storedAt)) }) : '');
+  }
+
+  async function loadData() {
     const client = dbClient();
-    if (!table || !client) return;
+    if (!client) return;
     try {
-      const [pr, pf] = await Promise.all([table.select('id, code, name, is_active').order('id'), client.from('project_performance').select('*')]);
-      if (pr.error || pf.error) return;
-      projectRows = pr.data || [];
-      const perfById = new Map((pf.data || []).map(r => [Number(r.id), r]));
-      const real = projectRows.filter(p => p.is_active).map(p => companyFromRow(p, perfById.get(Number(p.id))));
-      if (!real.length) return;
-      companies = real;
-      const total = real.reduce((a, c) => a + c.total, 0), done = real.reduce((a, c) => a + c.completed, 0);
-      const progress = total ? done / total * 100 : 0;
-      project = { total, completed: done, issues: 0, schedule: real.reduce((a, c) => a + c.schedule, 0) / real.length, progress, rate: real.reduce((a, c) => a + c.rate, 0) / real.length };
-      statuses = [
-        { key: 'completed', value: progress, color: theme('green') },
-        { key: 'notStarted', value: 100 - progress, color: theme('orange') }
-      ];
-      const sel = el('company');
-      while (sel.options.length > 1) sel.remove(1);
-      for (const c of companies) sel.add(new Option(companyName(c), c.name));
-      render();
-    } catch (e) { /* keep the sample data */ }
+      const { data, error } = await client.from(TABLE).select('*').eq('id', ROW_ID).maybeSingle();
+      if (error) { tableMissing = true; console.error(error); updateNote(); return; }
+      storedAt = data?.updated_at || null;
+      applyData(data?.data || null);
+    } catch (e) { tableMissing = true; console.error(e); updateNote(); }
+    notifyPrintReady();
   }
 
-  // ---------------------------------------------------------------- manage companies (admins)
-  function openManager() {
-    let dlg = el('manageCompanies');
-    if (!dlg) {
-      dlg = document.createElement('dialog');
-      dlg.id = 'manageCompanies';
-      dlg.className = 'mc-dialog';
-      document.body.appendChild(dlg);
-    }
-    const rows = projectRows.map(p => ({ ...p })).concat([{ id: null, code: '', name: '', is_active: true }]);
-    dlg.innerHTML = '<form method="dialog" class="mc-form"><h2>' + t('mc.title') + '</h2><p class="mc-hint">' + t('mc.hint') + '</p>' +
-      '<div class="mc-head"><span>' + t('mc.name') + '</span><span>' + t('mc.code') + '</span><span>' + t('mc.active') + '</span><span></span></div>' +
-      '<div class="mc-list"></div><p class="mc-msg" role="status"></p><div class="mc-foot"><button type="submit" class="perf-btn">' + t('mc.close') + '</button></div></form>';
-    const list = dlg.querySelector('.mc-list'), msg = dlg.querySelector('.mc-msg');
-    const say = (text, bad) => { msg.textContent = text; msg.classList.toggle('bad', !!bad); };
-    rows.forEach(row => {
-      const line = document.createElement('div');
-      line.className = 'mc-row';
-      line.innerHTML = '<input class="mc-name" dir="auto" aria-label="' + t('mc.name') + '"><input class="mc-code" dir="auto" aria-label="' + t('mc.code') + '">' +
-        '<label class="mc-active"><input type="checkbox" aria-label="' + t('mc.active') + '"></label><button type="button" class="perf-btn primary mc-save"></button>';
-      const [name, code] = line.querySelectorAll('input[type=text],input:not([type])');
-      const active = line.querySelector('input[type=checkbox]'), save = line.querySelector('.mc-save');
-      name.value = row.name || ''; code.value = row.code || ''; active.checked = !!row.is_active;
-      save.textContent = row.id == null ? t('mc.add') : t('mc.save');
-      save.addEventListener('click', async () => {
-        const payload = { name: name.value.trim(), code: code.value.trim(), is_active: active.checked };
-        if (!payload.name || !payload.code) { say(t('mc.required'), true); return; }
-        save.disabled = true;
-        const table = projectsTable();
-        const res = row.id == null ? await table.insert(payload) : await projectsTable().update(payload).eq('id', row.id);
-        save.disabled = false;
-        if (res.error) { say(t('mc.error'), true); return; }
-        say(t('mc.saved'));
-        setTimeout(() => location.reload(), 500);
-      });
-      list.appendChild(line);
+  // ---------------------------------------------------------------- in-page edit panel (admins)
+  const field = (id, key, type = 'number', step = 'any') =>
+    '<div class="field"><label for="' + id + '" data-i18n="perf.' + key + '"></label><input id="' + id + '" type="' + type + '"' + (type === 'number' ? ' step="' + step + '"' : '') + '></div>';
+  const rowInput = (cls, ph, type = 'number') => '<input class="' + cls + '" type="' + type + '"' + (type === 'number' ? ' step="any"' : '') + ' data-i18n-placeholder="perf.' + ph + '">';
+  const TREND_ROW = () => rowInput('g-label', 'ed.month', 'text') + rowInput('g-planned', 'planned') + rowInput('g-actual', 'actual');
+  const COMPANY_ROW = () => rowInput('g-name', 'ed.name', 'text') + rowInput('g-total', 'ed.total') + rowInput('g-completed', 'ed.completed') + rowInput('g-progress', 'progressPct') + rowInput('g-rate', 'completionPct') + rowInput('g-schedule', 'ed.schedule');
+
+  function buildPanel() {
+    const panel = el('editPanel');
+    if (!panel || panel.dataset.built) return;
+    panel.dataset.built = '1';
+    panel.innerHTML =
+      '<div class="edit-panel-inner">' +
+      '<p class="mc-hint" data-i18n="perf.ed.hint"></p>' +
+      '<div class="edit-section-title" data-i18n="perf.ed.metrics"></div><div class="field-grid">' +
+        field('g_total', 'ed.total') + field('g_completed', 'ed.completed') + field('g_issues', 'issues') +
+        field('g_schedule', 'schedule') + field('g_progress', 'progress') + field('g_rate', 'rate') + '</div>' +
+      '<div class="edit-section-title" data-i18n="perf.ed.changes"></div><div class="field-grid">' +
+        field('g_ch_total', 'ed.chTotal') + field('g_ch_issues', 'ed.chIssues') + field('g_ch_schedule', 'ed.chSchedule') +
+        field('g_ch_progress', 'ed.chProgress') + field('g_ch_rate', 'ed.chRate') + '</div>' +
+      '<div class="edit-section-title" data-i18n="perf.status"></div><div class="field-grid">' +
+        field('g_st_completed', 'completed') + field('g_st_inProgress', 'inProgress') + field('g_st_notStarted', 'notStarted') + '</div>' +
+      '<div class="edit-section-title" data-i18n="perf.trend"></div><div class="rows-editor" id="g_trendRows"></div>' +
+      '<button class="row-add" type="button" data-add="trend" data-i18n="perf.ed.addRow"></button>' +
+      '<div class="edit-section-title" data-i18n="perf.byCompany"></div><div class="rows-editor six" id="g_companyRows"></div>' +
+      '<button class="row-add" type="button" data-add="company" data-i18n="perf.ed.addRow"></button>' +
+      '<div class="edit-section-title" data-i18n="perf.insights"></div>' +
+      '<div class="field"><textarea id="g_insights" rows="4" data-i18n-placeholder="perf.ed.insightsHint"></textarea></div>' +
+      '<div class="save-bar"><span class="save-status" id="g_status" role="status"></span>' +
+        '<button class="btn-cancel" type="button" id="g_cancel" data-i18n="perf.mc.close"></button>' +
+        '<button class="btn-save" type="button" id="g_save" data-i18n="perf.mc.save"></button></div></div>';
+    panel.addEventListener('click', event => {
+      const rm = event.target.closest('.row-remove'), add = event.target.closest('[data-add]');
+      if (rm) rm.closest('.row-line').remove();
+      if (add) addRow(add.dataset.add === 'trend' ? 'g_trendRows' : 'g_companyRows', add.dataset.add === 'trend' ? TREND_ROW : COMPANY_ROW);
     });
-    dlg.showModal();
+    el('g_cancel').addEventListener('click', () => toggleEdit(false));
+    el('g_save').addEventListener('click', saveData);
+    window.applyTranslations?.(panel);
+  }
+  function addRow(containerId, tpl, values) {
+    const div = document.createElement('div');
+    div.className = 'row-line';
+    div.innerHTML = tpl() + '<button type="button" class="row-remove" aria-label="Remove">✕</button>';
+    el(containerId).appendChild(div);
+    window.applyTranslations?.(div);
+    if (values) Object.entries(values).forEach(([cls, v]) => { const i = div.querySelector('.' + cls); if (i) i.value = v ?? ''; });
+  }
+  const setVal = (id, v) => { el(id).value = v ?? ''; };
+
+  function fillForm() {
+    const p = project, ch = project.changes || {}, st = Object.fromEntries(statuses.map(s => [s.key, s.value]));
+    setVal('g_total', stored ? p.total : ''); setVal('g_completed', stored ? p.completed : ''); setVal('g_issues', stored ? p.issues : '');
+    setVal('g_schedule', stored ? p.schedule : ''); setVal('g_progress', stored ? p.progress : ''); setVal('g_rate', stored ? p.rate : '');
+    ['total', 'issues', 'schedule', 'progress', 'rate'].forEach(k => setVal('g_ch_' + k, ch[k]));
+    ['completed', 'inProgress', 'notStarted'].forEach(k => setVal('g_st_' + k, stored ? st[k] : ''));
+    el('g_insights').value = (p.insights || []).join('\n');
+    el('g_trendRows').innerHTML = ''; el('g_companyRows').innerHTML = '';
+    trend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-planned': r.planned, 'g-actual': r.actual }));
+    companies.forEach(c => addRow('g_companyRows', COMPANY_ROW, { 'g-name': c.name, 'g-total': c.total, 'g-completed': c.completed, 'g-progress': c.progress, 'g-rate': c.rate, 'g-schedule': c.schedule }));
+    if (!trend.length) addRow('g_trendRows', TREND_ROW);
+    if (!companies.length) addRow('g_companyRows', COMPANY_ROW);
+    el('g_status').textContent = '';
   }
 
-  function setupManager() {
-    const btn = el('manageCompaniesBtn');
-    if (btn) btn.addEventListener('click', openManager);
-    const go = () => loadRealCompanies();
+  function toggleEdit(open) {
+    buildPanel();
+    const panel = el('editPanel'), view = el('perfView'), label = el('editToggleBtn');
+    open = open ?? panel.style.display !== 'block';
+    if (open) fillForm();
+    panel.style.display = open ? 'block' : 'none';
+    view.style.display = open ? 'none' : '';
+    label.setAttribute('data-i18n', open ? 'perf.ed.view' : 'performance.edit');
+    window.applyTranslations?.(label);
+  }
+
+  async function saveData() {
+    const status = el('g_status'), say = (key, color) => { status.textContent = t(key); status.style.color = color || ''; };
+    if (window.canEditDashboard === false) { say('ed.noSave', 'var(--red)'); return; }
+    const num = id => toNum(el(id).value);
+    const rows = (id, map) => [...el(id).querySelectorAll('.row-line')].map(map).filter(Boolean);
+    const v = (row, cls) => row.querySelector('.' + cls).value;
+    const total = num('g_total');
+    const payload = {
+      project: {
+        total: nz(total), completed: nz(num('g_completed')), issues: nz(num('g_issues')), schedule: nz(num('g_schedule')),
+        progress: nz(num('g_progress')), rate: nz(num('g_rate')),
+        insights: el('g_insights').value.split('\n').map(s => s.trim()).filter(Boolean)
+      },
+      changes: Object.fromEntries(['total', 'issues', 'schedule', 'progress', 'rate'].map(k => [k, num('g_ch_' + k)]).filter(([, x]) => x != null)),
+      statuses: { completed: nz(num('g_st_completed')), inProgress: nz(num('g_st_inProgress')), notStarted: nz(num('g_st_notStarted')) },
+      trend: rows('g_trendRows', r => v(r, 'g-label').trim() ? { label: v(r, 'g-label').trim(), planned: toNum(v(r, 'g-planned')), actual: toNum(v(r, 'g-actual')) } : null),
+      companies: rows('g_companyRows', r => v(r, 'g-name').trim() ? {
+        name: v(r, 'g-name').trim(), total: nz(v(r, 'g-total')), completed: nz(v(r, 'g-completed')),
+        progress: nz(v(r, 'g-progress')), rate: nz(v(r, 'g-rate')), schedule: nz(v(r, 'g-schedule'))
+      } : null)
+    };
+    say('ed.saving');
+    el('g_save').disabled = true;
+    const now = new Date().toISOString();
+    const { error } = await dbClient().from(TABLE).upsert({ id: ROW_ID, data: payload, updated_at: now });
+    el('g_save').disabled = false;
+    if (error) { console.error(error); say(error.code === '42P01' ? 'ed.noTable' : 'ed.error', 'var(--red)'); return; }
+    tableMissing = false; storedAt = now;
+    applyData(payload);
+    say('ed.saved', 'var(--green)');
+    setTimeout(() => toggleEdit(false), 600);
+  }
+
+  function notifyPrintReady() {
+    if (!(printMode && window.parent !== window)) return;
+    requestAnimationFrame(() => window.parent.postMessage({ type: 'print-page-ready', height: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) }, '*'));
+  }
+
+  function setupStandalone() {
+    el('editToggleWrap')?.addEventListener('click', () => toggleEdit());
+    const go = () => loadData();
     if (document.body.classList.contains('mdceo-page-ready')) go();
     else document.addEventListener('authguard:ready', go, { once: true });
   }
 
   function initialize() {
     if (!el('dashboard')) return;
-    setupManager();
-    for (const company of companies) el('company').add(new Option(companyName(company), company.name));
+    setupStandalone();
     el('period').addEventListener('change', renderTrend);
     el('company').addEventListener('change', renderCompanies);
     document.addEventListener('portal:languagechange', render);
