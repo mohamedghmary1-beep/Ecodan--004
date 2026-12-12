@@ -309,7 +309,7 @@
 <link href="../shared/design-system.css?v=20261207" rel="stylesheet"/>
 <link href="../shared/apple-ui.css?v=20261207.3" rel="stylesheet"/>
 <link rel="stylesheet" href="../shared/mdceo-ui.css?v=20261207">
-<script>window.registerDictionary({"ar":{"ui.ecodanProject":"مجمع مكاتب ECODAN — مشروع SPARK","performance.print":"🖨️ طباعة"},"en":{"ui.ecodanProject":"ECODAN Offices Complex — SPARK Project","performance.print":"🖨️ Print"}});</script>
+<script>window.registerDictionary({"ar":{"ui.ecodanProject":"مجمع مكاتب ECODAN — مشروع SPARK","performance.print":"🖨️ طباعة","performance.portal":"بوابة المشروع"},"en":{"ui.ecodanProject":"ECODAN Offices Complex — SPARK Project","performance.print":"🖨️ Print","performance.portal":"PROJECT PORTAL"}});</script>
 <style>
 .wrap{max-width:1280px;margin:0 auto;padding:0 20px 28px}
 .page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 16px}
@@ -368,37 +368,51 @@ table.data td.name{white-space:normal;min-width:160px;max-width:320px}
  table.data{font-size:var(--fs-xs)}table.data th,table.data td{padding:5px 6px;white-space:normal}
  .chart-box{height:210px}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- @page{size:A4 landscape;margin:8mm}
 }
 
 
-/* Final print layout for Requests Overview (A4 landscape). Placed last so it wins over the earlier print rules. */
+/* Print layout for Requests Overview: A4 portrait with the same frame, header and page numbers as the performance pages (shared/print-frame.css, loaded last). */
+.report-header{display:none}
+.report-meta-separator{padding:0 7px}
 @media print{
- @page{size:A4 landscape;margin:8mm}
- html,body{background:#fff!important;min-height:0!important}
+ html,body{background:#fff!important;min-height:0!important;padding:0!important}
  *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
- .btn,.btn-print,.btn-edit,.btn-logout,.filters,.topbar-sub,.no-print{display:none!important}
- .topbar{background:var(--primary)!important;color:#fff!important;padding:8px 14px!important;margin:0 0 8px!important;border-radius:0}
- .topbar h1,.topbar p,.topbar-logo-name{color:#fff!important}
- .topbar-logo-slot{width:44px;height:44px}
- .topbar-logo-slot.filled{background:#fff!important}
- .wrap{max-width:none;padding:0 2px}
- .kpis{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:8px}
- .kpi{padding:7px 10px;box-shadow:none;break-inside:avoid}
+ .topbar,.topbar-sub,.filters,.btn,.btn-print,.btn-edit,.btn-logout,.no-print,.mdceo-company,.mdceo-bell,.mdceo-bell-panel{display:none!important}
+ .wrap{max-width:none;margin:0;padding:0}
+ .kpis{grid-template-columns:repeat(auto-fit,minmax(30mm,1fr))!important;gap:6px;margin-bottom:8px}
+ .kpi{padding:6px 8px;box-shadow:none;border-radius:3mm;break-inside:avoid;page-break-inside:avoid}
  .kpi b{font-size:var(--fs-xl)}
  .grid2{grid-template-columns:1fr 1fr!important;gap:8px;margin-bottom:8px}
- .card{padding:8px 10px;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
- .card h3{margin-bottom:6px}
- .sec-title{break-after:avoid;margin-top:4px}
+ .card{padding:8px 10px;box-shadow:none;border:1px solid var(--blue-outline);border-radius:3mm;break-inside:avoid;page-break-inside:avoid}
+ .card h3{margin-bottom:6px;color:var(--sidebar-start)}
+ .chart-box,.chart-box.tall{height:190px}
+ .chart-box canvas{width:100%!important;height:100%!important}
+ .sec-title{break-after:avoid;page-break-after:avoid;margin:4px 0 2px}
+ .sec-hint{margin-bottom:6px}
  .table-scroll{overflow:visible}
  table.data{width:100%;font-size:var(--fs-xs)}
  table.data th,table.data td{padding:3px 5px;white-space:normal}
+ table.data th{background:var(--light-text)!important;color:var(--sidebar-start)!important}
  table.data td.name{min-width:0;max-width:none}
  table.data thead{display:table-header-group}
  table.data tr{break-inside:avoid;page-break-inside:avoid}
  .note{margin:4px 0}
- /* One page only: the headline numbers and the requests-by-type charts. */
- #typeBody>div:nth-of-type(n+2),#typeBody>.note,#reqContent>.grid2,#reqContent>.card,#reqContent>.note:last-child{display:none!important}
+ /* The average-review-time card is screen-only: a sixth card wraps onto a row of its own on paper. */
+ #reqKpis .kpi:nth-child(6){display:none!important}
+ /* Wide tables must fit the portrait sheet: fixed layout, small type, centred numbers. */
+ table.data{table-layout:fixed}
+ table.data th,table.data td{overflow-wrap:anywhere;hyphens:auto}
+ #typeTable{font-size:6.8pt}
+ #typeTable th:first-child,#typeTable td:first-child{width:25%}
+ #typeTable th{font-size:6.2pt;overflow-wrap:normal;hyphens:manual}
+ #typeTable th.num,#typeTable td.num{text-align:center;padding:3px 2px}
+ #reqTable{font-size:6pt}
+ #reqTable th,#reqTable td{padding:3px 1px;text-align:center;white-space:normal}
+ #reqTable th{font-size:5.4pt;letter-spacing:-.1px;overflow-wrap:normal;hyphens:manual}
+ #reqTable th:first-child,#reqTable td:first-child{width:16mm;text-align:start;padding-inline-start:3px}
+ #reqTable tr.group th{font-size:6.2pt;border-inline-start:1px solid var(--blue-outline)}
+ #reqTable tr.group th:first-child{border:0}
+ #reqTable tr:not(.group) th:nth-child(5n+2),#reqTable tr:not(.group) td:nth-child(5n+2){border-inline-start:1px solid var(--blue-outline)}
 }
 </style>
 
@@ -406,9 +420,14 @@ table.data td.name{white-space:normal;min-width:160px;max-width:320px}
 
 <script defer src="../shared/page-scripts/requests-summary.js?v=20261211"></script>
 <link rel="stylesheet" href="../shared/components.css?v=20261207.4">
+<link rel="stylesheet" href="../shared/print-frame.css?v=1">
 <script defer src="../shared/app-shell.js?v=20261207.4"></script>
 </head>
 <body class="performance-page app-content" data-nav="requests-analytics">
+<header class="report-header">
+<div class="report-brand"><img alt="MDCEO logo" src="../images/WhatsApp Image 2025-11-24 at 10.33.58 AM.jpeg"><strong>MDCEO</strong><span class="report-portal" data-i18n="performance.portal">PROJECT PORTAL</span></div>
+<div class="report-identity"><h1 data-i18n="req.title">Requests Overview</h1><p><span id="reportFilters"></span><span class="report-meta-separator" id="reportSep">|</span><span id="reportDate"></span></p></div>
+</header>
 <div class="topbar">
 <div class="topbar-main">
 <!-- LEFT LOGO + COMPANY NAME: set the img src and the name text below -->
