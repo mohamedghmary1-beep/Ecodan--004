@@ -241,7 +241,23 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       data.datasets.forEach((dataset, index) => {
-        if (dataset.borderDash) return;
+        if (dataset.borderDash) {
+          if (config.type !== 'line') return;
+          chartInstance.getDatasetMeta(index).data.forEach((point, pointIndex) => {
+            const value = dataset.data[pointIndex];
+            if (value == null) return;
+            const label = percent(value), width = ctx.measureText(label).width + 14, y = point.y + 16;
+            ctx.beginPath();
+            ctx.roundRect(point.x - width / 2, y - 9, width, 18, 5);
+            ctx.fillStyle = theme('surface');
+            ctx.strokeStyle = '#38bdf8';
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = theme('navy');
+            ctx.fillText(label, point.x, y);
+          });
+          return;
+        }
         chartInstance.getDatasetMeta(index).data.forEach((point, pointIndex) => {
           const value = dataset.data[pointIndex];
           if (value == null) return;
@@ -383,14 +399,14 @@
   }
 
   // Weekly planned/actual per company live in project_performance.weekly_table (same source as the
-  // consolidated page). When the typed trend has fewer than 2 points or no planned values, the trend
+  // consolidated page). When the typed trend has no planned values at all, the trend
   // chart is built from those weekly rows (average across companies) so both lines are drawn.
   const parseWeek = v => {
     const m = /^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/.exec(String(v || '').trim());
     return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null;
   };
   async function useWeeklyTrendIfNeeded(client) {
-    const typedOk = storedTrend.length >= 2 && storedTrend.some(r => r.planned != null);
+    const typedOk = storedTrend.some(r => r.planned != null);
     if (typedOk) return;
     try {
       const { data, error } = await client.from('project_performance').select('weekly_table');
