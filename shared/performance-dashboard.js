@@ -266,8 +266,11 @@
     }
   };
 
+  let storedTrend = [], weeklyMode = false;
+
   function renderTrend() {
-    const visibleMonths = trend.slice(-Number(el('period').value));
+    const periodCount = Number(el('period').value);
+    const visibleMonths = trend.slice(-(weeklyMode ? Math.round(periodCount * 4.35) : periodCount));
     const names = visibleMonths.map(({ label }) => label);
     el('trend-description').textContent = visibleMonths.map(({ planned, actual }, index) =>
       [names[index], t('planned') + ' ' + percent(planned), actual == null ? '' : t('actual') + ' ' + percent(actual)]
@@ -279,7 +282,7 @@
         {
           label: t('actual'), data: visibleMonths.map(point => point.actual),
           borderColor: theme('blue-600'), pointBackgroundColor: theme('blue-600'), pointRadius: 6, borderWidth: 3,
-          fill: true,
+          fill: true, spanGaps: true,
           backgroundColor: ({ chart: { ctx, chartArea } }) => {
             if (!chartArea) return theme('blue-tint');
             const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
@@ -290,8 +293,8 @@
         },
         {
           label: t('planned'), data: visibleMonths.map(point => point.planned),
-          borderColor: theme('blue-200'), pointBackgroundColor: theme('blue-200'), pointRadius: 5,
-          borderWidth: 2, borderDash: [9, 5], spanGaps: true
+          borderColor: '#38bdf8', pointBackgroundColor: '#38bdf8', pointRadius: 5,
+          borderWidth: 3, borderDash: [9, 5], spanGaps: true
         }
       ]
     }, { scales: axes(20), layout: { padding: { top: 8, right: 12, left: 4 } } }, [valueLabels]);
@@ -359,7 +362,8 @@
     const s = d?.statuses;
     statuses = buildStatuses(s ? { completed: nz(s.completed), inProgress: nz(s.inProgress), notStarted: nz(s.notStarted) }
       : { completed: project.progress, inProgress: 0, notStarted: 100 - project.progress });
-    trend = (d?.trend || []).map(r => ({ label: String(r.label ?? ''), planned: toNum(r.planned), actual: toNum(r.actual) }));
+    storedTrend = (d?.trend || []).map(r => ({ label: String(r.label ?? ''), planned: toNum(r.planned), actual: toNum(r.actual) }));
+    trend = storedTrend; weeklyMode = false;
     companies = (d?.companies || []).filter(c => c && c.name).map(c => ({
       name: String(c.name), total: nz(c.total), completed: nz(c.completed), progress: nz(c.progress), rate: nz(c.rate), schedule: nz(c.schedule)
     }));
@@ -378,6 +382,38 @@
       : (storedAt ? t('ed.updated', { date: new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(storedAt)) }) : '');
   }
 
+  // Weekly planned/actual per company live in project_performance.weekly_table (same source as the
+  // consolidated page). When the typed trend has fewer than 2 points or no planned values, the trend
+  // chart is built from those weekly rows (average across companies) so both lines are drawn.
+  const parseWeek = v => {
+    const m = /^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/.exec(String(v || '').trim());
+    return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null;
+  };
+  async function useWeeklyTrendIfNeeded(client) {
+    const typedOk = storedTrend.length >= 2 && storedTrend.some(r => r.planned != null);
+    if (typedOk) return;
+    try {
+      const { data, error } = await client.from('project_performance').select('weekly_table');
+      if (error) { console.error(error); return; }
+      const byT = new Map();
+      (data || []).forEach(row => (Array.isArray(row.weekly_table) ? row.weekly_table : []).forEach(w => {
+        const ts = parseWeek(w.week), p = toNum(w.plan), a = toNum(w.actual);
+        if (ts == null || p == null || a == null) return;
+        const e = byT.get(ts) || { label: String(w.week), plan: [], actual: [] };
+        e.plan.push(p); e.actual.push(a); byT.set(ts, e);
+      }));
+      const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+      const rows = [...byT.keys()].sort((x, y) => x - y).map(k => {
+        const e = byT.get(k);
+        return { label: new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC' }).format(new Date(k)).replace(/ /g, '-'),
+          planned: Math.round(mean(e.plan) * 10) / 10, actual: Math.round(mean(e.actual) * 10) / 10 };
+      });
+      if (rows.length < 2) return;
+      trend = rows; weeklyMode = true;
+      renderTrend();
+    } catch (e) { console.error(e); }
+  }
+
   async function loadData() {
     const client = dbClient();
     if (!client) return;
@@ -386,6 +422,7 @@
       if (error) { tableMissing = true; console.error(error); updateNote(); return; }
       storedAt = data?.updated_at || null;
       applyData(data?.data || null);
+      await useWeeklyTrendIfNeeded(client);
     } catch (e) { tableMissing = true; console.error(e); updateNote(); }
     notifyPrintReady();
   }
@@ -448,9 +485,9 @@
     ['completed', 'inProgress', 'notStarted'].forEach(k => setVal('g_st_' + k, stored ? st[k] : ''));
     el('g_insights').value = (p.insights || []).join('\n');
     el('g_trendRows').innerHTML = ''; el('g_companyRows').innerHTML = '';
-    trend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-planned': r.planned, 'g-actual': r.actual }));
+    storedTrend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-planned': r.planned, 'g-actual': r.actual }));
     companies.forEach(c => addRow('g_companyRows', COMPANY_ROW, { 'g-name': c.name, 'g-total': c.total, 'g-completed': c.completed, 'g-progress': c.progress, 'g-rate': c.rate, 'g-schedule': c.schedule }));
-    if (!trend.length) addRow('g_trendRows', TREND_ROW);
+    if (!storedTrend.length) addRow('g_trendRows', TREND_ROW);
     if (!companies.length) addRow('g_companyRows', COMPANY_ROW);
     el('g_status').textContent = '';
   }
@@ -492,9 +529,10 @@
     const now = new Date().toISOString();
     const { error } = await dbClient().from(TABLE).upsert({ id: ROW_ID, data: payload, updated_at: now });
     el('g_save').disabled = false;
-    if (error) { console.error(error); say(error.code === '42P01' ? 'ed.noTable' : 'ed.error', 'var(--red)'); return; }
+    if (error) { console.error(error); say(error.code === '42P01' ? 'ed.noTable' : (error.code === '42501' ? 'ed.noSave' : 'ed.error'), 'var(--red)'); if (error.code !== '42P01' && error.code !== '42501') status.textContent += ' (' + (error.message || error.code || '') + ')'; return; }
     tableMissing = false; storedAt = now;
     applyData(payload);
+    useWeeklyTrendIfNeeded(dbClient());
     say('ed.saved', 'var(--green)');
     setTimeout(() => toggleEdit(false), 600);
   }
