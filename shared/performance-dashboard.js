@@ -33,6 +33,10 @@
     actual: ['Actual Progress', 'التقدم الفعلي'],
     planned: ['Planned Progress', 'التقدم المخطط'],
     weeklyProgress: ['Weekly Progress %', 'تقدم الأسبوع %'],
+    statusCol: ['Status', 'الحالة'],
+    ahead: ['Ahead', 'متقدم'],
+    onplan: ['On plan', 'حسب الخطة'],
+    behind: ['Behind', 'متأخر'],
     actualShort: ['Actual', 'الفعلي'],
     plannedShort: ['Planned', 'المخطط'],
     safeHours: ['Safe Man-Hours (No Injuries)', 'ساعات العمل الآمنة بدون إصابات'],
@@ -361,20 +365,39 @@
     if (groups.length) {
       charts.trend?.destroy(); delete charts.trend;
       plot.style.display = 'none'; legend.style.display = 'none'; box.hidden = false;
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const cell = v => v == null ? '—' : percent(v);
       const diff = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 10) / 10;
-      const delta = v => v == null ? '—'
-        : '<b class="bidi-ltr" style="color:' + (v > 0 ? 'var(--green-ink)' : v < 0 ? 'var(--red-ink)' : 'inherit') + '">' + (v > 0 ? '+' : '') + number(v) + '%</b>';
+      const delta = v => {
+        if (v == null) return '<span class="dl none">—</span>';
+        const k = v > 0.05 ? 'up' : v < -0.05 ? 'down' : 'flat';
+        return '<span class="dl ' + k + ' bidi-ltr">' + (k === 'up' ? '▲' : k === 'down' ? '▼' : '■') + ' ' + (v > 0 ? '+' : '') + number(v) + '%</span>';
+      };
+      const bar = v => v == null ? '' : '<span class="mini"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></span>';
+      const status = g => {
+        const d = diff(g.actual, g.planned);
+        if (d == null) return '<span class="st none">—</span>';
+        const k = d > 0.05 ? 'ahead' : d < -0.05 ? 'behind' : 'onplan';
+        return '<span class="st ' + k + '">' + t(k) + '</span>';
+      };
+      const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      const avg = key => { const v = groups.map(g => g[key]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+      const values = g =>
+        '<td class="muted">' + cell(g.pActual) + '</td><td class="muted">' + cell(g.pPlanned) + '</td>' +
+        '<td class="cur"><b>' + cell(g.actual) + '</b>' + bar(g.actual) + '</td><td class="cur"><b>' + cell(g.planned) + '</b>' + bar(g.planned) + '</td>' +
+        '<td>' + delta(diff(g.actual, g.pActual)) + '</td><td>' + delta(diff(g.planned, g.pPlanned)) + '</td><td>' + status(g) + '</td>';
       const head = key => '<th scope="col">' + t(key) + '</th>';
+      const rowsHtml = groups.map(g =>
+        '<tr><th scope="row"><span class="co"><span class="av" aria-hidden="true">' + esc(initials(g.company)) + '</span><span><b>' + esc(g.company) + '</b>' +
+        (g.label ? '<small>' + esc(g.label) + '</small>' : '') + '</span></span></th>' + values(g) + '</tr>').join('');
+      const total = groups.length > 1
+        ? '<tr class="total"><th scope="row"><span class="co"><span class="av all" aria-hidden="true">Σ</span><span><b>' + t('all') + '</b></span></span></th>' +
+          values({ actual: avg('actual'), planned: avg('planned'), pActual: avg('pActual'), pPlanned: avg('pPlanned') }) + '</tr>' : '';
       box.innerHTML = '<table class="trend-table" aria-label="' + t('trend') + '"><thead>' +
         '<tr><th rowspan="2" scope="col">' + t('company') + '</th>' +
-        '<th colspan="2" scope="colgroup">' + t('prevWeek') + '</th><th colspan="2" scope="colgroup">' + t('currentWeek') + '</th>' +
-        '<th colspan="2" scope="colgroup">' + t('weeklyProgress') + '</th></tr>' +
-        '<tr>' + (head('actualShort') + head('plannedShort')).repeat(3) + '</tr></thead><tbody>' +
-        groups.map(g => '<tr><th scope="row">' + g.company + (g.label ? '<small>' + g.label + '</small>' : '') + '</th>' +
-          [cell(g.pActual), cell(g.pPlanned), cell(g.actual), cell(g.planned)].map(x => '<td>' + x + '</td>').join('') +
-          '<td>' + delta(diff(g.actual, g.pActual)) + '</td><td>' + delta(diff(g.planned, g.pPlanned)) + '</td></tr>'
-        ).join('') + '</tbody></table>';
+        '<th colspan="2" scope="colgroup" class="g-prev">' + t('prevWeek') + '</th><th colspan="2" scope="colgroup" class="g-cur">' + t('currentWeek') + '</th>' +
+        '<th colspan="2" scope="colgroup" class="g-week">' + t('weeklyProgress') + '</th><th rowspan="2" scope="col">' + t('statusCol') + '</th></tr>' +
+        '<tr>' + (head('actualShort') + head('plannedShort')).repeat(3) + '</tr></thead><tbody>' + rowsHtml + total + '</tbody></table>';
       el('trend-description').textContent = groups.map(g =>
         [g.company, g.label, t('actual') + ' ' + cell(g.actual), t('planned') + ' ' + cell(g.planned)].filter(Boolean).join(', ')
       ).join('. ');

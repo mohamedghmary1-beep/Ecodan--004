@@ -276,11 +276,35 @@ td:last-child { color:var(--green-ink); font-weight:700; }
 .week-delta li { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:var(--fs-sm); padding:8px 10px; border-radius:var(--radius-sm); background:var(--blue-50); }
 .week-delta strong { font-size:var(--fs-md); white-space:nowrap; }
 .metric:nth-child(6) { --icon:var(--orange); --accent:color-mix(in srgb, var(--orange) 31%, transparent); }
-.trend-table-wrap { margin:12px 14px 16px; }
-.trend-table { min-width:620px; }
-.trend-table thead th { font-weight:700; color:var(--navy); }
-.trend-table tbody th { text-align:start; }
-.trend-table tbody th small { display:block; font-weight:400; font-size:var(--fs-xs); color:var(--quiet-blue); }
-.trend-table td:last-child { color:inherit; font-weight:400; }
-.trend-table tbody tr:nth-child(even) { background:var(--blue-50); }
-.trend-table td:nth-child(2), .trend-table td:nth-child(4), .trend-table td:nth-child(6) { border-inline-start:2px solid var(--blue-200); }
+.trend-table-wrap { margin:14px 16px 18px; }
+.trend-table { border-collapse:separate; border-spacing:0; min-width:780px; font-size:var(--fs-sm); text-align:center; }
+.trend-table th, .trend-table td { border:0; border-bottom:1px solid var(--line); padding:14px 12px; white-space:nowrap; }
+.trend-table thead th { font-size:var(--fs-xs); font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--quiet-blue); background:var(--blue-50); padding-block:9px; }
+.trend-table thead tr:first-child th { border-bottom:3px solid transparent; }
+.trend-table thead tr:first-child th:first-child { border-start-start-radius:10px; text-align:start; }
+.trend-table thead tr:first-child th:last-child { border-start-end-radius:10px; }
+.trend-table thead th.g-prev { border-bottom-color:#94a3b8; }
+.trend-table thead th.g-cur { border-bottom-color:var(--blue-600); }
+.trend-table thead th.g-week { border-bottom-color:var(--green); }
+.trend-table thead tr:nth-child(2) th { font-weight:600; padding-block:7px; }
+.trend-table tbody th { text-align:start; font-weight:400; }
+.trend-table tbody tr:hover > * { background:color-mix(in srgb, var(--blue-50) 70%, transparent); }
+.trend-table .co { display:flex; align-items:center; gap:11px; }
+.trend-table .av { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; flex:none; color:#fff; font-weight:700; font-size:var(--fs-xs); background:linear-gradient(135deg, var(--blue-600), var(--sidebar-end)); }
+.trend-table .av.all { background:var(--quiet-blue); font-size:var(--fs-md); }
+.trend-table .co b { display:block; font-size:var(--fs-base); color:var(--navy); }
+.trend-table .co small { display:block; margin-top:2px; font-size:var(--fs-xs); color:var(--quiet-blue); }
+.trend-table td.muted { color:var(--quiet-blue); }
+.trend-table td.cur b { display:block; font-size:var(--fs-base); color:var(--navy); }
+.trend-table .mini { display:block; width:64px; height:5px; margin:6px auto 0; border-radius:3px; overflow:hidden; background:color-mix(in srgb, var(--quiet-blue) 18%, transparent); }
+.trend-table .mini i { display:block; height:100%; border-radius:3px; background:var(--blue-600); }
+.trend-table td.cur:nth-child(5) .mini i { background:var(--blue-200); }
+.trend-table td:nth-child(2), .trend-table td:nth-child(4), .trend-table td:nth-child(6), .trend-table td:nth-child(8) { border-inline-start:1px dashed var(--line); }
+.trend-table td:last-child { font-weight:400; }
+.trend-table tr.total > * { background:var(--blue-50); border-bottom:0; font-weight:700; }
+.trend-table tr.total:hover > * { background:var(--blue-50); }
+.dl, .st { display:inline-flex; align-items:center; gap:5px; padding:3px 11px; border-radius:999px; font-size:var(--fs-xs); font-weight:700; }
+.dl.up, .st.ahead { color:var(--green-ink); background:color-mix(in srgb, var(--green) 14%, transparent); }
+.dl.down, .st.behind { color:var(--red-ink); background:color-mix(in srgb, var(--red) 12%, transparent); }
+.st.onplan { color:var(--sidebar-end); background:color-mix(in srgb, var(--blue-600) 12%, transparent); }
+.dl.flat, .dl.none, .st.none { color:var(--quiet-blue); background:var(--blue-50); }
