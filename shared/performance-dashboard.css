@@ -276,3 +276,11 @@ td:last-child { color:var(--green-ink); font-weight:700; }
 .week-delta li { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:var(--fs-sm); padding:8px 10px; border-radius:var(--radius-sm); background:var(--blue-50); }
 .week-delta strong { font-size:var(--fs-md); white-space:nowrap; }
 .metric:nth-child(6) { --icon:var(--orange); --accent:color-mix(in srgb, var(--orange) 31%, transparent); }
+.trend-table-wrap { margin:12px 14px 16px; }
+.trend-table { min-width:620px; }
+.trend-table thead th { font-weight:700; color:var(--navy); }
+.trend-table tbody th { text-align:start; }
+.trend-table tbody th small { display:block; font-weight:400; font-size:var(--fs-xs); color:var(--quiet-blue); }
+.trend-table td:last-child { color:inherit; font-weight:400; }
+.trend-table tbody tr:nth-child(even) { background:var(--blue-50); }
+.trend-table td:nth-child(2), .trend-table td:nth-child(4), .trend-table td:nth-child(6) { border-inline-start:2px solid var(--blue-200); }

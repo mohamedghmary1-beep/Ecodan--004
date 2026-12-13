@@ -32,6 +32,9 @@
     trend: ['Project Progress Trend', 'اتجاه تقدم المشروع'],
     actual: ['Actual Progress', 'التقدم الفعلي'],
     planned: ['Planned Progress', 'التقدم المخطط'],
+    weeklyProgress: ['Weekly Progress %', 'تقدم الأسبوع %'],
+    actualShort: ['Actual', 'الفعلي'],
+    plannedShort: ['Planned', 'المخطط'],
     safeHours: ['Safe Man-Hours (No Injuries)', 'ساعات العمل الآمنة بدون إصابات'],
     weekCompare: ['Weekly Comparison', 'مقارنة الأسبوع الحالي بالسابق'],
     prevWeek: ['Previous Week', 'الأسبوع السابق'],
@@ -354,21 +357,30 @@
 
   function renderTrend() {
     const groups = companyGroups();
+    const plot = el('trendPlot'), box = el('trendTable'), legend = el('trendLegend');
     if (groups.length) {
+      charts.trend?.destroy(); delete charts.trend;
+      plot.style.display = 'none'; legend.style.display = 'none'; box.hidden = false;
+      const cell = v => v == null ? '—' : percent(v);
+      const diff = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 10) / 10;
+      const delta = v => v == null ? '—'
+        : '<b class="bidi-ltr" style="color:' + (v > 0 ? 'var(--green-ink)' : v < 0 ? 'var(--red-ink)' : 'inherit') + '">' + (v > 0 ? '+' : '') + number(v) + '%</b>';
+      const head = key => '<th scope="col">' + t(key) + '</th>';
+      box.innerHTML = '<table class="trend-table" aria-label="' + t('trend') + '"><thead>' +
+        '<tr><th rowspan="2" scope="col">' + t('company') + '</th>' +
+        '<th colspan="2" scope="colgroup">' + t('prevWeek') + '</th><th colspan="2" scope="colgroup">' + t('currentWeek') + '</th>' +
+        '<th colspan="2" scope="colgroup">' + t('weeklyProgress') + '</th></tr>' +
+        '<tr>' + (head('actualShort') + head('plannedShort')).repeat(3) + '</tr></thead><tbody>' +
+        groups.map(g => '<tr><th scope="row">' + g.company + (g.label ? '<small>' + g.label + '</small>' : '') + '</th>' +
+          [cell(g.pActual), cell(g.pPlanned), cell(g.actual), cell(g.planned)].map(x => '<td>' + x + '</td>').join('') +
+          '<td>' + delta(diff(g.actual, g.pActual)) + '</td><td>' + delta(diff(g.planned, g.pPlanned)) + '</td></tr>'
+        ).join('') + '</tbody></table>';
       el('trend-description').textContent = groups.map(g =>
-        [g.company, g.label, t('actual') + ' ' + percent(g.actual ?? 0), t('planned') + ' ' + percent(g.planned ?? 0)].filter(Boolean).join(', ')
+        [g.company, g.label, t('actual') + ' ' + cell(g.actual), t('planned') + ' ' + cell(g.planned)].filter(Boolean).join(', ')
       ).join('. ');
-      chart('trend', 'bar', {
-        labels: groups.map(g => g.label ? [g.company, g.label] : g.company),
-        datasets: [
-          { label: t('actual'), data: groups.map(g => g.actual), backgroundColor: theme('blue-600'), borderRadius: 3, maxBarThickness: 40 },
-          { label: t('planned'), data: groups.map(g => g.planned), backgroundColor: theme('blue-200'), borderRadius: 3, maxBarThickness: 40 },
-          { label: t('prevActual'), data: groups.map(g => g.pActual), backgroundColor: '#64748b', borderRadius: 3, maxBarThickness: 40 },
-          { label: t('prevPlanned'), data: groups.map(g => g.pPlanned), backgroundColor: '#cbd5e1', borderRadius: 3, maxBarThickness: 40 }
-        ]
-      }, { scales: axes(20) }, [valueLabels]);
       return;
     }
+    plot.style.display = ''; legend.style.display = ''; box.hidden = true;
     const periodCount = Number(el('period').value);
     const withPrev = trendWithPrev();
     const visibleMonths = withPrev.slice(-(weeklyMode ? Math.round(periodCount * 4.35) : periodCount));

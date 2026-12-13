@@ -41,10 +41,10 @@
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script defer src="../shared/chart-theme.js?v=20261207.4"></script>
   <script defer src="../shared/custom-select.js?v=20261210"></script>
-  <script defer src="../shared/performance-dashboard.js?v=20261213.7"></script>
+  <script defer src="../shared/performance-dashboard.js?v=20261213.8"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <link rel="stylesheet" href="../shared/performance-dashboard.css?v=20261214.3">
+  <link rel="stylesheet" href="../shared/performance-dashboard.css?v=20261214.4">
 
 <link rel="stylesheet" href="../shared/app-sidebar.css?v=20261210">
 
@@ -75,9 +75,10 @@
     <div class="dashboard-row trend-row">
       <section class="panel">
         <div class="panel-heading blue"><h2><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span data-i18n="perf.trend">Project Progress Trend</span></h2>
-          <div class="legend"><span><i class="dot" style="background:var(--blue-600);box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.actual">Actual Progress</span></span><span><i class="dot" style="background:var(--blue-200);box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.planned">Planned Progress</span></span><span><i class="dot" style="background:#64748b;box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.prevActual">Previous Actual</span></span><span><i class="dot" style="background:#cbd5e1;box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.prevPlanned">Previous Planned</span></span></div>
+          <div class="legend" id="trendLegend"><span><i class="dot" style="background:var(--blue-600);box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.actual">Actual Progress</span></span><span><i class="dot" style="background:var(--blue-200);box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.planned">Planned Progress</span></span><span><i class="dot" style="background:#64748b;box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.prevActual">Previous Actual</span></span><span><i class="dot" style="background:#cbd5e1;box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.prevPlanned">Previous Planned</span></span></div>
         </div>
-        <div class="plot trend-plot"><canvas id="trend" role="img" aria-describedby="trend-description"></canvas><span class="sr-only" id="trend-description"></span></div>
+        <div class="plot trend-plot" id="trendPlot"><canvas id="trend" role="img" aria-describedby="trend-description"></canvas><span class="sr-only" id="trend-description"></span></div>
+        <div class="table-wrap trend-table-wrap" id="trendTable" hidden></div>
       </section>
       <section class="panel">
         <div class="panel-heading blue"><h2><i class="fa-solid fa-code-compare" aria-hidden="true"></i><span data-i18n="perf.weekCompare">Weekly Comparison</span></h2>
