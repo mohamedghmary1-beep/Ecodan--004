@@ -32,6 +32,13 @@
     trend: ['Project Progress Trend', 'اتجاه تقدم المشروع'],
     actual: ['Actual Progress', 'التقدم الفعلي'],
     planned: ['Planned Progress', 'التقدم المخطط'],
+    weekCompare: ['Weekly Comparison', 'مقارنة الأسبوع الحالي بالسابق'],
+    prevWeek: ['Previous Week', 'الأسبوع السابق'],
+    currentWeek: ['Current Week', 'الأسبوع الحالي'],
+    weekActualProg: ['Weekly Actual Progress', 'تقدم الأسبوع (الفعلي)'],
+    weekPlannedProg: ['Weekly Planned Progress', 'تقدم الأسبوع (المخطط)'],
+    weekGap: ['Actual vs Planned (this week)', 'الفعلي مقابل المخطط (هذا الأسبوع)'],
+    pts: ['pts', 'نقطة'],
     prevActual: ['Previous Actual', 'الفعلي السابق'],
     prevPlanned: ['Previous Planned', 'المخطط السابق'],
     status: ['Progress by Status', 'التقدم حسب الحالة'],
@@ -152,12 +159,7 @@
     el('summary').innerHTML = summary.map(([key, value, symbol]) =>
       '<div><dt>' + icon(symbol) + t(key) + '</dt><dd>' + money(value) + '</dd></div>'
     ).join('');
-    el('status-value').textContent = percent(project.progress);
     el('progress-value').textContent = percent(project.progress);
-    el('status-legend').innerHTML = statuses.map(({ key, value, color }) =>
-      '<li><i class="dot" style="color:' + color + '"></i><span>' + t(key) + '</span><strong>' +
-      percent(value) + '</strong></li>'
-    ).join('');
     const insights = project.insights && project.insights.length ? project.insights : (hasAnyData() ? [
       t('onTrack', { value: percent(project.progress) }),
       project.schedule >= 0 ? t('positiveSchedule', { value: signed(project.schedule) }) : ''
@@ -286,14 +288,38 @@
 
   let storedTrend = [], weeklyMode = false;
 
+  // previous-week values: typed ones win, otherwise taken from the row before it
+  const trendWithPrev = () => trend.map((point, i) => ({
+    ...point,
+    pPlanned: point.prevPlanned ?? (i > 0 ? trend[i - 1].planned : null),
+    pActual: point.prevActual ?? (i > 0 ? trend[i - 1].actual : null),
+    pLabel: point.prevPlanned == null && point.prevActual == null && i > 0 ? trend[i - 1].label : ''
+  }));
+
+  function renderWeekCompare() {
+    if (!el('weekCompare')) return;
+    const rows = trendWithPrev(), cur = rows[rows.length - 1] || null;
+    const gap = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 10) / 10;
+    const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v + ' ' + t('pts');
+    const tone = v => v == null || v === 0 ? '' : ' style="color:var(' + (v > 0 ? '--green' : '--red') + ')"';
+    const dA = cur ? gap(cur.actual, cur.pActual) : null, dP = cur ? gap(cur.planned, cur.pPlanned) : null;
+    const dG = cur ? gap(cur.actual, cur.planned) : null;
+    el('week-delta').innerHTML = [['weekActualProg', dA], ['weekPlannedProg', dP], ['weekGap', dG]].map(([key, v]) =>
+      '<li><span>' + t(key) + '</span><strong class="bidi-ltr"' + tone(v) + '>' + fmt(v) + '</strong></li>').join('');
+    const prevName = cur && cur.pLabel ? [t('prevWeek'), cur.pLabel] : t('prevWeek');
+    const curName = cur ? [t('currentWeek'), cur.label] : t('currentWeek');
+    chart('weekCompare', 'bar', {
+      labels: [prevName, curName],
+      datasets: [
+        { label: t('actual'), data: [cur ? cur.pActual : null, cur ? cur.actual : null], backgroundColor: theme('blue-600'), borderRadius: 3, maxBarThickness: 49 },
+        { label: t('planned'), data: [cur ? cur.pPlanned : null, cur ? cur.planned : null], backgroundColor: theme('blue-200'), borderRadius: 3, maxBarThickness: 49 }
+      ]
+    }, { scales: axes(20) }, [valueLabels]);
+  }
+
   function renderTrend() {
     const periodCount = Number(el('period').value);
-    // previous-week values: typed ones win, otherwise taken from the row before it
-    const withPrev = trend.map((point, i) => ({
-      ...point,
-      pPlanned: point.prevPlanned ?? (i > 0 ? trend[i - 1].planned : null),
-      pActual: point.prevActual ?? (i > 0 ? trend[i - 1].actual : null)
-    }));
+    const withPrev = trendWithPrev();
     const visibleMonths = withPrev.slice(-(weeklyMode ? Math.round(periodCount * 4.35) : periodCount));
     const names = visibleMonths.map(({ label }) => label);
     el('trend-description').textContent = visibleMonths.map(({ planned, actual }, index) =>
@@ -330,14 +356,6 @@
   }
 
   function renderRings() {
-    chart('status', 'doughnut', {
-      labels: statuses.map(({ key }) => t(key)),
-      datasets: [{
-        data: statuses.map(({ value }) => value),
-        backgroundColor: statuses.map(({ color }) => color),
-        borderColor: theme('surface'), borderWidth: 1
-      }]
-    }, { cutout: '65%' });
     chart('progress', 'doughnut', {
       labels: [t('progress'), t('notStarted')],
       datasets: [{ data: [project.progress, 100 - project.progress], backgroundColor: [theme('green'), theme('border')], borderWidth: 0 }]
@@ -349,6 +367,7 @@
     if (lastOpt && lastOpt.value === 'Other') lastOpt.textContent = t('other');
     renderProject();
     renderTrend();
+    renderWeekCompare();
     renderCompanies();
     renderRings();
     if (!window.Chart) document.querySelector('.data-note').textContent = t('sample') + '. ' + t('unavailable');
@@ -422,6 +441,7 @@
       if (rows.length < 2) return;
       trend = rows; weeklyMode = true;
       renderTrend();
+      renderWeekCompare();
     } catch (e) { console.error(e); }
   }
 
@@ -458,8 +478,6 @@
       '<div class="edit-section-title" data-i18n="perf.ed.changes"></div><div class="field-grid">' +
         field('g_ch_total', 'ed.chTotal') + field('g_ch_issues', 'ed.chIssues') + field('g_ch_schedule', 'ed.chSchedule') +
         field('g_ch_progress', 'ed.chProgress') + field('g_ch_rate', 'ed.chRate') + '</div>' +
-      '<div class="edit-section-title" data-i18n="perf.status"></div><div class="field-grid">' +
-        field('g_st_completed', 'completed') + field('g_st_inProgress', 'inProgress') + field('g_st_notStarted', 'notStarted') + '</div>' +
       '<div class="edit-section-title" data-i18n="perf.trend"></div><div class="rows-editor five" id="g_trendRows"></div>' +
       '<button class="row-add" type="button" data-add="trend" data-i18n="perf.ed.addRow"></button>' +
       '<div class="edit-section-title" data-i18n="perf.byCompany"></div><div class="rows-editor six" id="g_companyRows"></div>' +
@@ -489,11 +507,10 @@
   const setVal = (id, v) => { el(id).value = v ?? ''; };
 
   function fillForm() {
-    const p = project, ch = project.changes || {}, st = Object.fromEntries(statuses.map(s => [s.key, s.value]));
+    const p = project, ch = project.changes || {};
     setVal('g_total', stored ? p.total : ''); setVal('g_completed', stored ? p.completed : ''); setVal('g_issues', stored ? p.issues : '');
     setVal('g_schedule', stored ? p.schedule : ''); setVal('g_progress', stored ? p.progress : ''); setVal('g_rate', stored ? p.rate : '');
     ['total', 'issues', 'schedule', 'progress', 'rate'].forEach(k => setVal('g_ch_' + k, ch[k]));
-    ['completed', 'inProgress', 'notStarted'].forEach(k => setVal('g_st_' + k, stored ? st[k] : ''));
     el('g_insights').value = (p.insights || []).join('\n');
     el('g_trendRows').innerHTML = ''; el('g_companyRows').innerHTML = '';
     storedTrend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-planned': r.planned, 'g-actual': r.actual, 'g-prev-planned': r.prevPlanned, 'g-prev-actual': r.prevActual }));
@@ -528,7 +545,7 @@
         insights: el('g_insights').value.split('\n').map(s => s.trim()).filter(Boolean)
       },
       changes: Object.fromEntries(['total', 'issues', 'schedule', 'progress', 'rate'].map(k => [k, num('g_ch_' + k)]).filter(([, x]) => x != null)),
-      statuses: { completed: nz(num('g_st_completed')), inProgress: nz(num('g_st_inProgress')), notStarted: nz(num('g_st_notStarted')) },
+      statuses: Object.fromEntries(statuses.map(x => [x.key, x.value])),
       trend: rows('g_trendRows', r => v(r, 'g-label').trim() ? { label: v(r, 'g-label').trim(), planned: toNum(v(r, 'g-planned')), actual: toNum(v(r, 'g-actual')), prevPlanned: toNum(v(r, 'g-prev-planned')), prevActual: toNum(v(r, 'g-prev-actual')) } : null),
       companies: rows('g_companyRows', r => v(r, 'g-name').trim() ? {
         name: v(r, 'g-name').trim(), total: nz(v(r, 'g-total')), completed: nz(v(r, 'g-completed')),

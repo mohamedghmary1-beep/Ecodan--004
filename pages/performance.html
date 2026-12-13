@@ -41,10 +41,10 @@
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script defer src="../shared/chart-theme.js?v=20261207.4"></script>
   <script defer src="../shared/custom-select.js?v=20261210"></script>
-  <script defer src="../shared/performance-dashboard.js?v=20261213.5"></script>
+  <script defer src="../shared/performance-dashboard.js?v=20261213.6"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <link rel="stylesheet" href="../shared/performance-dashboard.css?v=20261214.1">
+  <link rel="stylesheet" href="../shared/performance-dashboard.css?v=20261214.2">
 
 <link rel="stylesheet" href="../shared/app-sidebar.css?v=20261210">
 
@@ -80,10 +80,12 @@
         <div class="plot trend-plot"><canvas id="trend" role="img" aria-describedby="trend-description"></canvas><span class="sr-only" id="trend-description"></span></div>
       </section>
       <section class="panel">
-        <div class="panel-heading blue"><h2><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span data-i18n="perf.status">Progress by Status</span></h2></div>
-        <div class="status-content">
-          <div class="ring status-ring"><canvas id="status" aria-hidden="true"></canvas><div class="ring-label"><strong id="status-value"></strong><span data-i18n="perf.complete">Complete</span></div></div>
-          <ul id="status-legend" class="status-legend"></ul>
+        <div class="panel-heading blue"><h2><i class="fa-solid fa-code-compare" aria-hidden="true"></i><span data-i18n="perf.weekCompare">Weekly Comparison</span></h2>
+          <div class="legend"><span><i class="dot" style="background:var(--blue-600);box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.actual">Actual Progress</span></span><span><i class="dot" style="background:var(--blue-200);box-shadow:0 0 0 2px #fff"></i><span data-i18n="perf.planned">Planned Progress</span></span></div>
+        </div>
+        <div class="week-compare">
+          <div class="plot week-plot"><canvas id="weekCompare" role="img" aria-label="Weekly comparison"></canvas></div>
+          <ul id="week-delta" class="week-delta"></ul>
         </div>
       </section>
     </div>
