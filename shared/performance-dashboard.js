@@ -1,3 +1,4 @@
+
 (() => {
   'use strict';
 
@@ -80,7 +81,8 @@
   const MC = {
     en: {
       'perf.ed.hint': 'This page is standalone: type the figures here. Nothing is taken from Individual Performance.',
-      'perf.ed.metrics': 'Overall figures', 'perf.ed.changes': 'Change vs last period (optional, leave empty to hide)',
+      'perf.ed.weekVals': 'Weekly Comparison values (type the weeks yourself)', 'perf.ed.wkPrevLabel': 'Previous week date', 'perf.ed.wkLabel': 'Current week date', 'perf.ed.wkPrevActual': 'Previous week - Actual %', 'perf.ed.wkPrevPlanned': 'Previous week - Planned %', 'perf.ed.wkActual': 'Current week - Actual %', 'perf.ed.wkPlanned': 'Current week - Planned %',
+      'perf.ed.weekDeltas': 'Weekly Comparison differences (pts, leave empty to calculate automatically)', 'perf.ed.metrics': 'Overall figures', 'perf.ed.changes': 'Change vs last period (optional, leave empty to hide)',
       'perf.ed.total': 'Total project value (SAR)', 'perf.ed.completed': 'Completed works (SAR)',
       'perf.ed.chTotal': 'Total value change %', 'perf.ed.chIssues': 'Open issues change %', 'perf.ed.chSchedule': 'Schedule variance change (months)',
       'perf.ed.chProgress': 'Progress change %', 'perf.ed.chRate': 'Completion rate change %',
@@ -93,7 +95,8 @@
     },
     ar: {
       'perf.ed.hint': 'هذه الصفحة مستقلة: أدخل الأرقام هنا. لا يتم أخذ أي شيء من الأداء الفردي.',
-      'perf.ed.metrics': 'الأرقام الإجمالية', 'perf.ed.changes': 'التغيّر عن الفترة السابقة (اختياري، اتركه فارغًا للإخفاء)',
+      'perf.ed.weekVals': 'قيم المقارنة الأسبوعية (اكتب الأسابيع بنفسك)', 'perf.ed.wkPrevLabel': 'تاريخ الأسبوع السابق', 'perf.ed.wkLabel': 'تاريخ الأسبوع الحالي', 'perf.ed.wkPrevActual': 'الأسبوع السابق - الفعلي %', 'perf.ed.wkPrevPlanned': 'الأسبوع السابق - المخطط %', 'perf.ed.wkActual': 'الأسبوع الحالي - الفعلي %', 'perf.ed.wkPlanned': 'الأسبوع الحالي - المخطط %',
+      'perf.ed.weekDeltas': 'فروقات المقارنة الأسبوعية (نقاط، اتركها فارغة للحساب التلقائي)', 'perf.ed.metrics': 'الأرقام الإجمالية', 'perf.ed.changes': 'التغيّر عن الفترة السابقة (اختياري، اتركه فارغًا للإخفاء)',
       'perf.ed.total': 'إجمالي قيمة المشروع (ر.س)', 'perf.ed.completed': 'الأعمال المنجزة (ر.س)',
       'perf.ed.chTotal': 'تغيّر القيمة الإجمالية %', 'perf.ed.chIssues': 'تغيّر المشكلات المفتوحة %', 'perf.ed.chSchedule': 'تغيّر الانحراف الزمني (أشهر)',
       'perf.ed.chProgress': 'تغيّر التقدم %', 'perf.ed.chRate': 'تغيّر معدل الإنجاز %',
@@ -294,7 +297,7 @@
     }
   };
 
-  let storedTrend = [], weeklyMode = false;
+  let storedTrend = [], weeklyMode = false, weekDelta = {}, weekVals = {};
 
   // previous-week values: typed ones win, otherwise taken from the row before it
   const trendWithPrev = () => trend.map((point, i) => ({
@@ -331,15 +334,23 @@
     return typed.concat(autoGroups.filter(g => !have.has(norm(g.company))));
   }
 
+  const manualWeek = () => {
+    const w = weekVals || {};
+    if (['prevActual', 'prevPlanned', 'actual', 'planned'].every(k => w[k] == null)) return null;
+    return { label: w.label || '', actual: w.actual ?? null, planned: w.planned ?? null,
+      pActual: w.prevActual ?? null, pPlanned: w.prevPlanned ?? null, pLabel: w.prevLabel || '' };
+  };
+
   function renderWeekCompare() {
     if (!el('weekCompare')) return;
     const rows = trendWithPrev();
-    let cur = rows[rows.length - 1] || null;
+    let cur = manualWeek() || rows[rows.length - 1] || null;
     const gap = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 10) / 10;
     const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v + ' ' + t('pts');
     const tone = v => v == null || v === 0 ? '' : ' style="color:var(' + (v > 0 ? '--green' : '--red') + ')"';
-    const dA = cur ? gap(cur.actual, cur.pActual) : null, dP = cur ? gap(cur.planned, cur.pPlanned) : null;
-    const dG = cur ? gap(cur.actual, cur.planned) : null;
+    const manualD = k => (weekDelta && weekDelta[k] != null) ? weekDelta[k] : undefined;
+    const dA = manualD('actual') ?? (cur ? gap(cur.actual, cur.pActual) : null), dP = manualD('planned') ?? (cur ? gap(cur.planned, cur.pPlanned) : null);
+    const dG = manualD('gap') ?? (cur ? gap(cur.actual, cur.planned) : null);
     el('week-delta').innerHTML = [['weekActualProg', dA], ['weekPlannedProg', dP], ['weekGap', dG]].map(([key, v]) =>
       '<li><span>' + t(key) + '</span><strong class="bidi-ltr"' + tone(v) + '>' + fmt(v) + '</strong></li>').join('');
     const prevName = cur && cur.pLabel ? [t('prevWeek'), cur.pLabel] : t('prevWeek');
@@ -384,7 +395,7 @@
       const rowsHtml = groups.map(g =>
         '<tr><th scope="row"><span class="co"><span class="av" aria-hidden="true">' + esc(initials(g.company)) + '</span><span><b>' + esc(g.company) + '</b>' +
         (g.label ? '<small>' + esc(g.label) + '</small>' : '') + '</span></span></th>' + values(g) + '</tr>').join('');
-      const manual = trendWithPrev().slice(-1)[0] || null; // row typed with an empty Company = manual overall values
+      const manual = manualWeek() || trendWithPrev().slice(-1)[0] || null; // row typed with an empty Company = manual overall values
       const total = manual
         ? '<tr class="total"><th scope="row"><span class="co"><span class="av all" aria-hidden="true">Σ</span><span><b>' + t('all') + '</b>' +
           (manual.label ? '<small>' + esc(manual.label) + '</small>' : '') + '</span></span></th>' +
@@ -476,6 +487,7 @@
       : { completed: project.progress, inProgress: 0, notStarted: 100 - project.progress });
     storedTrend = (d?.trend || []).map(r => ({ label: String(r.label ?? ''), company: String(r.company ?? '').trim(), planned: toNum(r.planned), actual: toNum(r.actual), prevPlanned: toNum(r.prevPlanned), prevActual: toNum(r.prevActual) }));
     trend = storedTrend.filter(r => !r.company); weeklyMode = false;
+    weekDelta = d?.weekDelta || {}; weekVals = d?.weekVals || {};
     companies = (d?.companies || []).filter(c => c && c.name).map(c => ({
       name: String(c.name), total: nz(c.total), completed: nz(c.completed), progress: nz(c.progress), rate: nz(c.rate), schedule: nz(c.schedule)
     }));
@@ -585,6 +597,11 @@
       '<div class="edit-section-title" data-i18n="perf.ed.changes"></div><div class="field-grid">' +
         field('g_ch_total', 'ed.chTotal') + field('g_ch_issues', 'ed.chIssues') + field('g_ch_schedule', 'ed.chSchedule') +
         field('g_ch_progress', 'ed.chProgress') + field('g_ch_rate', 'ed.chRate') + '</div>' +
+      '<div class="edit-section-title" data-i18n="perf.ed.weekVals"></div><div class="field-grid">' +
+        field('g_wk_prevLabel', 'ed.wkPrevLabel', 'text') + field('g_wk_prevActual', 'ed.wkPrevActual') + field('g_wk_prevPlanned', 'ed.wkPrevPlanned') +
+        field('g_wk_label', 'ed.wkLabel', 'text') + field('g_wk_actual', 'ed.wkActual') + field('g_wk_planned', 'ed.wkPlanned') + '</div>' +
+      '<div class="edit-section-title" data-i18n="perf.ed.weekDeltas"></div><div class="field-grid">' +
+        field('g_wd_actual', 'weekActualProg') + field('g_wd_planned', 'weekPlannedProg') + field('g_wd_gap', 'weekGap') + '</div>' +
       '<div class="edit-section-title" data-i18n="perf.trend"></div><div class="rows-editor six" id="g_trendRows"></div>' +
       '<button class="row-add" type="button" data-add="trend" data-i18n="perf.ed.addRow"></button>' +
       '<div class="edit-section-title" data-i18n="perf.byCompany"></div><div class="rows-editor six" id="g_companyRows"></div>' +
@@ -618,6 +635,8 @@
     setVal('g_total', stored ? p.total : ''); setVal('g_completed', stored ? p.completed : ''); setVal('g_issues', stored ? p.issues : '');
     setVal('g_schedule', stored ? p.schedule : ''); setVal('g_progress', stored ? p.progress : ''); setVal('g_rate', stored ? p.rate : ''); setVal('g_safeHours', stored ? p.safeHours : '');
     ['total', 'issues', 'schedule', 'progress', 'rate'].forEach(k => setVal('g_ch_' + k, ch[k]));
+    ['actual', 'planned', 'gap'].forEach(k => setVal('g_wd_' + k, weekDelta[k]));
+    ['prevLabel', 'prevActual', 'prevPlanned', 'label', 'actual', 'planned'].forEach(k => setVal('g_wk_' + k, weekVals[k]));
     el('g_insights').value = (p.insights || []).join('\n');
     el('g_trendRows').innerHTML = ''; el('g_companyRows').innerHTML = '';
     storedTrend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-company': r.company, 'g-planned': r.planned, 'g-actual': r.actual, 'g-prev-planned': r.prevPlanned, 'g-prev-actual': r.prevActual }));
@@ -652,6 +671,8 @@
         insights: el('g_insights').value.split('\n').map(s => s.trim()).filter(Boolean)
       },
       changes: Object.fromEntries(['total', 'issues', 'schedule', 'progress', 'rate'].map(k => [k, num('g_ch_' + k)]).filter(([, x]) => x != null)),
+      weekVals: Object.fromEntries([['prevLabel', el('g_wk_prevLabel').value.trim()], ['label', el('g_wk_label').value.trim()], ['prevActual', num('g_wk_prevActual')], ['prevPlanned', num('g_wk_prevPlanned')], ['actual', num('g_wk_actual')], ['planned', num('g_wk_planned')]].filter(([, x]) => x != null && x !== '')),
+      weekDelta: Object.fromEntries(['actual', 'planned', 'gap'].map(k => [k, num('g_wd_' + k)]).filter(([, x]) => x != null)),
       statuses: Object.fromEntries(statuses.map(x => [x.key, x.value])),
       trend: rows('g_trendRows', r => v(r, 'g-label').trim() ? { label: v(r, 'g-label').trim(), company: v(r, 'g-company').trim(), planned: toNum(v(r, 'g-planned')), actual: toNum(v(r, 'g-actual')), prevPlanned: toNum(v(r, 'g-prev-planned')), prevActual: toNum(v(r, 'g-prev-actual')) } : null),
       companies: rows('g_companyRows', r => v(r, 'g-name').trim() ? {
@@ -707,3 +728,6 @@
 
   document.addEventListener('DOMContentLoaded', initialize, { once: true });
 })();
+
+
+
