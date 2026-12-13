@@ -1,4 +1,3 @@
-﻿
 (() => {
   'use strict';
 
@@ -390,7 +389,7 @@
       const rowsHtml = groups.map(g =>
         '<tr><th scope="row"><span class="co"><span class="av" aria-hidden="true">' + esc(initials(g.company)) + '</span><span><b>' + esc(g.company) + '</b>' +
         (g.label ? '<small>' + esc(g.label) + '</small>' : '') + '</span></span></th>' + values(g) + '</tr>').join('');
-      const total = groups.length > 1
+      const total = false /* "All Companies" summary row hidden */ && groups.length > 1
         ? '<tr class="total"><th scope="row"><span class="co"><span class="av all" aria-hidden="true">Σ</span><span><b>' + t('all') + '</b></span></span></th>' +
           values({ actual: avg('actual'), planned: avg('planned'), pActual: avg('pActual'), pPlanned: avg('pPlanned') }) + '</tr>' : '';
       box.innerHTML = '<table class="trend-table" aria-label="' + t('trend') + '"><thead>' +
@@ -711,6 +710,3 @@
 
   document.addEventListener('DOMContentLoaded', initialize, { once: true });
 })();
-
-
-
