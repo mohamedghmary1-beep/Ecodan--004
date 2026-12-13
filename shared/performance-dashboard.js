@@ -27,7 +27,7 @@
     issues: ['Open Issues', 'المشكلات المفتوحة'],
     schedule: ['Schedule Variance (Months)', 'الانحراف الزمني (بالأشهر)'],
     progress: ['Overall Progress', 'التقدم الإجمالي'],
-    rate: ['Completion Rate', 'معدل الإنجاز'],
+    rate: ['Overall Planned', 'معدل الإنجاز'],
     lastPeriod: ['vs Last Period', 'مقارنة بالفترة السابقة'],
     trend: ['Project Progress Trend', 'اتجاه تقدم المشروع'],
     actual: ['Actual Progress', 'التقدم الفعلي'],
