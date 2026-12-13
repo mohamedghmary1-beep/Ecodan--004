@@ -268,3 +268,5 @@ td:last-child { color:var(--green-ink); font-weight:700; }
 .field textarea { padding:8px 10px; font:inherit; font-size:var(--fs-sm); color:var(--text); background:var(--surface); border:1px solid var(--blue-outline); border-radius:var(--radius-sm); resize:vertical; }
 @media screen { .rows-editor.six .row-line { grid-template-columns:1.5fr repeat(5, minmax(0, 1fr)) 36px; } }
 @media (max-width:900px) { .rows-editor.six .row-line { grid-template-columns:1fr 1fr; } .rows-editor.six .row-line input:first-child { grid-column:1 / -1; } }
+@media screen { .rows-editor.five .row-line { grid-template-columns:1.5fr repeat(4, minmax(0, 1fr)) 36px; } }
+@media (max-width:900px) { .rows-editor.five .row-line { grid-template-columns:1fr 1fr; } .rows-editor.five .row-line input:first-child { grid-column:1 / -1; } }

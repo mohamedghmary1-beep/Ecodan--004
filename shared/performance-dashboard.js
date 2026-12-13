@@ -32,6 +32,8 @@
     trend: ['Project Progress Trend', 'اتجاه تقدم المشروع'],
     actual: ['Actual Progress', 'التقدم الفعلي'],
     planned: ['Planned Progress', 'التقدم المخطط'],
+    prevActual: ['Previous Actual', 'الفعلي السابق'],
+    prevPlanned: ['Previous Planned', 'المخطط السابق'],
     status: ['Progress by Status', 'التقدم حسب الحالة'],
     complete: ['Complete', 'الإنجاز'],
     completed: ['Completed', 'مكتمل'],
@@ -286,34 +288,27 @@
 
   function renderTrend() {
     const periodCount = Number(el('period').value);
-    const visibleMonths = trend.slice(-(weeklyMode ? Math.round(periodCount * 4.35) : periodCount));
+    // previous-week values: typed ones win, otherwise taken from the row before it
+    const withPrev = trend.map((point, i) => ({
+      ...point,
+      pPlanned: point.prevPlanned ?? (i > 0 ? trend[i - 1].planned : null),
+      pActual: point.prevActual ?? (i > 0 ? trend[i - 1].actual : null)
+    }));
+    const visibleMonths = withPrev.slice(-(weeklyMode ? Math.round(periodCount * 4.35) : periodCount));
     const names = visibleMonths.map(({ label }) => label);
     el('trend-description').textContent = visibleMonths.map(({ planned, actual }, index) =>
       [names[index], t('planned') + ' ' + percent(planned), actual == null ? '' : t('actual') + ' ' + percent(actual)]
         .filter(Boolean).join(', ')
     ).join('. ');
-    chart('trend', 'line', {
+    chart('trend', 'bar', {
       labels: names,
       datasets: [
-        {
-          label: t('actual'), data: visibleMonths.map(point => point.actual),
-          borderColor: theme('blue-600'), pointBackgroundColor: theme('blue-600'), pointRadius: 6, borderWidth: 3,
-          fill: true, spanGaps: true,
-          backgroundColor: ({ chart: { ctx, chartArea } }) => {
-            if (!chartArea) return theme('blue-tint');
-            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-            gradient.addColorStop(0, theme('blue-200'));
-            gradient.addColorStop(1, theme('blue-50'));
-            return gradient;
-          }
-        },
-        {
-          label: t('planned'), data: visibleMonths.map(point => point.planned),
-          borderColor: '#38bdf8', pointBackgroundColor: '#38bdf8', pointRadius: 5,
-          borderWidth: 3, borderDash: [9, 5], spanGaps: true
-        }
+        { label: t('actual'), data: visibleMonths.map(point => point.actual), backgroundColor: theme('blue-600'), borderRadius: 3, maxBarThickness: 40 },
+        { label: t('planned'), data: visibleMonths.map(point => point.planned), backgroundColor: theme('blue-200'), borderRadius: 3, maxBarThickness: 40 },
+        { label: t('prevActual'), data: visibleMonths.map(point => point.pActual), backgroundColor: '#64748b', borderRadius: 3, maxBarThickness: 40 },
+        { label: t('prevPlanned'), data: visibleMonths.map(point => point.pPlanned), backgroundColor: '#cbd5e1', borderRadius: 3, maxBarThickness: 40 }
       ]
-    }, { scales: axes(20), layout: { padding: { top: 8, right: 12, left: 4 } } }, [valueLabels]);
+    }, { scales: axes(20) }, [valueLabels]);
   }
 
   function renderCompanies() {
@@ -378,7 +373,7 @@
     const s = d?.statuses;
     statuses = buildStatuses(s ? { completed: nz(s.completed), inProgress: nz(s.inProgress), notStarted: nz(s.notStarted) }
       : { completed: project.progress, inProgress: 0, notStarted: 100 - project.progress });
-    storedTrend = (d?.trend || []).map(r => ({ label: String(r.label ?? ''), planned: toNum(r.planned), actual: toNum(r.actual) }));
+    storedTrend = (d?.trend || []).map(r => ({ label: String(r.label ?? ''), planned: toNum(r.planned), actual: toNum(r.actual), prevPlanned: toNum(r.prevPlanned), prevActual: toNum(r.prevActual) }));
     trend = storedTrend; weeklyMode = false;
     companies = (d?.companies || []).filter(c => c && c.name).map(c => ({
       name: String(c.name), total: nz(c.total), completed: nz(c.completed), progress: nz(c.progress), rate: nz(c.rate), schedule: nz(c.schedule)
@@ -447,7 +442,7 @@
   const field = (id, key, type = 'number', step = 'any') =>
     '<div class="field"><label for="' + id + '" data-i18n="perf.' + key + '"></label><input id="' + id + '" type="' + type + '"' + (type === 'number' ? ' step="' + step + '"' : '') + '></div>';
   const rowInput = (cls, ph, type = 'number') => '<input class="' + cls + '" type="' + type + '"' + (type === 'number' ? ' step="any"' : '') + ' data-i18n-placeholder="perf.' + ph + '">';
-  const TREND_ROW = () => rowInput('g-label', 'ed.month', 'text') + rowInput('g-planned', 'planned') + rowInput('g-actual', 'actual');
+  const TREND_ROW = () => rowInput('g-label', 'ed.month', 'text') + rowInput('g-planned', 'planned') + rowInput('g-actual', 'actual') + rowInput('g-prev-planned', 'prevPlanned') + rowInput('g-prev-actual', 'prevActual');
   const COMPANY_ROW = () => rowInput('g-name', 'ed.name', 'text') + rowInput('g-total', 'ed.total') + rowInput('g-completed', 'ed.completed') + rowInput('g-progress', 'progressPct') + rowInput('g-rate', 'completionPct') + rowInput('g-schedule', 'ed.schedule');
 
   function buildPanel() {
@@ -465,7 +460,7 @@
         field('g_ch_progress', 'ed.chProgress') + field('g_ch_rate', 'ed.chRate') + '</div>' +
       '<div class="edit-section-title" data-i18n="perf.status"></div><div class="field-grid">' +
         field('g_st_completed', 'completed') + field('g_st_inProgress', 'inProgress') + field('g_st_notStarted', 'notStarted') + '</div>' +
-      '<div class="edit-section-title" data-i18n="perf.trend"></div><div class="rows-editor" id="g_trendRows"></div>' +
+      '<div class="edit-section-title" data-i18n="perf.trend"></div><div class="rows-editor five" id="g_trendRows"></div>' +
       '<button class="row-add" type="button" data-add="trend" data-i18n="perf.ed.addRow"></button>' +
       '<div class="edit-section-title" data-i18n="perf.byCompany"></div><div class="rows-editor six" id="g_companyRows"></div>' +
       '<button class="row-add" type="button" data-add="company" data-i18n="perf.ed.addRow"></button>' +
@@ -501,7 +496,7 @@
     ['completed', 'inProgress', 'notStarted'].forEach(k => setVal('g_st_' + k, stored ? st[k] : ''));
     el('g_insights').value = (p.insights || []).join('\n');
     el('g_trendRows').innerHTML = ''; el('g_companyRows').innerHTML = '';
-    storedTrend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-planned': r.planned, 'g-actual': r.actual }));
+    storedTrend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-planned': r.planned, 'g-actual': r.actual, 'g-prev-planned': r.prevPlanned, 'g-prev-actual': r.prevActual }));
     companies.forEach(c => addRow('g_companyRows', COMPANY_ROW, { 'g-name': c.name, 'g-total': c.total, 'g-completed': c.completed, 'g-progress': c.progress, 'g-rate': c.rate, 'g-schedule': c.schedule }));
     if (!storedTrend.length) addRow('g_trendRows', TREND_ROW);
     if (!companies.length) addRow('g_companyRows', COMPANY_ROW);
@@ -534,7 +529,7 @@
       },
       changes: Object.fromEntries(['total', 'issues', 'schedule', 'progress', 'rate'].map(k => [k, num('g_ch_' + k)]).filter(([, x]) => x != null)),
       statuses: { completed: nz(num('g_st_completed')), inProgress: nz(num('g_st_inProgress')), notStarted: nz(num('g_st_notStarted')) },
-      trend: rows('g_trendRows', r => v(r, 'g-label').trim() ? { label: v(r, 'g-label').trim(), planned: toNum(v(r, 'g-planned')), actual: toNum(v(r, 'g-actual')) } : null),
+      trend: rows('g_trendRows', r => v(r, 'g-label').trim() ? { label: v(r, 'g-label').trim(), planned: toNum(v(r, 'g-planned')), actual: toNum(v(r, 'g-actual')), prevPlanned: toNum(v(r, 'g-prev-planned')), prevActual: toNum(v(r, 'g-prev-actual')) } : null),
       companies: rows('g_companyRows', r => v(r, 'g-name').trim() ? {
         name: v(r, 'g-name').trim(), total: nz(v(r, 'g-total')), completed: nz(v(r, 'g-completed')),
         progress: nz(v(r, 'g-progress')), rate: nz(v(r, 'g-rate')), schedule: nz(v(r, 'g-schedule'))
