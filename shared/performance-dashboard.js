@@ -32,6 +32,7 @@
     trend: ['Project Progress Trend', 'اتجاه تقدم المشروع'],
     actual: ['Actual Progress', 'التقدم الفعلي'],
     planned: ['Planned Progress', 'التقدم المخطط'],
+    safeHours: ['Safe Man-Hours (No Injuries)', 'ساعات العمل الآمنة بدون إصابات'],
     weekCompare: ['Weekly Comparison', 'مقارنة الأسبوع الحالي بالسابق'],
     prevWeek: ['Previous Week', 'الأسبوع السابق'],
     currentWeek: ['Current Week', 'الأسبوع الحالي'],
@@ -77,7 +78,7 @@
       'perf.ed.total': 'Total project value (SAR)', 'perf.ed.completed': 'Completed works (SAR)',
       'perf.ed.chTotal': 'Total value change %', 'perf.ed.chIssues': 'Open issues change %', 'perf.ed.chSchedule': 'Schedule variance change (months)',
       'perf.ed.chProgress': 'Progress change %', 'perf.ed.chRate': 'Completion rate change %',
-      'perf.ed.month': 'Month / period (e.g. Dec 2026)', 'perf.ed.name': 'Company name', 'perf.ed.schedule': 'Schedule variance (months)',
+      'perf.ed.month': 'Month / period (e.g. Dec 2026)', 'perf.ed.companyOpt': 'Company (optional)', 'perf.ed.name': 'Company name', 'perf.ed.schedule': 'Schedule variance (months)',
       'perf.ed.addRow': '+ Add row', 'perf.ed.view': 'View Dashboard', 'perf.ed.insightsHint': 'One insight per line (leave empty for automatic text)',
       'perf.ed.saving': 'Saving...', 'perf.ed.saved': 'Saved', 'perf.ed.error': 'Could not save the data.', 'perf.ed.noSave': 'You do not have permission to save the data.',
       'perf.ed.noTable': 'The group_performance table is missing. Run sql/group_performance.sql in Supabase first.',
@@ -90,7 +91,7 @@
       'perf.ed.total': 'إجمالي قيمة المشروع (ر.س)', 'perf.ed.completed': 'الأعمال المنجزة (ر.س)',
       'perf.ed.chTotal': 'تغيّر القيمة الإجمالية %', 'perf.ed.chIssues': 'تغيّر المشكلات المفتوحة %', 'perf.ed.chSchedule': 'تغيّر الانحراف الزمني (أشهر)',
       'perf.ed.chProgress': 'تغيّر التقدم %', 'perf.ed.chRate': 'تغيّر معدل الإنجاز %',
-      'perf.ed.month': 'الشهر / الفترة (مثال: ديسمبر 2026)', 'perf.ed.name': 'اسم الشركة', 'perf.ed.schedule': 'الانحراف الزمني (أشهر)',
+      'perf.ed.month': 'الشهر / الفترة (مثال: ديسمبر 2026)', 'perf.ed.companyOpt': 'الشركة (اختياري)', 'perf.ed.name': 'اسم الشركة', 'perf.ed.schedule': 'الانحراف الزمني (أشهر)',
       'perf.ed.addRow': '+ إضافة صف', 'perf.ed.view': 'عرض لوحة التحكم', 'perf.ed.insightsHint': 'ملاحظة في كل سطر (اتركه فارغًا لنص تلقائي)',
       'perf.ed.saving': 'جارٍ الحفظ...', 'perf.ed.saved': 'تم الحفظ', 'perf.ed.error': 'تعذر حفظ البيانات.', 'perf.ed.noSave': 'ليست لديك صلاحية حفظ البيانات.',
       'perf.ed.noTable': 'جدول group_performance غير موجود. شغّل ملف sql/group_performance.sql في Supabase أولًا.',
@@ -105,7 +106,7 @@
 
   // The group dashboard is standalone: every figure is typed in by an admin ("Edit Data") and stored in
   // public.group_performance (see sql/group_performance.sql). Nothing is read from Individual Performance.
-  const EMPTY_PROJECT = { total: 0, completed: 0, issues: 0, schedule: 0, progress: 0, rate: 0, insights: [], changes: {} };
+  const EMPTY_PROJECT = { total: 0, completed: 0, issues: 0, schedule: 0, progress: 0, rate: 0, safeHours: 0, insights: [], changes: {} };
   let project = { ...EMPTY_PROJECT };
   let companies = [];
   let trend = [];
@@ -142,7 +143,8 @@
       ['issues', number(project.issues), 'fa-check', ch.issues, pctChange],
       ['schedule', signed(project.schedule), 'fa-calendar-days', ch.schedule, signed, 'blue-change'],
       ['progress', percent(project.progress), '', ch.progress, pctChange],
-      ['rate', percent(project.rate), 'fa-clipboard-check', ch.rate, pctChange, 'blue-change']
+      ['rate', percent(project.rate), 'fa-clipboard-check', ch.rate, pctChange, 'blue-change'],
+      ['safeHours', number(project.safeHours), 'fa-user-shield', null]
     ];
     el('metrics').innerHTML = metrics.map(([key, value, symbol, change, fmt, color = '']) =>
       '<article class="metric"><span class="metric-icon" aria-hidden="true">' + icon(symbol) +
@@ -296,9 +298,42 @@
     pLabel: point.prevPlanned == null && point.prevActual == null && i > 0 ? trend[i - 1].label : ''
   }));
 
+  // ---- per-company current vs previous week --------------------------------
+  let autoGroups = [];
+  const norm = v => String(v ?? '').trim().toLowerCase();
+  function typedCompanyGroups() {
+    const byName = new Map();
+    storedTrend.forEach(r => {
+      if (!r.company) return;
+      const k = norm(r.company);
+      if (!byName.has(k)) byName.set(k, { name: r.company, rows: [] });
+      byName.get(k).rows.push(r);
+    });
+    return [...byName.values()].map(({ name, rows }) => {
+      const cur = rows[rows.length - 1], before = rows.length > 1 ? rows[rows.length - 2] : null;
+      const typedPrev = cur.prevPlanned != null || cur.prevActual != null;
+      return {
+        company: name, label: cur.label, planned: cur.planned, actual: cur.actual,
+        pPlanned: typedPrev ? cur.prevPlanned : (before ? before.planned : null),
+        pActual: typedPrev ? cur.prevActual : (before ? before.actual : null)
+      };
+    });
+  }
+  // typed company rows win; companies without typed rows come from their weekly reports
+  function companyGroups() {
+    const typed = typedCompanyGroups(), have = new Set(typed.map(g => norm(g.company)));
+    return typed.concat(autoGroups.filter(g => !have.has(norm(g.company))));
+  }
+
   function renderWeekCompare() {
     if (!el('weekCompare')) return;
-    const rows = trendWithPrev(), cur = rows[rows.length - 1] || null;
+    const rows = trendWithPrev();
+    let cur = rows[rows.length - 1] || null;
+    if (!cur) {
+      const groups = companyGroups();
+      const avg = key => { const v = groups.map(g => g[key]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null; };
+      if (groups.length) cur = { label: '', actual: avg('actual'), planned: avg('planned'), pActual: avg('pActual'), pPlanned: avg('pPlanned'), pLabel: '' };
+    }
     const gap = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 10) / 10;
     const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v + ' ' + t('pts');
     const tone = v => v == null || v === 0 ? '' : ' style="color:var(' + (v > 0 ? '--green' : '--red') + ')"';
@@ -318,6 +353,22 @@
   }
 
   function renderTrend() {
+    const groups = companyGroups();
+    if (groups.length) {
+      el('trend-description').textContent = groups.map(g =>
+        [g.company, g.label, t('actual') + ' ' + percent(g.actual ?? 0), t('planned') + ' ' + percent(g.planned ?? 0)].filter(Boolean).join(', ')
+      ).join('. ');
+      chart('trend', 'bar', {
+        labels: groups.map(g => g.label ? [g.company, g.label] : g.company),
+        datasets: [
+          { label: t('actual'), data: groups.map(g => g.actual), backgroundColor: theme('blue-600'), borderRadius: 3, maxBarThickness: 40 },
+          { label: t('planned'), data: groups.map(g => g.planned), backgroundColor: theme('blue-200'), borderRadius: 3, maxBarThickness: 40 },
+          { label: t('prevActual'), data: groups.map(g => g.pActual), backgroundColor: '#64748b', borderRadius: 3, maxBarThickness: 40 },
+          { label: t('prevPlanned'), data: groups.map(g => g.pPlanned), backgroundColor: '#cbd5e1', borderRadius: 3, maxBarThickness: 40 }
+        ]
+      }, { scales: axes(20) }, [valueLabels]);
+      return;
+    }
     const periodCount = Number(el('period').value);
     const withPrev = trendWithPrev();
     const visibleMonths = withPrev.slice(-(weeklyMode ? Math.round(periodCount * 4.35) : periodCount));
@@ -385,15 +436,15 @@
     const p = d?.project || {};
     project = {
       total: nz(p.total), completed: nz(p.completed), issues: nz(p.issues), schedule: nz(p.schedule),
-      progress: nz(p.progress), rate: nz(p.rate),
+      progress: nz(p.progress), rate: nz(p.rate), safeHours: nz(p.safeHours),
       insights: Array.isArray(p.insights) ? p.insights.filter(Boolean) : [],
       changes: d?.changes || {}
     };
     const s = d?.statuses;
     statuses = buildStatuses(s ? { completed: nz(s.completed), inProgress: nz(s.inProgress), notStarted: nz(s.notStarted) }
       : { completed: project.progress, inProgress: 0, notStarted: 100 - project.progress });
-    storedTrend = (d?.trend || []).map(r => ({ label: String(r.label ?? ''), planned: toNum(r.planned), actual: toNum(r.actual), prevPlanned: toNum(r.prevPlanned), prevActual: toNum(r.prevActual) }));
-    trend = storedTrend; weeklyMode = false;
+    storedTrend = (d?.trend || []).map(r => ({ label: String(r.label ?? ''), company: String(r.company ?? '').trim(), planned: toNum(r.planned), actual: toNum(r.actual), prevPlanned: toNum(r.prevPlanned), prevActual: toNum(r.prevActual) }));
+    trend = storedTrend.filter(r => !r.company); weeklyMode = false;
     companies = (d?.companies || []).filter(c => c && c.name).map(c => ({
       name: String(c.name), total: nz(c.total), completed: nz(c.completed), progress: nz(c.progress), rate: nz(c.rate), schedule: nz(c.schedule)
     }));
@@ -445,6 +496,30 @@
     } catch (e) { console.error(e); }
   }
 
+  async function loadCompanyWeeks(client) {
+    try {
+      const [pr, pf] = await Promise.all([
+        client.from('projects').select('id, code, name, is_active').eq('is_active', true),
+        client.from('project_performance').select('id, weekly_table')
+      ]);
+      if (pr.error || pf.error) { console.error(pr.error || pf.error); return; }
+      const byId = new Map((pf.data || []).map(r => [Number(r.id), r]));
+      autoGroups = (pr.data || []).map(p => {
+        const table = byId.get(Number(p.id))?.weekly_table;
+        const wk = (Array.isArray(table) ? table : [])
+          .map(w => ({ ts: parseWeek(w.week), label: String(w.week), plan: toNum(w.plan), actual: toNum(w.actual) }))
+          .filter(w => w.ts != null && w.plan != null && w.actual != null)
+          .sort((a, b) => a.ts - b.ts);
+        if (!wk.length) return null;
+        const cur = wk[wk.length - 1], prev = wk.length > 1 ? wk[wk.length - 2] : null;
+        return { company: p.name || p.code || ('#' + p.id), label: cur.label, planned: cur.plan, actual: cur.actual,
+          pPlanned: prev ? prev.plan : null, pActual: prev ? prev.actual : null };
+      }).filter(Boolean);
+      renderTrend();
+      renderWeekCompare();
+    } catch (e) { console.error(e); }
+  }
+
   async function loadData() {
     const client = dbClient();
     if (!client) return;
@@ -454,6 +529,7 @@
       storedAt = data?.updated_at || null;
       applyData(data?.data || null);
       await useWeeklyTrendIfNeeded(client);
+      await loadCompanyWeeks(client);
     } catch (e) { tableMissing = true; console.error(e); updateNote(); }
     notifyPrintReady();
   }
@@ -462,7 +538,7 @@
   const field = (id, key, type = 'number', step = 'any') =>
     '<div class="field"><label for="' + id + '" data-i18n="perf.' + key + '"></label><input id="' + id + '" type="' + type + '"' + (type === 'number' ? ' step="' + step + '"' : '') + '></div>';
   const rowInput = (cls, ph, type = 'number') => '<input class="' + cls + '" type="' + type + '"' + (type === 'number' ? ' step="any"' : '') + ' data-i18n-placeholder="perf.' + ph + '">';
-  const TREND_ROW = () => rowInput('g-label', 'ed.month', 'text') + rowInput('g-planned', 'planned') + rowInput('g-actual', 'actual') + rowInput('g-prev-planned', 'prevPlanned') + rowInput('g-prev-actual', 'prevActual');
+  const TREND_ROW = () => rowInput('g-label', 'ed.month', 'text') + rowInput('g-company', 'ed.companyOpt', 'text') + rowInput('g-planned', 'planned') + rowInput('g-actual', 'actual') + rowInput('g-prev-planned', 'prevPlanned') + rowInput('g-prev-actual', 'prevActual');
   const COMPANY_ROW = () => rowInput('g-name', 'ed.name', 'text') + rowInput('g-total', 'ed.total') + rowInput('g-completed', 'ed.completed') + rowInput('g-progress', 'progressPct') + rowInput('g-rate', 'completionPct') + rowInput('g-schedule', 'ed.schedule');
 
   function buildPanel() {
@@ -474,11 +550,11 @@
       '<p class="mc-hint" data-i18n="perf.ed.hint"></p>' +
       '<div class="edit-section-title" data-i18n="perf.ed.metrics"></div><div class="field-grid">' +
         field('g_total', 'ed.total') + field('g_completed', 'ed.completed') + field('g_issues', 'issues') +
-        field('g_schedule', 'schedule') + field('g_progress', 'progress') + field('g_rate', 'rate') + '</div>' +
+        field('g_schedule', 'schedule') + field('g_progress', 'progress') + field('g_rate', 'rate') + field('g_safeHours', 'safeHours') + '</div>' +
       '<div class="edit-section-title" data-i18n="perf.ed.changes"></div><div class="field-grid">' +
         field('g_ch_total', 'ed.chTotal') + field('g_ch_issues', 'ed.chIssues') + field('g_ch_schedule', 'ed.chSchedule') +
         field('g_ch_progress', 'ed.chProgress') + field('g_ch_rate', 'ed.chRate') + '</div>' +
-      '<div class="edit-section-title" data-i18n="perf.trend"></div><div class="rows-editor five" id="g_trendRows"></div>' +
+      '<div class="edit-section-title" data-i18n="perf.trend"></div><div class="rows-editor six" id="g_trendRows"></div>' +
       '<button class="row-add" type="button" data-add="trend" data-i18n="perf.ed.addRow"></button>' +
       '<div class="edit-section-title" data-i18n="perf.byCompany"></div><div class="rows-editor six" id="g_companyRows"></div>' +
       '<button class="row-add" type="button" data-add="company" data-i18n="perf.ed.addRow"></button>' +
@@ -509,11 +585,11 @@
   function fillForm() {
     const p = project, ch = project.changes || {};
     setVal('g_total', stored ? p.total : ''); setVal('g_completed', stored ? p.completed : ''); setVal('g_issues', stored ? p.issues : '');
-    setVal('g_schedule', stored ? p.schedule : ''); setVal('g_progress', stored ? p.progress : ''); setVal('g_rate', stored ? p.rate : '');
+    setVal('g_schedule', stored ? p.schedule : ''); setVal('g_progress', stored ? p.progress : ''); setVal('g_rate', stored ? p.rate : ''); setVal('g_safeHours', stored ? p.safeHours : '');
     ['total', 'issues', 'schedule', 'progress', 'rate'].forEach(k => setVal('g_ch_' + k, ch[k]));
     el('g_insights').value = (p.insights || []).join('\n');
     el('g_trendRows').innerHTML = ''; el('g_companyRows').innerHTML = '';
-    storedTrend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-planned': r.planned, 'g-actual': r.actual, 'g-prev-planned': r.prevPlanned, 'g-prev-actual': r.prevActual }));
+    storedTrend.forEach(r => addRow('g_trendRows', TREND_ROW, { 'g-label': r.label, 'g-company': r.company, 'g-planned': r.planned, 'g-actual': r.actual, 'g-prev-planned': r.prevPlanned, 'g-prev-actual': r.prevActual }));
     companies.forEach(c => addRow('g_companyRows', COMPANY_ROW, { 'g-name': c.name, 'g-total': c.total, 'g-completed': c.completed, 'g-progress': c.progress, 'g-rate': c.rate, 'g-schedule': c.schedule }));
     if (!storedTrend.length) addRow('g_trendRows', TREND_ROW);
     if (!companies.length) addRow('g_companyRows', COMPANY_ROW);
@@ -541,12 +617,12 @@
     const payload = {
       project: {
         total: nz(total), completed: nz(num('g_completed')), issues: nz(num('g_issues')), schedule: nz(num('g_schedule')),
-        progress: nz(num('g_progress')), rate: nz(num('g_rate')),
+        progress: nz(num('g_progress')), rate: nz(num('g_rate')), safeHours: nz(num('g_safeHours')),
         insights: el('g_insights').value.split('\n').map(s => s.trim()).filter(Boolean)
       },
       changes: Object.fromEntries(['total', 'issues', 'schedule', 'progress', 'rate'].map(k => [k, num('g_ch_' + k)]).filter(([, x]) => x != null)),
       statuses: Object.fromEntries(statuses.map(x => [x.key, x.value])),
-      trend: rows('g_trendRows', r => v(r, 'g-label').trim() ? { label: v(r, 'g-label').trim(), planned: toNum(v(r, 'g-planned')), actual: toNum(v(r, 'g-actual')), prevPlanned: toNum(v(r, 'g-prev-planned')), prevActual: toNum(v(r, 'g-prev-actual')) } : null),
+      trend: rows('g_trendRows', r => v(r, 'g-label').trim() ? { label: v(r, 'g-label').trim(), company: v(r, 'g-company').trim(), planned: toNum(v(r, 'g-planned')), actual: toNum(v(r, 'g-actual')), prevPlanned: toNum(v(r, 'g-prev-planned')), prevActual: toNum(v(r, 'g-prev-actual')) } : null),
       companies: rows('g_companyRows', r => v(r, 'g-name').trim() ? {
         name: v(r, 'g-name').trim(), total: nz(v(r, 'g-total')), completed: nz(v(r, 'g-completed')),
         progress: nz(v(r, 'g-progress')), rate: nz(v(r, 'g-rate')), schedule: nz(v(r, 'g-schedule'))

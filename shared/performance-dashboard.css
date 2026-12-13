@@ -45,7 +45,7 @@ h1 { font-size:clamp(23px, 2vw, 32px); font-weight:700; color:var(--sidebar-star
 }
 .filters select { border:0; background:transparent; font-size:var(--fs-sm); font-weight:600; max-width:100%; }
 
-.metrics { display:grid; grid-template-columns:1.16fr repeat(4, 1fr); gap:14px; margin-block-end:22px; }
+.metrics { display:grid; grid-template-columns:1.16fr repeat(5, 1fr); gap:14px; margin-block-end:22px; }
 .metric, .panel {
   min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:14px;
   background:linear-gradient(155deg, var(--surface) 12%, var(--surface-raised));
@@ -168,7 +168,7 @@ td:last-child { color:var(--green-ink); font-weight:700; }
   main { padding:0; zoom:.68; }
   .masthead { min-height:0; padding-block:0 10px; flex-wrap:nowrap; }
   .heading-icon { width:56px; height:54px; }
-  .metrics { grid-template-columns:1.16fr repeat(4, 1fr) !important; gap:12px; margin-block-end:14px; }
+  .metrics { grid-template-columns:1.16fr repeat(5, 1fr) !important; gap:12px; margin-block-end:14px; }
   .metric { min-height:104px; }
   .dashboard-row { gap:12px; margin-block-end:12px; }
   .trend-row { grid-template-columns:1.62fr 1fr !important; }
@@ -275,3 +275,4 @@ td:last-child { color:var(--green-ink); font-weight:700; }
 .week-delta { list-style:none; display:grid; gap:8px; padding:0; margin:0; }
 .week-delta li { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:var(--fs-sm); padding:8px 10px; border-radius:var(--radius-sm); background:var(--blue-50); }
 .week-delta strong { font-size:var(--fs-md); white-space:nowrap; }
+.metric:nth-child(6) { --icon:var(--orange); --accent:color-mix(in srgb, var(--orange) 31%, transparent); }
