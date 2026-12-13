@@ -335,11 +335,6 @@
     if (!el('weekCompare')) return;
     const rows = trendWithPrev();
     let cur = rows[rows.length - 1] || null;
-    if (!cur) {
-      const groups = companyGroups();
-      const avg = key => { const v = groups.map(g => g[key]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null; };
-      if (groups.length) cur = { label: '', actual: avg('actual'), planned: avg('planned'), pActual: avg('pActual'), pPlanned: avg('pPlanned'), pLabel: '' };
-    }
     const gap = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 10) / 10;
     const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v + ' ' + t('pts');
     const tone = v => v == null || v === 0 ? '' : ' style="color:var(' + (v > 0 ? '--green' : '--red') + ')"';
@@ -389,9 +384,11 @@
       const rowsHtml = groups.map(g =>
         '<tr><th scope="row"><span class="co"><span class="av" aria-hidden="true">' + esc(initials(g.company)) + '</span><span><b>' + esc(g.company) + '</b>' +
         (g.label ? '<small>' + esc(g.label) + '</small>' : '') + '</span></span></th>' + values(g) + '</tr>').join('');
-      const total = false /* "All Companies" summary row hidden */ && groups.length > 1
-        ? '<tr class="total"><th scope="row"><span class="co"><span class="av all" aria-hidden="true">Σ</span><span><b>' + t('all') + '</b></span></span></th>' +
-          values({ actual: avg('actual'), planned: avg('planned'), pActual: avg('pActual'), pPlanned: avg('pPlanned') }) + '</tr>' : '';
+      const manual = trendWithPrev().slice(-1)[0] || null; // row typed with an empty Company = manual overall values
+      const total = manual
+        ? '<tr class="total"><th scope="row"><span class="co"><span class="av all" aria-hidden="true">Σ</span><span><b>' + t('all') + '</b>' +
+          (manual.label ? '<small>' + esc(manual.label) + '</small>' : '') + '</span></span></th>' +
+          values({ actual: manual.actual, planned: manual.planned, pActual: manual.pActual, pPlanned: manual.pPlanned }) + '</tr>' : '';
       box.innerHTML = '<table class="trend-table" aria-label="' + t('trend') + '"><thead>' +
         '<tr><th rowspan="2" scope="col">' + t('company') + '</th>' +
         '<th colspan="2" scope="colgroup" class="g-prev">' + t('prevWeek') + '</th><th colspan="2" scope="colgroup" class="g-cur">' + t('currentWeek') + '</th>' +
