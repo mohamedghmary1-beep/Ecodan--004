@@ -39,7 +39,7 @@
     notStarted: ['Not Started', 'لم يبدأ'],
     byCompany: ['Performance by Company', 'الأداء حسب الشركة'],
     progressPct: ['Progress %', 'نسبة التقدم'],
-    completionPct: ['Completion %', 'نسبة الإنجاز'],
+    completionPct: ['Planned %', 'نسبة المخطط'],
     summary: ['Project Summary', 'ملخص المشروع'],
     totalWorks: ['Total Works', 'إجمالي الأعمال'],
     completedWorks: ['Completed Works', 'الأعمال المنجزة'],
@@ -291,7 +291,7 @@
         {
           label: t('planned'), data: visibleMonths.map(point => point.planned),
           borderColor: theme('blue-200'), pointBackgroundColor: theme('blue-200'), pointRadius: 5,
-          borderWidth: 2, borderDash: [9, 5]
+          borderWidth: 2, borderDash: [9, 5], spanGaps: true
         }
       ]
     }, { scales: axes(20), layout: { padding: { top: 8, right: 12, left: 4 } } }, [valueLabels]);

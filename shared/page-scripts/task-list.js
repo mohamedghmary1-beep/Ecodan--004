@@ -32,7 +32,7 @@ const ATTACHMENTS_BUCKET = "task-attachments";
 const SUPABASE_URL = "https://uhhtvpxtpayovbtmnstz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QsS0UhLBORy6mOaBDgW62g_9OacC3oO";
 const supabaseClient = window.__guardClient;
-const GOOGLE_SCRIPT_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbxP9S7qbgK888SHhCejIGZUx-wXN7pFtJ0OHbFvAUV9ARbtfxtI1_KwUNaU3c-LTubKnw/exec";
+const GOOGLE_SCRIPT_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbwv_wm9VW0b-f8gH4e_tBZbzi9mjGmkp783AiS_TVmeGWxso-IKKzfcF-6aYBnyxYQdrg/exec";
 
 const CONTRACTOR_BUCKET_KEY = "__contractor__";
 const REQUEST_ATTACHMENTS_BUCKET = "contractor-request-attachments";
