@@ -5,7 +5,7 @@
   const theme = key => getComputedStyle(document.documentElement).getPropertyValue('--' + key).trim();
 
   const labels = {
-    title: ['Performance Overview', 'نظرة عامة على الأداء'],
+    title: ['Performance Overall', 'نظرة عامة على الأداء'],
     subtitle: ['Project Performance Dashboard', 'لوحة أداء المشروع'],
     nav: ['Main navigation', 'التنقل الرئيسي'],
     dashboard: ['Dashboard', 'لوحة التحكم'],
