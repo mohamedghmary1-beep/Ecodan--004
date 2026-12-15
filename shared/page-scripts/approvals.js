@@ -6,7 +6,7 @@ const supabaseClient = window.__guardClient;
 if (!supabaseClient) {
     throw new Error('Authenticated Supabase client is unavailable. Please sign in again.');
 }
-const GOOGLE_SCRIPT_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbwv_wm9VW0b-f8gH4e_tBZbzi9mjGmkp783AiS_TVmeGWxso-IKKzfcF-6aYBnyxYQdrg/exec";
+const GOOGLE_SCRIPT_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbz0bv8tKb3-xszF25Wdbi2uH64qivM3r0NIAdgLRQiB_ldEdZfvGwjhkkL0a2tZxmHdWA/exec";
 
 const ATTACHMENTS_BUCKET = "task-attachments";
 
